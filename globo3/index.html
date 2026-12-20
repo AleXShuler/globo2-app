@@ -1,0 +1,1167 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d6e5c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon192.png"><title>ГЛОБО 3</title>
+<meta name="claude:search" content="Рабочее приложение для сдачи комнат в аренду: календарь броней по комнатам, карточка жильца с оплатами, залогом и документами, скан документов, ресибо и фактуры в PDF. Похоже на календарь бронирования и учёт арендаторов.">
+<meta name="claude:viewport-fit-sides" content="cover"><style>:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f8,#101418);--card:light-dark(#fff,#1a2027);--ink:light-dark(#14181d,#eef2f6);--mute:light-dark(#5b6570,#a3adb8);
+--line:light-dark(#d9dee4,#2c343d);--acc:light-dark(#0d6e5c,#3fc1a5);--accInk:#fff;--warn:#d32f2f;--ok:#1e63d6;--wait:#7b3fbf;--rsv:#e0a800;--safe:#ef7d00;--grn:#2e7d32;
+--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+input,select,textarea{font-size:18px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+#app{min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px max(3vw,12px,env(safe-area-inset-left,0px)) 6px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.top h1{font-size:21px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{padding:10px max(3vw,12px,env(safe-area-inset-left,0px)) 16px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;color:var(--mute);gap:2px}
+.nav button b{font-size:24px;line-height:1}
+.nav button.on{color:var(--acc);font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:31;width:66px;height:66px;border-radius:50%;background:var(--acc);color:var(--accInk);font-size:36px;box-shadow:0 4px 12px #0005}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0}
+.card h3{margin:0 0 8px;font-size:19px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.sp{justify-content:space-between}
+.mute{color:var(--mute);font-size:15px}
+.big{font-size:30px;font-weight:800}
+.btn{min-height:52px;border-radius:12px;padding:8px 14px;background:var(--card);border:2px solid var(--line);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.pay{background:var(--grn);border-color:var(--grn);color:#fff;font-size:24px;min-height:72px;width:100%;flex-direction:column;gap:0;line-height:1.15}
+.btn.red{border-color:var(--warn);color:var(--warn)}
+.btn.sm{min-height:44px;font-size:16px;padding:6px 10px}
+.btn.w{width:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
+.chip{flex:none;min-height:46px;padding:6px 14px;border-radius:24px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.num{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.num small{display:block;color:var(--mute);font-size:14px}
+.num b{font-size:24px}
+.st{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:2px 10px;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.list .it{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);min-height:58px}
+.list .it:last-child{border-bottom:0}
+.code{flex:none;min-width:52px;text-align:center;font-weight:800;font-size:17px;background:var(--bg);border-radius:8px;padding:4px 6px}
+.grow{flex:1}
+.amt{font-weight:800;white-space:nowrap}
+.red{color:var(--warn)}.grn{color:var(--grn)}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x mandatory}
+.strip>*{flex:none;scroll-snap-align:start}
+.thumb{width:112px;height:140px;border-radius:10px;border:2px solid var(--line);background:#fff center/cover no-repeat;position:relative;overflow:hidden}
+.thumb span{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:12px;padding:3px 4px;line-height:1.2}
+.mini{width:112px;height:140px;border-radius:10px;border:2px solid var(--line);background:#fff;color:#111;padding:7px;font-size:10px;line-height:1.25;overflow:hidden;text-align:left;position:relative}
+.mini b{display:block;font-size:12px}
+.mini .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .tot{position:absolute;left:7px;right:7px;bottom:20px;font-size:15px;font-weight:800;border-top:1px solid #999;padding-top:2px}
+.mini .tag{position:absolute;left:0;right:0;bottom:0;font-size:11px;padding:2px 6px;color:#fff;background:#1e63d6}
+.mini.pf .tag{background:#7b3fbf}.mini.an{opacity:.5}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl td,.tbl th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td.r,.tbl th.r{text-align:right}
+.badge{font-size:12px;border-radius:8px;padding:1px 6px;border:1px solid var(--line);color:var(--mute);margin-left:4px;white-space:nowrap}
+.badge.m{border-color:var(--acc);color:var(--acc)}
+.field{margin:8px 0}
+.field label{display:block;font-size:15px;color:var(--mute);margin-bottom:3px}
+/* календарь */
+.cal{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:calc(100vh - 210px);position:relative}
+.cg{display:grid;position:relative}
+.ch{position:sticky;top:0;z-index:3;background:var(--card);font-size:12px;text-align:center;border-bottom:1px solid var(--line);padding:2px 0;line-height:1.15;color:var(--mute)}
+.ch.t{background:var(--acc);color:#fff;border-radius:6px}
+.ch.we{color:var(--warn)}
+.rl{position:sticky;left:0;z-index:2;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:800;font-size:15px;display:flex;flex-direction:column;justify-content:center;padding:0 4px;line-height:1.1}
+.rl small{font-weight:500;color:var(--mute);font-size:11px}
+.hs{position:sticky;left:0;z-index:2;background:var(--bg);font-weight:800;font-size:14px;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--acc)}
+.cell{border-bottom:1px solid var(--line);border-right:1px dashed light-dark(#eef1f4,#232a31)}
+.cell.t{background:light-dark(#e6f4f1,#14302a)}
+.bar{position:absolute;height:34px;border-radius:9px;display:flex;overflow:hidden;box-shadow:0 1px 2px #0003;z-index:1}
+.bar i{display:block;height:100%}
+.bar em{position:absolute;inset:0;font-style:normal;color:#fff;font-size:13px;font-weight:700;padding:2px 6px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #0008}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:16px;height:12px;border-radius:3px;display:inline-block}
+/* окна */
+.sheet{position:fixed;inset:0;z-index:50;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px max(4vw,14px) calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:2px 0 10px;font-size:22px}
+.sheet .x{float:right;font-size:28px;width:48px;height:48px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;background:#222;color:#fff;border-radius:14px;padding:12px 16px;font-size:17px;display:flex;gap:12px;align-items:center;max-width:92vw;box-shadow:0 4px 16px #0006}
+.toast button{color:#7fe0c9;font-weight:800;min-height:40px}
+.sync{font-size:13px;color:var(--mute);white-space:nowrap}
+.sync.bad{color:var(--warn);font-weight:700}
+.trial{background:#fff3cd;color:#664d03;font-size:14px;padding:4px 10px;text-align:center}
+.cmp{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 8px;font-size:16px;align-items:center}
+.cmp .old{color:var(--mute);text-decoration:line-through}
+video.cam{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fit:cover}
+.camwrap{position:relative}
+.camwrap .frame{position:absolute;inset:12% 6%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px #0006;pointer-events:none}
+.full{max-width:100%;border-radius:10px;display:block;margin:auto}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0}
+@media (prefers-reduced-motion:no-preference){.sheet>div{animation:up .18s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.6}}}
+</style></head><body><div id="app"></div><script>/* ГЛОБО 3 — модель данных и расчёты. Один файл, без интерфейса, проверяется тестами (node tests/model.test.js).
+   Данные хранятся в том же формате, что и ГЛОБО 2 (b- брони, c- клиенты, d- документы, m- оплаты, p- фото, g- расходы, meta),
+   поэтому ничего не теряется. Новое в ГЛОБО 3: l- журнал (без ограничения), m- с reverseOf (исправление = обратная запись),
+   src (откуда взято значение поля), opKey (защита от двойного нажатия). */
+(function (root, f) { const m = f(); if (typeof module !== 'undefined' && module.exports) module.exports = m; else root.M = m; })(typeof window !== 'undefined' ? window : globalThis, function () {
+  'use strict';
+  const pad = n => String(n).padStart(2, '0');
+  // Сегодня всегда по времени Канар, каждый раз заново (не запоминается при открытии)
+  function today(now) {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Canary', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now || new Date()); }
+    catch (e) { const d = now || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  }
+  const isDate = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const [y, m, d] = s.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d; };
+  const d2n = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+  const n2d = n => { const t = new Date(n * 864e5); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); };
+  const addDays = (s, k) => n2d(d2n(s) + k);
+  const daysBetween = (a, b) => d2n(b) - d2n(a);
+  // +N месяцев с тем же числом (31.01 → 28.02 → 31.03), как в ГЛОБО 2
+  function addMonthsKeep(start, k) {
+    const [y, m, d] = start.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1 + k, 1));
+    const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+    return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(Math.min(d, last));
+  }
+  const ym = s => String(s || '').slice(0, 7);
+  const num = v => { const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0; };
+  // деньги считаем в центах, показываем в евро
+  const c = v => Math.round(num(v) * 100);
+  const eur = cents => { const v = cents / 100; return (Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ',')) + ' €'; };
+  const fmtD = s => s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : '—';
+  const fmtDs = s => s ? s.slice(8, 10) + '.' + s.slice(5, 7) : '—';
+  const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  const monthName = k => MONTHS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  /* ---------- база в памяти ---------- */
+  // db = {docs:{id:obj}} ; id = 'b-xxx' и т.д. ; obj.id = 'xxx' (без приставки), как в ГЛОБО 2
+  function index(docs) {
+    const S = { meta: docs.meta || { rooms: [], settings: {} }, bookings: {}, clients: {}, docs: {}, pays: {}, photos: {}, gastos: {}, logs: [] };
+    for (const k in docs) {
+      const o = docs[k]; if (!o || typeof o !== 'object') continue; const p = k.slice(0, 2);
+      if (p === 'b-') S.bookings[o.id || k.slice(2)] = o; else if (p === 'c-') S.clients[o.id || k.slice(2)] = o;
+      else if (p === 'd-') S.docs[o.id || k.slice(2)] = o; else if (p === 'm-') S.pays[o.id || k.slice(2)] = o;
+      else if (p === 'p-') S.photos[o.id || k.slice(2)] = o; else if (p === 'g-') S.gastos[o.id || k.slice(2)] = o;
+      else if (p === 'l-') S.logs.push(o);
+    }
+    if (docs['mx-tpl'] && !S.meta.tpl) S.meta.tplDoc = docs['mx-tpl'];
+    S.rooms = (S.meta.rooms || []).filter(r => r && r.id);
+    return S;
+  }
+  const roomById = (S, id) => S.rooms.find(r => r.id === id) || null;
+  // «B1 400€» → «B1»
+  const roomCode = r => r ? String(r.label || '').replace(/[.\s-]*\d+\s*€?\.?\s*$/, '').replace(/[.\s]+$/, '').trim() || String(r.label || '') : '—';
+  function houses(S) { // группы комнат по разделителям
+    const out = []; let cur = { id: 'h0', name: (S.rooms[0] && S.rooms[0].address) || 'Дом 1', rooms: [] };
+    for (const r of S.rooms) { if (r.sep) { if (cur.rooms.length) out.push(cur); cur = { id: r.id, name: String(r.label || '').trim(), rooms: [] }; } else cur.rooms.push(r); }
+    if (cur.rooms.length) out.push(cur); return out;
+  }
+
+  /* ---------- оплаты ---------- */
+  const paysOf = (S, bid) => Object.values(S.pays).filter(p => p.bookingId === bid);
+  // исправленная (сторнированная) оплата и её обратная запись не считаются
+  function livePays(S, bid) {
+    const all = paysOf(S, bid); const rev = new Set(all.filter(p => p.reverseOf).map(p => p.reverseOf));
+    return all.filter(p => !p.reverseOf && !rev.has(p.id) && !p.trash);
+  }
+
+  /* ---------- периоды брони ----------
+     Период = от даты въезда на месяц: 22.11–22.12, 22.12–22.01. Ключ = месяц начала (2026-11), как в ГЛОБО 2.
+     Аренда = цена сверху (b.pay). Ручная сумма месяца (g2amt) главнее. Скидка g2disc с месяца from.
+     Первый месяц: + залог − резерв (правило v52). */
+  function periods(b, upTo) {
+    if (!b || !isDate(b.start) || b.block) return [];
+    const end = isDate(b.end) ? b.end : addMonthsKeep(b.start, 1); const out = [];
+    for (let i = 0; i < 120; i++) {
+      const from = addMonthsKeep(b.start, i); if (from >= end && i > 0) break; if (upTo && from > upTo) break;
+      const to = addMonthsKeep(b.start, i + 1); const key = ym(from);
+      const rentTop = c(b.pay); const man = b.g2amt && b.g2amt[key] != null && b.g2amt[key] !== '' ? c(b.g2amt[key]) : null;
+      const rent = man != null ? man : rentTop; const disc = man != null ? 0 : discountFor(b, key);
+      out.push({ i, key, from, to, rentTop, rent, manualRent: man != null, disc, due: Math.max(0, rent - disc) });
+      if (to >= end) break;
+    }
+    return out;
+  }
+  // Скидка (программа «примерный арендатор»): с месяца from (пусто = с начала), кроме месяцев nodisc (скидка снята)
+  function discountFor(b, key) {
+    const g = b.g2disc; if (!g || !num(g.amt)) return 0;
+    if (g.from && key < ym(g.from)) return 0; if (Array.isArray(g.nodisc) && g.nodisc.includes(key)) return 0;
+    if (g.until && key >= ym(g.until)) return 0; return c(g.amt);
+  }
+  /* Залог отдельно от аренды (залог — не доход). Нужно = залог сверху (b.deposit). Внесено = оплаты с отметкой «залог» + резерв (резерв идёт в залог). */
+  function depositInfo(S, b) {
+    const need = c(b.deposit); const pays = livePays(S, b.id).filter(p => p.dep);
+    const paid = pays.reduce((a, p) => a + c(p.amount), 0) + c(b.prepay);
+    return { need, paid, rest: Math.max(0, need - paid), rsv: c(b.prepay), pays };
+  }
+  /* Состояние каждого месяца аренды. Ручное главнее: g2nodebt[месяц].rest — долг вписан вручную;
+     paySt/manSt «оплачено» — отмечено вручную; g2waitM — «ждём оплату». */
+  function ledger(S, b, now) {
+    const t = now || today(); const ps = periods(b); const pays = livePays(S, b.id).filter(p => !p.dep);
+    const byKey = {}; const list = {}; let orphan = 0;
+    for (const p of pays) { const k = ym(p.period || p.date); if (ps.some(x => x.key === k)) { byKey[k] = (byKey[k] || 0) + c(p.amount); (list[k] = list[k] || []).push(p); } else orphan += c(p.amount); }
+    const rows = [];
+    for (const p of ps) {
+      const paid = byKey[p.key] || 0; let debt = Math.max(0, p.due - paid);
+      // «Нет долга» / «Ошибка — долга нет», отмеченные вручную (g2nodebt), — главнее расчёта
+      const manNo = !!(b.g2nodebt && b.g2nodebt[p.key]); if (manNo) debt = 0;
+      const manDebt = b.g3debt && b.g3debt[p.key] != null ? c(b.g3debt[p.key]) : null; if (manDebt != null) debt = manDebt;
+      const manPaid = manNo;
+      const safe = (list[p.key] || []).some(x => x.safe && !x.safeTaken);
+      const wait = (b.g2waitM && b.g2waitM[p.key] && !b.g2waitM[p.key].off) || (b.manSt && b.manSt.k === 'wait' && debt > 0 && Date.now() - (b.manSt.at || 0) < 35 * 864e5);
+      let st;
+      if (b.status === 'reserved' && paid === 0 && p.from > t) st = 'reserved';
+      else if (p.from > t) st = debt > 0 ? 'future' : 'paid';
+      else if (debt <= 0) st = safe ? 'safe' : 'paid';
+      else if (wait) st = 'wait';
+      else st = 'debt';
+      rows.push(Object.assign({}, p, { paid, debt, st, pays: list[p.key] || [], over: Math.max(0, paid - p.due), manDebt: manDebt != null, manNo, manPaid: !!manPaid, wait: !!wait }));
+    }
+    const debtNow = rows.filter(r => r.from <= t && r.st !== 'paid' && r.st !== 'safe').reduce((a, r) => a + r.debt, 0);
+    const cur = rows.find(r => r.from <= t && t < r.to) || null;
+    return { rows, debtNow, cur, dep: depositInfo(S, b), orphan, paidTotal: livePays(S, b.id).reduce((a, p) => a + c(p.amount), 0) };
+  }
+  /* Что предложить в «Оплатил»: первый неоплаченный месяц (+ залог, если первый месяц и залог не внесён);
+     если всё оплачено — следующий месяц (продление брони). Одно и то же число везде. */
+  function suggestPay(S, b, now) {
+    const t = now || today(); const L = ledger(S, b, t);
+    const open = L.rows.find(r => r.debt > 0 && r.from <= addDays(t, 7));
+    if (open) { const dep = open.i === 0 ? L.dep.rest : 0; return { key: open.key, rent: open.debt, dep, amount: open.debt + dep, period: open, renew: false, L }; }
+    const from = isDate(b.end) ? b.end : t; const k = monthsBetween(b.start, from);
+    const to = addMonthsKeep(b.start, k + 1); const key = ym(from); const rent = Math.max(0, c(b.pay) - discountFor(b, key));
+    return { key, rent, dep: 0, amount: rent, period: { key, from, to }, renew: true, L };
+  }
+  function monthsBetween(start, d) { let k = 0; while (addMonthsKeep(start, k + 1) <= d && k < 600) k++; return k; }
+
+  // статус брони на дату (для полосы календаря и списков)
+  function statusOn(S, b, d, L) {
+    if (b.block) return 'block';
+    L = L || ledger(S, b, d);
+    const r = L.rows.find(x => x.from <= d && d < x.to); if (!r) return b.status === 'reserved' ? 'reserved' : 'paid';
+    return r.st;
+  }
+  const ST = { paid: ['Оплачено', '#1e63d6', '✓'], debt: ['Долг', '#d32f2f', '!'], wait: ['Ждём оплату', '#7b3fbf', '…'], reserved: ['Бронь', '#e0a800', 'Б'], future: ['Впереди', '#8aa4c8', '·'], safe: ['В сейфе', '#ef7d00', '$'], block: ['Закрыто', '#9e9e9e', '×'] };
+
+  /* ---------- пересечения ---------- */
+  function conflicts(S, roomId, start, end, ignoreId) {
+    return Object.values(S.bookings).filter(b => b.roomId === roomId && b.id !== ignoreId && !b.trash && isDate(b.start) && isDate(b.end) && start < b.end && b.start < end);
+  }
+
+  /* ---------- проверка оплаты перед записью ---------- */
+  const METHODS = { efectivo: 'Наличные', banco: 'Банк', bizum: 'Bizum', otro: 'Другое' };
+  function checkPay(S, p, nowMs) {
+    const errs = [];
+    if (!S.bookings[p.bookingId]) errs.push('Бронь не найдена');
+    if (!Number.isFinite(p.amount) || p.amount === 0 || Math.abs(p.amount) > 100000) errs.push('Проверьте сумму');
+    if (!isDate(p.date)) errs.push('Проверьте дату');
+    else if (p.date > addDays(today(), 1)) errs.push('Дата оплаты в будущем');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(p.period || '')) errs.push('Проверьте месяц');
+    if (!METHODS[p.method]) errs.push('Выберите способ оплаты');
+    // двойное нажатие: та же бронь, сумма, месяц и способ за последние 3 минуты
+    const t = nowMs || Date.now();
+    const dup = Object.values(S.pays).find(x => (p.opKey && x.opKey === p.opKey) || (x.bookingId === p.bookingId && !x.reverseOf && c(x.amount) === c(p.amount) && x.period === p.period && x.method === p.method && t - (x.created || 0) < 180000));
+    if (dup) errs.push('Такая оплата уже записана только что');
+    return errs;
+  }
+  function reverse(S, pid, reason) {
+    const p = S.pays[pid]; if (!p) throw Error('Оплата не найдена'); if (p.reverseOf) throw Error('Это уже исправление');
+    if (Object.values(S.pays).some(x => x.reverseOf === pid)) throw Error('Эта оплата уже исправлена');
+    return { id: uid(), bookingId: p.bookingId, amount: -num(p.amount), period: p.period, date: today(), method: p.method, reverseOf: pid, note: 'Исправление: ' + (reason || 'ошибка'), created: Date.now(), updated: Date.now(), client: p.client };
+  }
+
+  /* ---------- номера документов (продолжают нумерацию ГЛОБО 2) ---------- */
+  function fmtNumber(fmtS, prefix, n) {
+    return String(fmtS || '{P}{NNN}').replace('{P}', prefix || '').replace(/\{(N+)\}/, (_, z) => String(n).padStart(z.length, '0'));
+  }
+  // режим «проба»: номера ГЛОБО 3 с приставкой T-, чтобы не занять номера ГЛОБО 2
+  function nextNumber(S, kind, trial) {
+    const N = (S.meta.settings && S.meta.settings.numbering) || {}; const isF = kind === 'factura';
+    const used = new Set(Object.values(S.docs).filter(d => d.kind === kind && !d.trash).map(d => String(d.number)));
+    let n = isF ? (N.facturaNext || 1) : (N.reciboNext || 1);
+    const pre = (trial ? 'T-' : '') + (isF ? (N.facturaPrefix || 'F') : (N.reciboPrefix || ''));
+    if (trial) { n = 1 + Object.values(S.docs).filter(d => d.kind === kind && /^T-/.test(String(d.number))).length; }
+    let s; for (let k = 0; k < 9999; k++) { s = fmtNumber(isF ? N.facturaFormat : N.reciboFormat, pre, n); if (!used.has(s)) break; n++; }
+    return { number: s, n };
+  }
+
+  /* ---------- документы личности ---------- */
+  const DNI_L = 'TRWAGMYFPDXBNJZSQVHLCKE';
+  function idCheck(v) {
+    const n = String(v || '').toUpperCase().replace(/[\s.-]/g, ''); let m;
+    if ((m = n.match(/^(\d{8})([A-Z])$/))) return { type: 'DNI', norm: n, ok: DNI_L[+m[1] % 23] === m[2] };
+    if ((m = n.match(/^([XYZ])(\d{7})([A-Z])$/))) return { type: 'NIE', norm: n, ok: DNI_L[+('XYZ'.indexOf(m[1]) + m[2]) % 23] === m[3] };
+    if (/^[A-Z0-9]{6,12}$/.test(n)) return { type: 'PAS', norm: n, ok: null };
+    return { type: '', norm: n, ok: null };
+  }
+  function mrzCD(s) { const w = [7, 3, 1]; let t = 0; for (let i = 0; i < s.length; i++) { const ch = s[i]; const v = ch === '<' ? 0 : /\d/.test(ch) ? +ch : ch.charCodeAt(0) - 55; t += v * w[i % 3]; } return String(t % 10); }
+  function mrzDate(s, birth, nowY) { if (!/^\d{6}$/.test(s)) return ''; const yy = +s.slice(0, 2); const cy = (nowY || +today().slice(0, 4)) % 100; const y = birth ? (yy > cy ? 1900 + yy : 2000 + yy) : 2000 + yy; const d = y + '-' + s.slice(2, 4) + '-' + s.slice(4, 6); return isDate(d) ? d : ''; }
+  const cap = s => s.toLowerCase().replace(/(^|[\s-])\S/g, x => x.toUpperCase());
+  function mrzName(s) { const [a, b] = s.split('<<'); return [cap((a || '').replace(/</g, ' ').trim()), cap((b || '').replace(/</g, ' ').trim())]; }
+  // частые ошибки распознавания в цифровых полях
+  const toDig = s => s.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/Z/g, '2').replace(/S/g, '5').replace(/B/g, '8');
+  /* Разбор зоны MRZ: паспорт (TD3, 2×44), карта DNI/NIE/TIE (TD1, 3×30), TD2 (2×36).
+     Для испанской карты номер DNI/NIE берётся из поля после номера носителя (как в ГЛОБО 2). Свободный текст номер НЕ перезаписывает. */
+  function parseMRZ(text) {
+    const lines = String(text || '').toUpperCase().replace(/[«‹]/g, '<').split(/\r?\n/).map(x => x.replace(/\s/g, '').replace(/[^A-Z0-9<]/g, '')).filter(x => x.length >= 28 && /</.test(x));
+    const r = { valid: false };
+    // TD3
+    for (let i = 0; i + 1 < lines.length; i++) {
+      const a = lines[i], b = lines[i + 1];
+      if (/^P[A-Z<]/.test(a) && a.length >= 40 && b.length >= 40) {
+        const A = a.padEnd(44, '<').slice(0, 44), B = b.padEnd(44, '<').slice(0, 44);
+        const no = B.slice(0, 9), bd = toDig(B.slice(13, 19)), ex = toDig(B.slice(21, 27));
+        const [ap, nm] = mrzName(A.slice(5));
+        return Object.assign(r, { kind: 'TD3', idType: 'PAS', docType: 'Pasaporte', nif: no.replace(/</g, ''), nat: B.slice(10, 13).replace(/</g, ''), birth: mrzDate(bd, true), docExpiry: mrzDate(ex, false), sex: B[20], apellidos: ap, nombre: nm, okDoc: mrzCD(no) === B[9], okB: mrzCD(bd) === B[19], okE: mrzCD(ex) === B[27], valid: mrzCD(no) === B[9] && mrzCD(bd) === B[19] && mrzCD(ex) === B[27] });
+      }
+    }
+    // TD1
+    for (let i = 0; i + 2 < lines.length; i++) {
+      const [a, b, cc] = [lines[i], lines[i + 1], lines[i + 2]].map(x => x.padEnd(30, '<').slice(0, 30));
+      if (/^[IAC][A-Z<]/.test(a) && /^\d|^[O]/.test(b) && cc.includes('<<')) {
+        const sup = a.slice(5, 14), bd = toDig(b.slice(0, 6)), ex = toDig(b.slice(8, 14)); const opt = a.slice(15, 30).replace(/</g, '');
+        const country = a.slice(2, 5).replace(/</g, ''); const [ap, nm] = mrzName(cc);
+        let nif = sup.replace(/</g, ''), idType = 'ID', docType = 'Carta de identidad';
+        if (country === 'ESP') { const k = idCheck(opt); if (k.type === 'DNI' || k.type === 'NIE') { nif = k.norm; idType = k.type; docType = k.type; } }
+        const ok = mrzCD(sup) === a[14] && mrzCD(bd) === b[6] && mrzCD(ex) === b[14];
+        return Object.assign(r, { kind: 'TD1', idType, docType, nif, support: sup.replace(/</g, ''), nat: b.slice(15, 18).replace(/</g, ''), birth: mrzDate(bd, true), docExpiry: mrzDate(ex, false), sex: b[7], apellidos: ap, nombre: nm, okDoc: mrzCD(sup) === a[14], okB: mrzCD(bd) === b[6], okE: mrzCD(ex) === b[14], valid: ok });
+      }
+    }
+    // TD2
+    for (let i = 0; i + 1 < lines.length; i++) {
+      const a = lines[i], b = lines[i + 1];
+      if (/^[IAC][A-Z<]/.test(a) && a.length >= 34 && a.length < 40 && b.length >= 34) {
+        const A = a.padEnd(36, '<').slice(0, 36), B = b.padEnd(36, '<').slice(0, 36);
+        const no = B.slice(0, 9), bd = toDig(B.slice(13, 19)), ex = toDig(B.slice(21, 27)); const [ap, nm] = mrzName(A.slice(5));
+        return Object.assign(r, { kind: 'TD2', idType: 'ID', docType: 'Documento', nif: no.replace(/</g, ''), nat: B.slice(10, 13).replace(/</g, ''), birth: mrzDate(bd, true), docExpiry: mrzDate(ex, false), sex: B[20], apellidos: ap, nombre: nm, valid: mrzCD(no) === B[9] && mrzCD(bd) === B[19] && mrzCD(ex) === B[27] });
+      }
+    }
+    return r;
+  }
+  // номер DNI/NIE из обычного текста (лицевая сторона) — только как подсказка, если MRZ нет
+  function findId(text) { const m = String(text || '').toUpperCase().match(/\b[XYZ][\s-]?\d{7}[\s-]?[A-Z]\b|\b\d{8}[\s-]?[A-Z]\b/); if (!m) return null; const k = idCheck(m[0]); return k.ok ? k : null; }
+  const ISO3 = { ESP: 'España', RUS: 'Rusia', UKR: 'Ucrania', FRA: 'Francia', DEU: 'Alemania', D: 'Alemania', ITA: 'Italia', PRT: 'Portugal', GBR: 'Reino Unido', ROU: 'Rumanía', POL: 'Polonia', MAR: 'Marruecos', COL: 'Colombia', VEN: 'Venezuela', ARG: 'Argentina', BLR: 'Bielorrusia', GEO: 'Georgia', BGR: 'Bulgaria', NLD: 'Países Bajos', BEL: 'Bélgica', CHN: 'China', IND: 'India', USA: 'Estados Unidos', BRA: 'Brasil', CUB: 'Cuba', SEN: 'Senegal', NGA: 'Nigeria', PAK: 'Pakistán', LVA: 'Letonia', LTU: 'Lituania', ALB: 'Albania', URY: 'Uruguay', PER: 'Perú', ECU: 'Ecuador', BOL: 'Bolivia', HND: 'Honduras', DOM: 'República Dominicana', MEX: 'México', CHL: 'Chile', PRY: 'Paraguay', DZA: 'Argelia', TUN: 'Túnez', EGY: 'Egipto', GHA: 'Ghana', MLI: 'Malí', GMB: 'Gambia', GIN: 'Guinea', CMR: 'Camerún' };
+
+  /* ---------- слияние полей: ручное главнее ----------
+     src[поле] = {s:'manual'|'scan'|'g2', t}. Скан не меняет поле, если его вписали вручную. */
+  function mergeFields(obj, incoming, source) {
+    const src = Object.assign({}, obj.src || {}); const out = Object.assign({}, obj); const changes = []; const skipped = [];
+    for (const k in incoming) {
+      const v = incoming[k]; if (v == null || v === '') continue; const old = obj[k];
+      if (String(old || '') === String(v)) continue;
+      if (src[k] && src[k].s === 'manual' && source !== 'manual') { skipped.push({ k, old, v }); continue; }
+      changes.push({ k, old, v }); out[k] = v; src[k] = { s: source, t: Date.now() };
+    }
+    out.src = src; return { out, changes, skipped };
+  }
+  // разница для журнала (без фото и длинных полей)
+  function diff(a, b) {
+    const out = {}; const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+    for (const k of keys) { if (k === 'updated' || k === 'src' || k === 'data' || k === 'thumb') continue; const x = JSON.stringify((a || {})[k]), y = JSON.stringify((b || {})[k]); if (x !== y) out[k] = [x && x.length > 120 ? x.slice(0, 120) + '…' : x, y && y.length > 120 ? y.slice(0, 120) + '…' : y]; }
+    return out;
+  }
+
+  /* ---------- итоги месяца ---------- */
+  function monthTotals(S, key, now) {
+    const t = now || today(); const got = { efectivo: 0, banco: 0, bizum: 0, otro: 0 }; let gotAll = 0;
+    for (const p of Object.values(S.pays)) { if (p.trash || ym(p.date) !== key) continue; const v = c(p.amount); gotAll += v; got[p.method in got ? p.method : 'otro'] += v; }
+    let debt = 0; const debtors = []; let expect = 0; const expectList = [];
+    for (const b of Object.values(S.bookings)) {
+      if (b.trash || b.block) continue; const L = ledger(S, b, t);
+      const d = L.debtNow;
+      if (d > 0) { debt += d; debtors.push({ b, debt: d, rows: L.rows.filter(r => r.from <= t && r.debt > 0 && r.st !== 'paid' && r.st !== 'safe') }); }
+      // продления в этом месяце: бронь кончается в этом месяце после сегодня и нет следующей брони
+      if (b.status === 'rented' && ym(b.end) === key && b.end >= t && !conflicts(S, b.roomId, b.end, addDays(b.end, 5), b.id).length) { const v = Math.max(0, c(b.pay) - discountFor(b, key)); expect += v; expectList.push({ b, amount: v }); }
+    }
+    let gastos = 0; for (const g of Object.values(S.gastos)) if (!g.trash && ym(g.date) === key) gastos += c(g.total);
+    return { got, gotAll, debt, debtors: debtors.sort((a, b) => b.debt - a.debt), expect, expectList, gastos };
+  }
+
+  return { depositInfo, today, isDate, addDays, daysBetween, addMonthsKeep, ym, num, c, eur, fmtD, fmtDs, monthName, uid, index, roomById, roomCode, houses, paysOf, livePays, periods, discountFor, ledger, suggestPay, statusOn, ST, conflicts, METHODS, checkPay, reverse, fmtNumber, nextNumber, idCheck, mrzCD, parseMRZ, findId, ISO3, mergeFields, diff, monthTotals, d2n, n2d };
+});
+</script><script>/* ГЛОБО 3 — интерфейс. Один слой: каждая функция написана один раз, без подмен и таймеров-«заплаток».
+   Хранилище: в Claude — база артефакта (коллекция g3); в телефоне — Firebase (orgs/{org}/g3) или только этот телефон.
+   ГЛОБО 2 никогда не изменяется: его данные только читаются (перенос). */
+{
+'use strict';
+const VERSION = 'g3-1.0';
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+const T = () => M.today();
+
+/* ================= ХРАНИЛИЩЕ ================= */
+const store = {
+  docs: {}, S: null, kind: 'none', col: null, pending: 0, failed: 0, org: null, user: null,
+  reindex() { this.S = M.index(this.docs); },
+  async put(id, obj, why) { // записать один документ + журнал изменения
+    const before = this.docs[id] ? JSON.parse(JSON.stringify(this.docs[id])) : null;
+    obj.updated = Date.now(); this.docs[id] = obj; this.reindex();
+    if (why !== false) { const lid = 'l-' + M.uid(); const d = M.diff(before, obj); if (Object.keys(d).length || !before) { this.docs[lid] = { id: lid.slice(2), t: Date.now(), ref: id, what: why || 'изменение', d, who: this.user || '' }; this.write(lid, this.docs[lid]); } }
+    await this.write(id, obj); return before;
+  },
+  async del(id, why) { const before = this.docs[id]; delete this.docs[id]; this.reindex(); const lid = 'l-' + M.uid(); this.docs[lid] = { id: lid.slice(2), t: Date.now(), ref: id, what: why || 'удалено', d: { deleted: [JSON.stringify(before || {}).slice(0, 200), null] } }; this.write(lid, this.docs[lid]); await this.write(id, null); return before; },
+  async write(id, obj) {
+    this.pending++; syncBadge();
+    try {
+      if (this.kind === 'claude') { const ref = this.col.doc(id); if (obj) await ref.set(JSON.parse(JSON.stringify(obj))); else await ref.delete(); }
+      else if (this.kind === 'fire') { const ref = this.col.doc(id); if (obj) await ref.set({ j: JSON.stringify(obj), u: obj.updated || Date.now() }); else await ref.delete(); }
+      else if (this.kind === 'local') await idb.set(id, obj);
+      this.failed = Math.max(0, this.failed - 1);
+    } catch (e) { console.warn('write', id, e); this.failed++; toast('⚠ Не сохранилось: ' + (e.message || e.code || e) + '. Проверьте связь.'); }
+    finally { this.pending--; syncBadge(); }
+  },
+  async batchPut(map, why) { const ids = Object.keys(map); for (const id of ids) { this.docs[id] = map[id]; } this.reindex(); for (const id of ids) await this.write(id, map[id]); log('', why || 'перенос', { n: [null, ids.length] }); },
+};
+function log(ref, what, d) { const lid = 'l-' + M.uid(); store.docs[lid] = { id: lid.slice(2), t: Date.now(), ref, what, d: d || {} }; store.write(lid, store.docs[lid]); }
+// простая база телефона (IndexedDB), если нет облака
+const idb = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open('globo3', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); },
+  async all() { const db = await this.open(); return new Promise((ok, no) => { const out = {}; const tx = db.transaction('d').objectStore('d').openCursor(); tx.onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } else ok(out); }; tx.onerror = () => no(tx.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((ok, no) => { const tx = db.transaction('d', 'readwrite'); if (v == null) tx.objectStore('d').delete(k); else tx.objectStore('d').put(v, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); },
+};
+const ls = { get(k, d) { try { const v = localStorage.getItem('g3:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('g3:' + k, JSON.stringify(v)); } catch (e) { } } };
+
+async function boot() {
+  render();
+  if (IN_CLAUDE) {
+    try {
+      const db = await window.claude.use('db'); if (!db) { ui.bootMsg = 'База недоступна в этом окне. Откройте ГЛОБО 3 в Claude.'; return render(); }
+      store.kind = 'claude'; store.col = db.collection('g3');
+      const snap = await Promise.race([store.col.get(), new Promise((_, no) => setTimeout(() => no(new Error('Облако не отвечает')), 20000))]);
+      snap.docs.forEach(d => { store.docs[d.id] = JSON.parse(JSON.stringify(d.data())); });
+      store.reindex(); ui.ready = true; render();
+      try { store.col.onSnapshot(qs => { let ch = false; for (const x of qs.docChanges()) { if (x.doc.metadata && x.doc.metadata.hasPendingWrites) continue; const id = x.doc.id; if (x.type === 'removed') { if (store.docs[id]) { delete store.docs[id]; ch = true; } } else { const d = x.doc.data(); if (!store.docs[id] || (d.updated || 0) > (store.docs[id].updated || 0)) { store.docs[id] = JSON.parse(JSON.stringify(d)); ch = true; } } } if (ch) { store.reindex(); softRender(); } }, e => console.warn('live', e)); } catch (e) { }
+    } catch (e) { ui.bootMsg = 'Ошибка загрузки: ' + (e.message || e) + '. Обновите страницу.'; render(); }
+    return;
+  }
+  // телефон / компьютер (без Claude)
+  const mode = ls.get('mode', null);
+  if (mode === 'local') { store.kind = 'local'; store.docs = await idb.all(); store.reindex(); ui.ready = true; return render(); }
+  if (mode === 'fire') return fireConnect();
+  ui.setup = true; render();
+}
+
+/* ---------- Firebase (тот же проект, что и приложение ГЛОБО 2 в телефоне) ---------- */
+const FB = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/';
+function loadScript(src) { return new Promise((ok, no) => { if ([...document.scripts].some(s => s.src === src)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Нет интернета для загрузки ' + src.split('/').pop())); document.head.appendChild(s); }); }
+async function fireLib() { await loadScript(FB + 'firebase-app-compat.js'); await loadScript(FB + 'firebase-auth-compat.js'); await loadScript(FB + 'firebase-firestore-compat.js'); }
+async function fireConnect(cfgText, email, pass, create) {
+  try {
+    ui.bootMsg = 'Подключаюсь к базе…'; render();
+    await fireLib();
+    let cfg = ls.get('fcfg', null);
+    if (cfgText) { cfg = parseCfg(cfgText); if (!cfg) throw Error('Не понял firebaseConfig. Вставьте блок целиком.'); ls.set('fcfg', cfg); }
+    if (!cfg) { ui.setup = true; ui.bootMsg = ''; return render(); }
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    const auth = firebase.auth(); const fs = firebase.firestore();
+    try { await fs.enablePersistence({ synchronizeTabs: true }); } catch (e) { }
+    if (email) { if (create) await auth.createUserWithEmailAndPassword(email, pass); else await auth.signInWithEmailAndPassword(email, pass); }
+    const user = await new Promise(ok => { const un = auth.onAuthStateChanged(u => { un(); ok(u); }); });
+    if (!user) { ui.setup = true; ui.needLogin = true; ui.bootMsg = ''; return render(); }
+    store.user = user.email; ls.set('mode', 'fire');
+    let org = user.uid; try { const m = await fs.collection('members').doc(String(user.email).toLowerCase()).get(); if (m.exists && m.data().org) org = m.data().org; } catch (e) { }
+    store.org = org; store.kind = 'fire'; store.col = fs.collection('orgs/' + org + '/g3'); store.fs = fs;
+    const snap = await store.col.get(); snap.docs.forEach(d => { const x = d.data(); try { store.docs[d.id] = x.j ? JSON.parse(x.j) : x; } catch (e) { } });
+    store.reindex(); ui.ready = true; ui.setup = false; ui.bootMsg = ''; render();
+    store.col.onSnapshot(qs => { let ch = false; qs.docChanges().forEach(x => { if (x.doc.metadata.hasPendingWrites) return; const id = x.doc.id; if (x.type === 'removed') { delete store.docs[id]; ch = true; return; } const v = x.doc.data(); let o; try { o = v.j ? JSON.parse(v.j) : v; } catch (e) { return; } if (!store.docs[id] || (o.updated || 0) > (store.docs[id].updated || 0)) { store.docs[id] = o; ch = true; } }); if (ch) { store.reindex(); softRender(); } });
+  } catch (e) { ui.setup = true; ui.bootMsg = '⚠ ' + (e.message || e.code || e); render(); }
+}
+function parseCfg(t) { try { const m = String(t).match(/\{[\s\S]*\}/); if (!m) return null; const o = Function('return (' + m[0] + ')')(); return o && o.apiKey && o.projectId ? o : null; } catch (e) { return null; } }
+
+/* ================= СОСТОЯНИЕ ЭКРАНА ================= */
+const ui = { tab: ls.get('tab', 'cal'), ready: false, setup: false, bootMsg: '', house: ls.get('house', 'all'), days: ls.get('days', 21), calFrom: null, q: '', month: null, open: null };
+const settings = () => (store.S && store.S.meta.settings) || {};
+const g3s = () => (store.docs['g3-settings'] || { trial: true });
+const trial = () => g3s().trial !== false;
+
+function syncBadge() { const el = $('#sync'); if (!el) return; const p = store.pending, f = store.failed; el.className = 'sync' + (f ? ' bad' : ''); el.textContent = p ? '⏳ сохраняю…' : f ? '⚠ не сохранено' : store.kind === 'local' ? '📱 только телефон' : '✓ сохранено'; }
+
+/* ================= ОТРИСОВКА ================= */
+function render() {
+  const app = $('#app');
+  if (!ui.ready) { app.innerHTML = ui.setup ? setupView() : `<div class="wrap"><h1>ГЛОБО 3</h1><p>${E(ui.bootMsg || 'Загружаю данные…')}</p></div>`; bindSetup(); return; }
+  const tabs = [['cal', '📅', 'Календарь'], ['today', '⚡', 'Сегодня'], ['clients', '👤', 'Клиенты'], ['money', '💶', 'Деньги'], ['more', '☰', 'Ещё']];
+  const body = ({ cal: calView, today: todayView, clients: clientsView, money: moneyView, more: moreView })[ui.tab]();
+  app.innerHTML = (trial() ? '<div class="trial">ПРОБА: ГЛОБО 3 работает рядом с ГЛОБО 2. Номера документов с T-. ГЛОБО 2 не меняется.</div>' : '') + body +
+    `<nav class="nav">${tabs.map(t => `<button data-tab="${t[0]}" class="${ui.tab === t[0] ? 'on' : ''}"><b>${t[1]}</b>${t[2]}</button>`).join('')}</nav><button class="fab" data-act="plus" aria-label="Добавить">＋</button>`;
+  bind(app); syncBadge();
+  if (ui.tab === 'cal') scrollCalToday();
+}
+let rT = 0; function softRender() { clearTimeout(rT); rT = setTimeout(() => { if (!$('.sheet')) render(); else if (ui.sheetRefresh) ui.sheetRefresh(); }, 250); }
+function top(title, extra) { return `<div class="top"><h1>${title}</h1>${extra || ''}<span id="sync" class="sync"></span></div>`; }
+const stChip = st => { const s = M.ST[st] || M.ST.future; return `<span class="st" style="background:${s[1]}">${s[2]} ${s[0]}</span>`; };
+const roomOf = b => M.roomById(store.S, b && b.roomId);
+const codeOf = b => M.roomCode(roomOf(b));
+const nameOf = b => (b && b.name) || '(без имени)';
+const activeBookings = () => Object.values(store.S.bookings).filter(b => !b.trash && !b.block);
+
+/* ---------- КАЛЕНДАРЬ ---------- */
+function calView() {
+  const S = store.S; const H = M.houses(S); const d = ui.days; const W = d <= 14 ? 46 : d <= 21 ? 36 : 26;
+  const from = ui.calFrom || M.addDays(T(), -3); const days = Array.from({ length: d }, (_, i) => M.addDays(from, i));
+  const houses = ui.house === 'all' ? H : H.filter(h => h.id === ui.house);
+  let rows = ''; let r = 2; const bars = [];
+  const dn = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const head = `<div class="ch" style="grid-row:1;grid-column:1;left:0;position:sticky;z-index:4"></div>` + days.map((x, i) => { const wd = new Date(x + 'T12:00:00Z').getUTCDay(); return `<div class="ch${x === T() ? ' t' : ''}${wd === 0 || wd === 6 ? ' we' : ''}" style="grid-row:1;grid-column:${i + 2}">${dn[wd]}<br><b>${x.slice(8)}</b></div>`; }).join('');
+  for (const h of houses) {
+    rows += `<div class="hs" style="grid-row:${r};grid-column:1/${d + 2}">${E(h.name)}</div>`; r++;
+    for (const room of h.rooms) {
+      rows += `<div class="rl" style="grid-row:${r};grid-column:1">${E(M.roomCode(room))}<small>${E(String(room.price || '') && room.price + '€')}</small></div>`;
+      rows += days.map((x, i) => `<div class="cell${x === T() ? ' t' : ''}" data-free="${E(room.id)}|${x}" style="grid-row:${r};grid-column:${i + 2}"></div>`).join('');
+      for (const b of Object.values(S.bookings).filter(b => b.roomId === room.id && !b.trash && M.isDate(b.start) && M.isDate(b.end) && b.end > from && b.start < M.addDays(from, d))) bars.push({ b, row: r });
+      r++;
+    }
+  }
+  const barHtml = bars.map(({ b, row }) => {
+    const s0 = Math.max(0, M.daysBetween(from, b.start)), s1 = Math.min(d, M.daysBetween(from, b.end));
+    if (s1 <= s0) return ''; const L = b.block ? null : M.ledger(S, b);
+    let segs = '';
+    if (b.block) segs = `<i style="flex:1;background:repeating-linear-gradient(45deg,#9e9e9e 0 8px,#bdbdbd 8px 16px)"></i>`;
+    else for (const p of L.rows) { const a = Math.max(M.daysBetween(from, p.from), s0), z = Math.min(M.daysBetween(from, p.to), s1); if (z <= a) continue; segs += `<i style="flex:${z - a};background:${M.ST[p.st][1]}"></i>`; }
+    const lbl = (b.block ? '🔒 ' : '') + nameOf(b).split(' ').slice(0, 2).join(' ') + (L && L.debtNow ? ' · ' + M.eur(L.debtNow) : '');
+    return `<div class="bar" data-b="${E(b.id)}" style="grid-row:${row};grid-column:${s0 + 2}/${s1 + 2};position:relative;margin:4px 2px">${segs}<em>${E(lbl)}</em></div>`;
+  }).join('');
+  const hc = [['all', 'Все дома']].concat(H.map(h => [h.id, h.name]));
+  return top('Календарь', `<button class="btn sm" data-act="calToday">Сегодня</button>`) + `<div class="wrap" style="padding-top:6px">
+    <div class="chips">${hc.map(x => `<button class="chip${ui.house === x[0] ? ' on' : ''}" data-house="${E(x[0])}">${E(x[1])}</button>`).join('')}</div>
+    <div class="row sp" style="margin:4px 0"><div class="chips" style="flex:none">${[14, 21, 45].map(n => `<button class="chip${d === n ? ' on' : ''}" data-days="${n}">${n} дн</button>`).join('')}</div>
+    <div class="row" style="flex:none"><button class="btn sm" data-shift="-7" aria-label="Раньше">◀</button><button class="btn sm" data-shift="7" aria-label="Позже">▶</button></div></div>
+    <div class="cal" id="cal"><div class="cg" style="grid-template-columns:64px repeat(${d},${W}px);grid-auto-rows:42px">${head}${rows}${barHtml}</div></div>
+    <div class="legend">${['paid', 'debt', 'wait', 'reserved', 'future', 'safe', 'block'].map(k => `<span><i style="background:${M.ST[k][1]}"></i>${M.ST[k][0]}</span>`).join('')}</div>
+    <p class="mute">Нажмите на полосу — откроется клиент. На пустую клетку — новая бронь в этой комнате с этого дня.</p></div>`;
+}
+function scrollCalToday() { const c = $('#cal'); if (!c) return; c.scrollLeft = 0; }
+
+/* ---------- СЕГОДНЯ ---------- */
+function todayView() {
+  const S = store.S, t = T(); const tot = M.monthTotals(S, M.ym(t), t);
+  const soon = activeBookings().filter(b => b.status === 'rented' && b.end >= t && b.end <= M.addDays(t, 5) && !M.conflicts(S, b.roomId, b.end, M.addDays(b.end, 3), b.id).length).sort((a, b) => a.end.localeCompare(b.end));
+  const ins = activeBookings().filter(b => b.start >= t && b.start <= M.addDays(t, 7)).sort((a, b) => a.start.localeCompare(b.start));
+  const outs = activeBookings().filter(b => b.end >= t && b.end <= M.addDays(t, 7) && M.conflicts(S, b.roomId, b.end, M.addDays(b.end, 3), b.id).length === 0 && b.checkout).sort((a, b) => a.end.localeCompare(b.end));
+  const depMiss = activeBookings().filter(b => b.status === 'rented' && b.start <= t && b.end > t && M.depositInfo(S, b).rest > 0);
+  const expiring = activeBookings().filter(b => b.end > t && b.docExpiry && b.docExpiry <= M.addDays(t, 30));
+  const item = (b, right, sub) => `<div class="it" data-card="${E(b.id)}"><span class="code">${E(codeOf(b))}</span><span class="grow"><b>${E(nameOf(b))}</b><br><span class="mute">${sub}</span></span>${right}</div>`;
+  const sec = (title, arr, f, empty) => `<div class="card"><h3>${title}</h3><div class="list">${arr.length ? arr.map(f).join('') : `<div class="mute">${empty}</div>`}</div></div>`;
+  return top('Сегодня · ' + M.fmtD(t)) + `<div class="wrap">
+    <div class="nums"><div class="num"><small>Получено ${E(M.monthName(M.ym(t)).split(' ')[0])}</small><b>${M.eur(tot.gotAll)}</b></div><div class="num"><small>Долги</small><b class="red">${M.eur(tot.debt)}</b></div><div class="num"><small>Ожидается</small><b>${M.eur(tot.expect)}</b></div></div>
+    ${sec('🔴 Должники · ' + tot.debtors.length, tot.debtors, x => item(x.b, `<span class="amt red">${M.eur(x.debt)}</span>`, x.rows.map(r => M.fmtDs(r.from) + '–' + M.fmtDs(r.to)).join(', ')), 'Долгов нет ✓')}
+    ${sec('🔁 Оплата за новый месяц (5 дней)', soon, b => item(b, `<button class="btn sm pri" data-pay="${E(b.id)}">💶 ${M.eur(M.suggestPay(S, b).amount)}</button>`, 'до ' + M.fmtDs(b.end)), 'Нет')}
+    ${sec('🛬 Въезды (7 дней)', ins, b => item(b, stChip(b.status === 'reserved' ? 'reserved' : 'paid'), M.fmtDs(b.start)), 'Нет')}
+    ${depMiss.length ? sec('🔷 Залог не внесён', depMiss, b => item(b, `<span class="amt">${M.eur(M.depositInfo(S, b).rest)}</span>`, 'залог ' + M.eur(M.depositInfo(S, b).need)), '') : ''}
+    ${expiring.length ? sec('🪪 Документ скоро истекает', expiring, b => item(b, '', 'до ' + M.fmtD(b.docExpiry)), '') : ''}
+  </div>`;
+}
+
+/* ---------- КЛИЕНТЫ ---------- */
+function clientsView() {
+  const S = store.S, t = T(); const q = M.idCheck(ui.q).norm.toLowerCase(); const ql = ui.q.trim().toLowerCase();
+  const all = Object.values(S.bookings).filter(b => !b.trash && !b.block);
+  const match = b => !ql || [b.name, b.phone, b.nif, b.email, codeOf(b)].some(v => String(v || '').toLowerCase().includes(ql)) || String(b.nif || '').toLowerCase() === q;
+  const cur = all.filter(b => b.end > t && match(b)).sort((a, b) => codeOf(a).localeCompare(codeOf(b), 'ru', { numeric: true }));
+  const past = all.filter(b => b.end <= t && match(b)).sort((a, b) => b.end.localeCompare(a.end));
+  const hasDoc = b => Object.values(S.photos).some(p => p.bookingId === b.id && !p.trash155 && !p.trash && /DNI|NIE|Паспорт/i.test(p.cat || ''));
+  const it = b => { const L = M.ledger(S, b); return `<div class="it" data-card="${E(b.id)}"><span class="code">${E(codeOf(b))}</span><span class="grow"><b>${E(nameOf(b))}</b>${hasDoc(b) ? ' 🪪' : ''}<br><span class="mute">${M.fmtDs(b.start)} – ${M.fmtDs(b.end)}${b.nif ? ' · ' + E(b.nif) : ''}</span></span>${L.debtNow ? `<span class="amt red">${M.eur(L.debtNow)}</span>` : stChip(b.status === 'reserved' ? 'reserved' : 'paid')}</div>`; };
+  const extra = Object.values(S.clients).filter(c => ql && [c.name, c.nif, c.phone].some(v => String(v || '').toLowerCase().includes(ql)) && !all.some(b => b.nif && b.nif === c.nif));
+  return top('Клиенты') + `<div class="wrap"><input id="q" type="search" placeholder="🔎 Имя, NIE, телефон или комната" value="${E(ui.q)}" autocomplete="off">
+    <div class="card"><h3>Живут сейчас и брони · ${cur.length}</h3><div class="list">${cur.map(it).join('') || '<div class="mute">Никого</div>'}</div></div>
+    <div class="card"><h3>Бывшие · ${past.length}</h3><div class="list">${past.slice(0, ql ? 200 : 40).map(it).join('') || '<div class="mute">Нет</div>'}</div></div>
+    ${extra.length ? `<div class="card"><h3>В базе клиентов</h3><div class="list">${extra.map(c => `<div class="it"><span class="code">${E(c.room || '—')}</span><span class="grow"><b>${E(c.name)}</b><br><span class="mute">${E(c.nif || '')} ${E(c.phone || '')}</span></span></div>`).join('')}</div></div>` : ''}</div>`;
+}
+
+/* ---------- ДЕНЬГИ ---------- */
+function moneyView() {
+  const S = store.S; const k = ui.month || M.ym(T()); const tot = M.monthTotals(S, k, T());
+  const prevK = M.ym(M.addMonthsKeep(k + '-01', -1)), nextK = M.ym(M.addMonthsKeep(k + '-01', 1));
+  const pays = Object.values(S.pays).filter(p => M.ym(p.date) === k && !p.trash).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const deps = activeBookings().filter(b => b.end > T()).map(b => ({ b, d: M.depositInfo(S, b) })).filter(x => x.d.paid > 0);
+  const gastos = Object.values(S.gastos).filter(g => M.ym(g.date) === k && !g.trash).sort((a, b) => String(b.date).localeCompare(a.date));
+  return top('Деньги') + `<div class="wrap"><div class="row sp"><button class="btn sm" data-month="${prevK}">◀</button><b style="text-align:center;font-size:20px">${E(M.monthName(k))}</b><button class="btn sm" data-month="${nextK}">▶</button></div>
+   <div class="card"><h3>Получено: ${M.eur(tot.gotAll)}</h3><div class="nums"><div class="num"><small>💵 Наличные</small><b>${M.eur(tot.got.efectivo)}</b></div><div class="num"><small>🏦 Банк</small><b>${M.eur(tot.got.banco)}</b></div><div class="num"><small>📱 Bizum</small><b>${M.eur(tot.got.bizum + tot.got.otro)}</b></div></div>
+   <p class="mute">Ожидается ещё (продления): <b>${M.eur(tot.expect)}</b> · Расходы: <b>${M.eur(tot.gastos)}</b> · Итого прогноз: <b>${M.eur(tot.gotAll + tot.expect)}</b></p></div>
+   <div class="card"><h3>🔴 Долги сейчас: ${M.eur(tot.debt)}</h3><div class="list">${tot.debtors.map(x => `<div class="it" data-card="${E(x.b.id)}"><span class="code">${E(codeOf(x.b))}</span><span class="grow"><b>${E(nameOf(x.b))}</b><br><span class="mute">${x.rows.map(r => M.fmtDs(r.from) + '–' + M.fmtDs(r.to) + ': ' + M.eur(r.debt)).join(' · ')}</span></span><span class="amt red">${M.eur(x.debt)}</span></div>`).join('') || '<div class="mute">Нет ✓</div>'}</div></div>
+   <div class="card"><h3>Оплаты за месяц · ${pays.length}</h3><div class="list">${pays.map(p => { const b = S.bookings[p.bookingId]; return `<div class="it" ${b ? `data-card="${E(b.id)}"` : ''}><span class="code">${E(b ? codeOf(b) : '—')}</span><span class="grow">${E(b ? nameOf(b) : p.client || '')}<br><span class="mute">${M.fmtDs(p.date)} · ${E(M.METHODS[p.method] || p.method || '')}${p.dep ? ' · залог' : ''}${p.reverseOf ? ' · исправление' : ''}${p.safe && !p.safeTaken ? ' · в сейфе' : ''}</span></span><span class="amt ${M.num(p.amount) < 0 ? 'red' : ''}">${M.eur(M.c(p.amount))}</span></div>`; }).join('') || '<div class="mute">Нет</div>'}</div></div>
+   <div class="card"><h3>🔷 Залоги на руках (не доход): ${M.eur(deps.reduce((a, x) => a + x.d.paid, 0))}</h3><div class="list">${deps.map(x => `<div class="it" data-card="${E(x.b.id)}"><span class="code">${E(codeOf(x.b))}</span><span class="grow">${E(nameOf(x.b))}</span><span class="amt">${M.eur(x.d.paid)}</span></div>`).join('')}</div></div>
+   <div class="card"><h3>🧾 Расходы: ${M.eur(tot.gastos)}</h3><div class="list">${gastos.map(g => `<div class="it" data-gasto="${E(g.id)}">${g.thumb ? `<span class="thumb" style="width:48px;height:58px;background-image:url('${E(g.thumb)}')"></span>` : ''}<span class="grow">${E(g.supplier || g.category || 'Расход')}<br><span class="mute">${M.fmtDs(g.date)} · ${E(g.category || '')}</span></span><span class="amt">${M.eur(M.c(g.total))}</span></div>`).join('') || '<div class="mute">Нет</div>'}</div></div></div>`;
+}
+
+/* ---------- ЕЩЁ ---------- */
+function moreView() {
+  const items = [['docs', '📄', 'Все документы', 'ресибо, фактуры, проформы — последние сверху'], ['gasto', '🧾', 'Новый расход (скан чека)', 'фото → сумма, дата, поставщик'], ['bank', '🏦', 'Банковская выписка', 'загрузить файл → найти оплаты'], ['ads', '📢', 'Объявления: Idealista, Milanuncios, 112233.es', 'текст свободной комнаты одним нажатием'], ['bridge', '🔗', 'Google Диск и почта', 'папки клиентов, письма банка'], ['rooms', '🏠', 'Комнаты и цены', ''], ['settings', '⚙️', 'Настройки и данные', 'режим, реквизиты, копия, перенос из ГЛОБО 2'], ['log', '🕘', 'Журнал изменений', 'кто, что и когда поменял']];
+  return top('Ещё') + `<div class="wrap"><div class="card list">${items.map(i => `<button class="it" style="width:100%;text-align:left" data-more="${i[0]}"><span style="font-size:28px">${i[1]}</span><span class="grow"><b>${i[2]}</b>${i[3] ? `<br><span class="mute">${i[3]}</span>` : ''}</span>›</button>`).join('')}</div><p class="mute">ГЛОБО 3 · ${VERSION} · ${store.kind === 'claude' ? 'база Claude' : store.kind === 'fire' ? 'база Firebase' : 'этот телефон'}</p></div>`;
+}
+
+/* ================= ОКНА ================= */
+function sheet(html, onBind, refresh) {
+  closeSheet(); const w = document.createElement('div'); w.className = 'sheet'; w.innerHTML = `<div role="dialog" aria-modal="true"><button class="x" data-x aria-label="Закрыть">×</button>${html}</div>`;
+  document.body.appendChild(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-x]')) closeSheet(); });
+  ui.sheetRefresh = refresh || null; if (onBind) onBind(w.firstElementChild); history.pushState({ s: 1 }, ''); return w.firstElementChild;
+}
+function closeSheet() { const s = $('.sheet'); if (s) { s.remove(); ui.sheetRefresh = null; } }
+window.addEventListener('popstate', () => { if ($('.sheet')) closeSheet(); });
+function confirmBox(title, lines, okText, fn) { // одно окно: что изменится → «Да»
+  sheet(`<h2>${title}</h2><div class="card">${lines}</div><div class="row"><button class="btn" data-x>Отмена</button><button class="btn pri" id="ok">${okText || '✓ Да, сохранить'}</button></div>`, el => { $('#ok', el).onclick = async () => { $('#ok', el).disabled = true; try { await fn(); } catch (e) { toast('⚠ ' + (e.message || e)); } }; });
+}
+let toastT = 0; function toast(msg, undo) { const o = $('.toast'); if (o) o.remove(); const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = `<span>${E(msg)}</span>${undo ? '<button>↩ Отменить</button>' : ''}`; document.body.appendChild(d); if (undo) d.querySelector('button').onclick = () => { d.remove(); undo(); }; clearTimeout(toastT); toastT = setTimeout(() => d.remove(), undo ? 9000 : 4000); }
+const cmpRow = (label, a, b) => `<div class="cmp"><span>${E(label)}:</span><span class="old">${E(a == null || a === '' ? '—' : a)}</span><span>→</span><b>${E(b == null || b === '' ? '—' : b)}</b></div>`;
+async function putUndo(id, obj, why, msg) { const before = await store.put(id, obj, why); toast(msg || '✓ Сохранено', async () => { if (before) await store.put(id, before, 'отмена: ' + why); else await store.del(id, 'отмена: ' + why); render(); }); render(); }
+
+/* ---------- КАРТОЧКА КЛИЕНТА ---------- */
+function card(bid) {
+  const draw = () => {
+    const S = store.S, b = S.bookings[bid]; if (!b) return '<p>Бронь не найдена</p>';
+    const L = M.ledger(S, b); const sp = M.suggestPay(S, b); const dep = L.dep; const t = T();
+    const photos = Object.values(S.photos).filter(p => p.bookingId === bid && !p.trash155 && !p.trash).sort((a, b) => (b.created || 0) - (a.created || 0));
+    const docs = Object.values(S.docs).filter(d => d.bookingId === bid && !d.trash && !d.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0));
+    const pays = M.paysOf(S, bid).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0));
+    const rev = new Set(pays.filter(p => p.reverseOf).map(p => p.reverseOf));
+    const cur = L.cur; const st = M.statusOn(S, b, t, L);
+    const ph = b.phone ? String(b.phone).replace(/[^\d+]/g, '') : '';
+    const src = k => b.src && b.src[k] ? `<span class="badge${b.src[k].s === 'manual' ? ' m' : ''}">${b.src[k].s === 'manual' ? 'вручную' : b.src[k].s === 'scan' ? 'скан' : b.src[k].s}</span>` : '';
+    return `<h2>${E(codeOf(b))} · ${E(nameOf(b))}</h2><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${stChip(L.debtNow ? 'debt' : st)} <span class="mute">${M.fmtD(b.start)} – ${M.fmtD(b.end)}</span></div>
+     <div class="nums"><button class="num" data-edit="pay"><small>Аренда ✏️</small><b>${M.eur(M.c(b.pay))}</b></button><button class="num" data-edit="deposit"><small>Залог ✏️</small><b>${M.eur(M.c(b.deposit))}</b></button><button class="num" data-edit="prepay"><small>Резерв ✏️</small><b>${M.eur(M.c(b.prepay))}</b></button></div>
+     ${dep.rest > 0 ? `<p class="red" style="margin:6px 0">🔷 Залог не внесён: <b>${M.eur(dep.rest)}</b> (нужно ${M.eur(dep.need)}, внесено ${M.eur(dep.paid)})</p>` : dep.need ? `<p class="mute" style="margin:6px 0">🔷 Залог внесён: ${M.eur(dep.paid)}</p>` : ''}
+     ${b.g2disc && M.num(b.g2disc.amt) ? `<p class="grn" style="margin:4px 0">⭐ Скидка −${M.eur(M.c(b.g2disc.amt))} ${b.g2disc.from ? 'с ' + E(M.monthName(M.ym(b.g2disc.from))) : ''}</p>` : ''}
+     <div class="card" style="border-color:${L.debtNow ? 'var(--warn)' : 'var(--line)'}">${cur ? `<div class="row sp"><span>Сейчас: <b>${M.fmtDs(cur.from)} – ${M.fmtDs(cur.to)}</b></span><span>${stChip(cur.st)}</span></div>` : ''}
+      ${L.debtNow ? `<p class="red" style="font-size:22px;font-weight:800;margin:6px 0">Долг: ${M.eur(L.debtNow)}</p>${L.rows.filter(r => r.from <= t && r.debt > 0 && r.st !== 'paid').map(r => `<div class="row sp mute"><span>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}</span><span>${M.eur(r.due)}${r.paid ? ' · оплачено ' + M.eur(r.paid) : ''} → <b class="red">${M.eur(r.debt)}</b></span></div>`).join('')}` : '<p class="grn" style="margin:6px 0;font-weight:700">✓ Долгов нет</p>'}
+      <button class="btn pay" data-pay="${E(bid)}" style="margin-top:8px">💶 Оплатил ${M.eur(sp.amount)}<br><span style="font-size:15px;font-weight:600">${sp.renew ? 'новый месяц ' : ''}${M.fmtDs(sp.period.from)}–${M.fmtDs(sp.period.to)}${sp.dep ? ' + залог' : ''}</span></button></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap">${ph ? `<a class="btn" href="https://wa.me/${E(ph.replace(/^\+/, ''))}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn" href="tel:${E(ph)}">📞 Позвонить</a>` : ''}${b.email ? `<a class="btn" href="mailto:${E(b.email)}">✉️ Почта</a>` : ''}<button class="btn" data-scan="${E(bid)}">📷 Скан документа</button></div>
+     <div class="card"><h3>🪪 Документы и фото · ${photos.length + docs.length}</h3><div class="strip">${docs.slice(0, 12).map(miniDoc).join('')}${photos.map(p => `<button class="thumb" data-photo="${E(p.id)}" style="background-image:url('${E(p.thumb || (p.kind === 'pdf' ? '' : p.data) || '')}')">${p.kind === 'pdf' && !p.thumb ? '<b style="font-size:30px;color:#c62828">PDF</b>' : ''}<span>${E(p.cat || 'Фото')}<br>${M.fmtDs(p.date)}</span></button>`).join('')}<button class="thumb" data-addphoto="${E(bid)}" style="display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--acc)">＋</button></div>
+      ${b.contractSigned ? `<p class="grn" style="margin:4px 0">📝 Договор подписан ${M.fmtD(b.contractSigned)}${b.packSigned ? ' · документов: ' + b.packSigned.length : ''}</p>` : b.sigSent ? `<p class="mute">📝 Договор отправлен на подпись ${M.fmtD(b.sigSent)}</p>` : '<p class="mute">📝 Договор не подписан</p>'}
+      ${b.driveFolder && b.driveFolder.id ? `<a class="btn sm" href="https://drive.google.com/drive/folders/${E(b.driveFolder.id)}" target="_blank" rel="noopener">📁 Папка на Google Диске</a>` : ''}</div>
+     <div class="card"><h3>Месяцы</h3><div style="overflow-x:auto"><table class="tbl"><tr><th>Период</th><th class="r">Нужно</th><th class="r">Оплачено</th><th></th></tr>${L.rows.slice().reverse().slice(0, 12).map(r => `<tr data-mon="${r.key}"><td>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}${r.manualRent ? '<span class="badge m">✏️ вручную</span>' : ''}${r.disc ? `<span class="badge grn">−${M.eur(r.disc)}</span>` : ''}${r.manNo ? '<span class="badge m">нет долга</span>' : ''}</td><td class="r">${M.eur(r.due)}</td><td class="r">${M.eur(r.paid)}</td><td>${stChip(r.st)}</td></tr>`).join('')}</table></div><p class="mute">Нажмите на месяц, чтобы изменить сумму вручную.</p></div>
+     <div class="card"><h3>Оплаты</h3><div class="list">${pays.map(p => `<div class="it"><span class="grow">${M.fmtD(p.date)} · ${E(M.METHODS[p.method] || p.method || '')}${p.dep ? ' · <b>залог</b>' : ''}<br><span class="mute">за ${E(String(p.period || '').slice(0, 7))}${p.reverseOf ? ' · исправление' : ''}${rev.has(p.id) ? ' · <s>исправлена</s>' : ''}${p.safe && !p.safeTaken ? ' · 💵 в сейфе' : ''}${p.note ? ' · ' + E(p.note) : ''}</span></span><span class="amt ${M.num(p.amount) < 0 ? 'red' : ''}">${M.eur(M.c(p.amount))}</span>${!p.reverseOf && !rev.has(p.id) ? `<button class="btn sm" data-rev="${E(p.id)}" aria-label="Исправить">✏️</button>` : ''}</div>`).join('') || '<div class="mute">Оплат нет</div>'}</div></div>
+     <div class="card"><h3>Данные клиента <button class="btn sm" data-edit="person" style="float:right">✏️ Изменить</button></h3>
+      <table class="tbl">${[['Имя', b.name, 'name'], ['Документ', (b.idType || '') + ' ' + (b.nif || ''), 'nif'], ['Дата рождения', M.fmtD(b.birth), 'birth'], ['Гражданство', b.nat, 'nat'], ['Документ до', M.fmtD(b.docExpiry), 'docExpiry'], ['Телефон', b.phone, 'phone'], ['Почта', b.email, 'email'], ['Адрес', b.caddr || (b.addr && [b.addr.street, b.addr.cp, b.addr.city].filter(Boolean).join(', ')), 'caddr'], ['Работа', b.work ? (b.work.has ? 'есть договор' : 'нет договора') : '—', 'work']].map(r => `<tr><td class="mute">${r[0]}</td><td>${E(r[1] || '—')}${src(r[2])}</td></tr>`).join('')}</table></div>
+     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" data-edit="dates">📅 Даты брони</button><button class="btn" data-edit="room">🏠 Другая комната</button><button class="btn" data-edit="checkout">🚪 Выезд</button><button class="btn" data-edit="note">📝 Заметка</button></div>
+     ${b.comment ? `<div class="card"><b>Заметка:</b> ${E(b.comment)}</div>` : ''}
+     <div class="card"><h3>Журнал</h3>${logList('b-' + bid, 8)}</div>`;
+  };
+  const bindC = el => {
+    el.onclick = e => {
+      const x = e.target.closest('[data-pay],[data-edit],[data-rev],[data-photo],[data-doc],[data-scan],[data-addphoto],[data-mon]'); if (!x) return;
+      if (x.dataset.pay) payForm(x.dataset.pay);
+      else if (x.dataset.edit) editBooking(bid, x.dataset.edit);
+      else if (x.dataset.rev) reverseForm(x.dataset.rev);
+      else if (x.dataset.photo) photoView(x.dataset.photo);
+      else if (x.dataset.doc) docView(x.dataset.doc);
+      else if (x.dataset.scan) scanFlow({ bid: x.dataset.scan });
+      else if (x.dataset.addphoto) addPhotos(x.dataset.addphoto);
+      else if (x.dataset.mon) monthEdit(bid, x.dataset.mon);
+    };
+  };
+  const el = sheet(draw(), bindC, () => { const d = $('.sheet>div'); if (d) { const y = d.scrollTop; d.innerHTML = '<button class="x" data-x aria-label="Закрыть">×</button>' + draw(); d.scrollTop = y; } });
+  ui.open = bid; return el;
+}
+function miniDoc(d) {
+  const tot = (d.lines || []).reduce((a, l) => a + M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc), 0) || M.num(d.rec && d.rec.total);
+  const pf = d.kind === 'factura' && !d.paid; const name = d.kind === 'recibo' ? 'RECIBO' : pf ? 'PROFORMA' : 'FACTURA';
+  return `<button class="mini${pf ? ' pf' : ''}${d.anulada ? ' an' : ''}" data-doc="${E(d.id)}"><b>${name} ${E(d.number || '')}</b>${M.fmtD(d.date)}<span class="nm">${E((d.client && d.client.name) || '')}</span><span class="nm">${E(d.from && d.to ? M.fmtDs(d.from) + '–' + M.fmtDs(d.to) : d.period ? M.monthName(String(d.period).slice(0, 7)) : '')}</span><div class="tot">${M.eur(Math.round(tot * 100))}</div><span class="tag">${d.anulada ? 'anulada' : d.paid ? 'pagado' : 'pendiente'}</span></button>`;
+}
+function logList(ref, n) { const L = store.S.logs.filter(l => !ref || l.ref === ref).sort((a, b) => b.t - a.t).slice(0, n || 50); if (!L.length) return '<div class="mute">Изменений в ГЛОБО 3 пока нет</div>'; return '<div class="list">' + L.map(l => `<div class="it" style="min-height:0;display:block"><b>${new Date(l.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</b> · ${E(l.what)}<br><span class="mute">${Object.entries(l.d || {}).slice(0, 4).map(([k, v]) => E(k) + ': ' + E(v[0] || '—') + ' → ' + E(v[1] || '—')).join('; ')}</span></div>`).join('') + '</div>'; }
+
+/* ---------- ОПЛАТА ----------
+   Одно окно: сумма уже стоит, месяц, способ, дата — «Записать». Повторное нажатие не создаёт вторую оплату. */
+function payForm(bid) {
+  const S = store.S, b = S.bookings[bid]; const sp = M.suggestPay(S, b); const L = sp.L;
+  const opts = L.rows.filter(r => r.debt > 0 && r.from <= M.addDays(T(), 7)).map(r => ({ key: r.key, from: r.from, to: r.to, amount: r.debt + (r.i === 0 ? L.dep.rest : 0), dep: r.i === 0 ? L.dep.rest : 0, renew: false }));
+  if (!opts.length || opts.every(o => o.key !== sp.key)) opts.push({ key: sp.key, from: sp.period.from, to: sp.period.to, amount: sp.amount, dep: sp.dep, renew: sp.renew });
+  if (!sp.renew && M.isDate(b.end)) { const k = M.ym(b.end); if (!opts.some(o => o.key === k)) { const nx = M.suggestPay(S, Object.assign({}, b, { g2nodebt: Object.fromEntries(L.rows.map(r => [r.key, { rest: 0 }])) })); opts.push({ key: nx.key, from: nx.period.from, to: nx.period.to, amount: nx.amount, dep: 0, renew: true }); } }
+  const f = { o: opts.find(o => o.key === sp.key) || opts[0], method: (b.lastMethod || 'efectivo'), date: T(), amount: null, kind: b.docType === 'factura' ? 'factura' : 'recibo', opKey: M.uid() };
+  const draw = () => { const o = f.o; const amt = f.amount == null ? o.amount : f.amount;
+    return `<h2>💶 Оплата · ${E(codeOf(b))} ${E(nameOf(b))}</h2>
+    <div class="field"><label>За какой период</label><div class="chips" style="flex-wrap:wrap">${opts.map((x, i) => `<button class="chip${x === o ? ' on' : ''}" data-o="${i}">${M.fmtDs(x.from)}–${M.fmtDs(x.to)}${x.renew ? ' (новый)' : ''}</button>`).join('')}</div></div>
+    <div class="field"><label>Сумма, €</label><input id="amt" inputmode="decimal" value="${E(String(amt / 100).replace('.', ','))}" style="font-size:30px;font-weight:800;text-align:center">${o.dep ? `<div class="mute">из них залог ${M.eur(o.dep)}, аренда ${M.eur(Math.max(0, amt - o.dep))}</div>` : ''}</div>
+    <div class="field"><label>Как заплатил</label><div class="chips">${['efectivo', 'banco', 'bizum'].map(m => `<button class="chip${f.method === m ? ' on' : ''}" data-m="${m}">${{ efectivo: '💵 Наличные', banco: '🏦 Банк', bizum: '📱 Bizum' }[m]}</button>`).join('')}</div></div>
+    <div class="field"><label>Дата оплаты</label><div class="chips">${[[T(), 'Сегодня'], [M.addDays(T(), -1), 'Вчера']].map(x => `<button class="chip${f.date === x[0] ? ' on' : ''}" data-d="${x[0]}">${x[1]}</button>`).join('')}<input id="pd" type="date" value="${f.date}" style="width:auto;flex:none"></div></div>
+    <div class="field"><label>Документ клиенту</label><div class="chips">${[['recibo', 'Recibo'], ['factura', 'Factura'], ['none', 'Без документа']].map(x => `<button class="chip${f.kind === x[0] ? ' on' : ''}" data-k="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+    <div class="card mute">Будет записано: <b>${M.eur(amt)}</b> за ${M.fmtDs(o.from)}–${M.fmtDs(o.to)} · ${E(M.METHODS[f.method])} · ${M.fmtD(f.date)}${o.renew ? `<br>Бронь продлится до <b>${M.fmtD(o.to)}</b>` : ''}${f.kind !== 'none' ? `<br>${f.kind === 'factura' ? 'Factura' : 'Recibo'} № ${E(M.nextNumber(S, f.kind, trial()).number)}` : ''}</div>
+    <button class="btn pay" id="save">✓ Записать оплату</button>`; };
+  const bindP = el => {
+    el.onclick = e => { const x = e.target.closest('[data-o],[data-m],[data-d],[data-k],#save'); if (!x) return;
+      if (x.dataset.o) { f.o = opts[+x.dataset.o]; f.amount = null; } else if (x.dataset.m) f.method = x.dataset.m; else if (x.dataset.d) f.date = x.dataset.d; else if (x.dataset.k) f.kind = x.dataset.k;
+      else if (x.id === 'save') { savePay(); return; }
+      redraw(); };
+    el.oninput = e => { if (e.target.id === 'amt') { f.amount = M.c(e.target.value); } if (e.target.id === 'pd') f.date = e.target.value; };
+    el.onchange = e => { if (e.target.id === 'amt' || e.target.id === 'pd') redraw(); };
+  };
+  const redraw = () => { const d = $('.sheet>div'); const y = d.scrollTop; d.innerHTML = '<button class="x" data-x>×</button>' + draw(); d.scrollTop = y; };
+  let busy = false;
+  async function savePay() {
+    if (busy) return; busy = true; const btn = $('#save'); if (btn) { btn.disabled = true; btn.textContent = '⏳ Записываю…'; }
+    try {
+      const o = f.o; const amt = f.amount == null ? o.amount : f.amount; const depPart = Math.min(o.dep, amt); const rentPart = amt - depPart;
+      const base = { bookingId: bid, period: o.key, date: f.date, method: f.method, client: b.name || '', created: Date.now(), g3: 1 };
+      const recs = [];
+      if (rentPart) recs.push(Object.assign({ id: M.uid(), amount: rentPart / 100, opKey: f.opKey }, base));
+      if (depPart) recs.push(Object.assign({ id: M.uid(), amount: depPart / 100, dep: true, opKey: f.opKey + 'd' }, base));
+      if (!recs.length) throw Error('Сумма 0');
+      for (const r of recs) { const errs = M.checkPay(store.S, Object.assign({}, r, { amount: r.amount }), Date.now()); if (errs.length) throw Error(errs.join('. ')); }
+      let doc = null;
+      if (f.kind !== 'none') doc = makeDoc(b, f.kind, o, amt, depPart, f.method, f.date);
+      for (const r of recs) { if (doc) { r.docId = doc.id; r.docKind = doc.kind; } await store.put('m-' + r.id, r, 'оплата ' + M.eur(M.c(r.amount)) + (r.dep ? ' (залог)' : '')); }
+      if (doc) await store.put('d-' + doc.id, doc, doc.kind + ' ' + doc.number);
+      const nb = Object.assign({}, store.S.bookings[bid], { lastMethod: f.method }); if (o.renew && o.to > nb.end) nb.end = o.to; if (nb.status === 'reserved' && o.from <= T()) nb.status = 'rented';
+      await store.put('b-' + bid, nb, o.renew ? 'продление до ' + M.fmtD(o.to) : 'оплата');
+      render(); afterPay(bid, doc, amt);
+    } catch (e) { toast('⚠ ' + (e.message || e)); busy = false; if (btn) { btn.disabled = false; btn.textContent = '✓ Записать оплату'; } }
+  }
+  sheet(draw(), bindP);
+}
+function makeDoc(b, kind, o, amt, depPart, method, date) {
+  const S = store.S; const r = roomOf(b) || {}; const nn = M.nextNumber(S, kind, trial()); const st = settings();
+  const addr = [r.address, r.cp, r.city].filter(Boolean).join(', ');
+  const lines = [{ concept: 'Alquiler habitación ' + M.roomCode(r) + (addr ? ' (' + addr + ')' : ''), desc: M.fmtD(o.from).replace(/\./g, '/') + ' – ' + M.fmtD(o.to).replace(/\./g, '/'), qty: 1, price: (amt - depPart) / 100, disc: 0, tax: 'exento' }];
+  if (depPart) lines.push({ concept: 'Fianza (se devuelve al finalizar el contrato)', desc: '', qty: 1, price: depPart / 100, disc: 0, tax: 'nosujeto' });
+  return { id: M.uid(), kind, number: nn.number, seq: nn.n, date, bookingId: b.id, client: { name: b.name || '', nif: b.nif || '', address: b.caddr || '', phone: b.phone || '', email: b.email || '' }, period: o.key, from: o.from, to: o.to, paid: true, paidDate: date, method: { efectivo: 'Efectivo', banco: 'Transferencia bancaria', bizum: 'Bizum' }[method] || method, lines, lang: 'es', created: Date.now(), g3: 1, trial: trial() || undefined, room: M.roomCode(r), sent: [] };
+}
+function afterPay(bid, doc, amt) {
+  const b = store.S.bookings[bid];
+  sheet(`<h2>✓ Записано ${M.eur(amt)}</h2>${doc ? `<div class="strip" style="justify-content:center">${miniDoc(doc)}</div><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" data-share="${E(doc.id)}">📤 Отправить клиенту (PDF)</button><button class="btn" data-pdf="${E(doc.id)}">⬇ Скачать PDF</button></div>` : ''}
+   <p class="mute">Ошиблись? Откройте оплату в карточке и нажмите ✏️ — будет записано исправление, история не пропадёт.</p><button class="btn w" data-back="${E(bid)}">← К карточке</button>`, el => {
+    el.onclick = e => { const x = e.target.closest('[data-share],[data-pdf],[data-back],[data-doc]'); if (!x) return; if (x.dataset.share) shareDoc(x.dataset.share); else if (x.dataset.pdf) pdfDownload(x.dataset.pdf); else if (x.dataset.doc) docView(x.dataset.doc); else card(x.dataset.back); };
+  });
+}
+function reverseForm(pid) {
+  const p = store.S.pays[pid]; const b = store.S.bookings[p.bookingId];
+  sheet(`<h2>✏️ Исправить оплату</h2><div class="card">${M.fmtD(p.date)} · <b>${M.eur(M.c(p.amount))}</b> · ${E(M.METHODS[p.method] || '')} · за ${E(String(p.period).slice(0, 7))}</div>
+   <p>Оплата не удаляется. Будет записана обратная запись (−${M.eur(M.c(p.amount))}), долг пересчитается. Потом можно записать правильную оплату.</p>
+   <div class="field"><label>Причина</label><input id="why" value="ошибка суммы"></div>
+   <div class="row"><button class="btn" data-x>Отмена</button><button class="btn red" id="ok">Исправить</button></div>${p.safe && !p.safeTaken ? '<button class="btn w" id="safe" style="margin-top:8px">💵 Деньги из сейфа забрал</button>' : ''}`, el => {
+    $('#ok', el).onclick = async () => { try { const r = M.reverse(store.S, pid, $('#why', el).value); await store.put('m-' + r.id, r, 'исправление оплаты ' + M.eur(M.c(p.amount))); toast('✓ Исправлено'); render(); card(b.id); } catch (e) { toast('⚠ ' + e.message); } };
+    const s = $('#safe', el); if (s) s.onclick = async () => { await putUndo('m-' + pid, Object.assign({}, p, { safeTaken: Date.now() }), 'деньги из сейфа забраны'); card(b.id); };
+  });
+}
+function monthEdit(bid, key) {
+  const b = store.S.bookings[bid]; const r = M.ledger(store.S, b).rows.find(x => x.key === key); if (!r) return;
+  sheet(`<h2>Месяц ${M.fmtDs(r.from)}–${M.fmtDs(r.to)}</h2><p>Аренда сверху: <b>${M.eur(r.rentTop)}</b>${r.disc ? ` · скидка −${M.eur(r.disc)}` : ''}. Оплачено: <b>${M.eur(r.paid)}</b>.</p>
+   <div class="field"><label>Сумма этого месяца вручную, € (пусто = как сверху)</label><input id="v" inputmode="decimal" value="${r.manualRent ? E(String(r.rent / 100)) : ''}"></div>
+   <div class="row" style="flex-wrap:wrap"><button class="btn" id="nodebt">${r.manNo ? '↩ Снова считать долг' : '✓ Долга нет (ошибка)'}</button><button class="btn" id="wait">${r.wait ? '↩ Не ждём' : '🟣 Ждём оплату'}</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-x>Отмена</button><button class="btn pri" id="ok">Сохранить</button></div>`, el => {
+    const save = async (patch, why) => { const nb = JSON.parse(JSON.stringify(store.S.bookings[bid])); patch(nb); await putUndo('b-' + bid, nb, why); card(bid); };
+    $('#ok', el).onclick = () => { const v = $('#v', el).value.trim(); confirmBox('Сумма месяца', cmpRow('Месяц ' + M.fmtDs(r.from), M.eur(r.rent), v ? M.eur(M.c(v)) : 'как сверху ' + M.eur(r.rentTop)), null, () => save(nb => { nb.g2amt = nb.g2amt || {}; if (v) nb.g2amt[key] = M.num(v); else delete nb.g2amt[key]; }, 'сумма месяца ' + key)); };
+    $('#nodebt', el).onclick = () => confirmBox(r.manNo ? 'Снова считать долг?' : 'Отметить: долга нет?', `<p>Месяц ${M.fmtDs(r.from)}–${M.fmtDs(r.to)}. ${r.manNo ? 'Долг снова будет считаться по оплатам.' : 'Долг этого месяца не будет показываться. Оплаты не меняются.'}</p>`, null, () => save(nb => { nb.g2nodebt = nb.g2nodebt || {}; if (r.manNo) delete nb.g2nodebt[key]; else nb.g2nodebt[key] = { at: Date.now(), rest: 0, was: r.debt / 100, g3: 1 }; }, r.manNo ? 'долг снова считается ' + key : 'нет долга ' + key));
+    $('#wait', el).onclick = () => save(nb => { nb.g2waitM = nb.g2waitM || {}; if (r.wait) nb.g2waitM[key] = { at: Date.now(), off: 1 }; else nb.g2waitM[key] = { at: Date.now() }; }, r.wait ? 'не ждём ' + key : 'ждём оплату ' + key);
+  });
+}
+
+/* ---------- ИЗМЕНЕНИЕ БРОНИ (всегда окно «было → стало») ---------- */
+function editBooking(bid, what) {
+  const b = store.S.bookings[bid]; const nb = JSON.parse(JSON.stringify(b)); const S = store.S;
+  const markManual = (o, keys) => { o.src = o.src || {}; keys.forEach(k => o.src[k] = { s: 'manual', t: Date.now() }); };
+  if (what === 'pay' || what === 'deposit' || what === 'prepay') {
+    const label = { pay: 'Аренда (цена комнаты)', deposit: 'Залог', prepay: 'Резерв' }[what];
+    const hint = what === 'deposit' ? `<p class="mute">Правило: с договором на работу — залог дома (100 € или 300 €), без договора — как месячная аренда. ${b.work ? (b.work.has ? 'У клиента есть договор на работу.' : 'У клиента нет договора на работу.') : ''} Ваше значение главнее.</p>` : what === 'prepay' ? '<p class="mute">Резерв идёт в залог.</p>' : '';
+    return sheet(`<h2>${label}</h2>${hint}<div class="field"><input id="v" inputmode="decimal" value="${E(String(b[what] || 0))}" style="font-size:30px;text-align:center;font-weight:800"></div><button class="btn pri w" id="ok">Дальше</button>`, el => {
+      $('#ok', el).onclick = () => { const v = M.num($('#v', el).value); confirmBox(label, cmpRow(label, M.eur(M.c(b[what])), M.eur(M.c(v))) + (what === 'pay' ? '<p class="mute">Прошлые месяцы с ручной суммой не изменятся. Оплаты не меняются.</p>' : ''), null, async () => { nb[what] = v; if (what === 'deposit') nb.depManual = v; markManual(nb, [what]); await putUndo('b-' + bid, nb, label + ': ' + b[what] + ' → ' + v); card(bid); }); };
+    });
+  }
+  if (what === 'person') {
+    const F = [['name', 'Имя и фамилия'], ['nif', 'DNI / NIE / паспорт'], ['idType', 'Вид документа'], ['birth', 'Дата рождения', 'date'], ['nat', 'Гражданство'], ['docExpiry', 'Документ действует до', 'date'], ['phone', 'Телефон', 'tel'], ['email', 'Почта', 'email'], ['caddr', 'Адрес полностью']];
+    return sheet(`<h2>Данные клиента</h2>${F.map(f => `<div class="field"><label>${f[1]}</label><input id="f_${f[0]}" type="${f[2] || 'text'}" value="${E(b[f[0]] || '')}"></div>`).join('')}<p class="mute">Поля, которые вы меняете здесь, отмечаются «вручную» — скан их больше не перезапишет.</p><button class="btn pri w" id="ok">Дальше</button>`, el => {
+      $('#ok', el).onclick = () => { const ch = F.filter(f => String($('#f_' + f[0], el).value.trim()) !== String(b[f[0]] || '')); if (!ch.length) return closeSheet(); const k = M.idCheck($('#f_nif', el).value); const warn = $('#f_nif', el).value && k.ok === false ? '<p class="red">⚠ Буква DNI/NIE не совпадает — проверьте номер.</p>' : '';
+        confirmBox('Изменить данные', ch.map(f => cmpRow(f[1], b[f[0]], $('#f_' + f[0], el).value.trim())).join('') + warn, null, async () => { ch.forEach(f => nb[f[0]] = $('#f_' + f[0], el).value.trim()); markManual(nb, ch.map(f => f[0])); await putUndo('b-' + bid, nb, 'данные клиента'); await syncClient(nb); card(bid); }); };
+    });
+  }
+  if (what === 'dates') {
+    return sheet(`<h2>Даты брони</h2><div class="field"><label>Въезд</label><input id="s" type="date" value="${E(b.start)}"></div><div class="field"><label>Оплачено до / выезд</label><input id="e" type="date" value="${E(b.end)}"></div><div class="row"><button class="btn" id="m1">+1 месяц</button><button class="btn" id="w1">+1 неделя</button></div><button class="btn pri w" id="ok" style="margin-top:10px">Дальше</button>`, el => {
+      $('#m1', el).onclick = () => { $('#e', el).value = M.addMonthsKeep(b.start, Math.round(M.daysBetween(b.start, $('#e', el).value) / 30.4) + 1); };
+      $('#w1', el).onclick = () => { $('#e', el).value = M.addDays($('#e', el).value, 7); };
+      $('#ok', el).onclick = () => { const s = $('#s', el).value, e = $('#e', el).value; if (!M.isDate(s) || !M.isDate(e) || e <= s) return toast('⚠ Выезд должен быть позже въезда'); const cf = M.conflicts(S, b.roomId, s, e, bid);
+        confirmBox('Даты брони', cmpRow('Въезд', M.fmtD(b.start), M.fmtD(s)) + cmpRow('До', M.fmtD(b.end), M.fmtD(e)) + (cf.length ? `<p class="red">⚠ Пересечение: ${cf.map(x => E(nameOf(x)) + ' ' + M.fmtDs(x.start) + '–' + M.fmtDs(x.end)).join(', ')}. Сохранить всё равно?</p>` : ''), cf.length ? 'Да, сохранить с пересечением' : null, async () => { nb.start = s; nb.end = e; nb.datesMan = Date.now(); await putUndo('b-' + bid, nb, 'даты ' + s + ' – ' + e); card(bid); }); };
+    });
+  }
+  if (what === 'room') {
+    const rooms = S.rooms.filter(r => !r.sep);
+    return sheet(`<h2>Перевести в другую комнату</h2><p class="mute">Свободные на ${M.fmtDs(b.start)}–${M.fmtDs(b.end)} отмечены ✓</p><div class="list">${rooms.map(r => { const free = !M.conflicts(S, r.id, b.start, b.end, bid).length; return `<button class="it" style="width:100%;text-align:left" data-r="${E(r.id)}" ${r.id === b.roomId ? 'disabled' : ''}><span class="code">${E(M.roomCode(r))}</span><span class="grow">${E(r.label)}</span>${free ? '✓' : '<span class="red">занята</span>'}</button>`; }).join('')}</div>`, el => {
+      el.onclick = e => { const x = e.target.closest('[data-r]'); if (!x) return; const r = M.roomById(S, x.dataset.r); confirmBox('Другая комната', cmpRow('Комната', codeOf(b), M.roomCode(r)) + '<p class="mute">Оплаты и документы остаются у клиента. Цену проверьте отдельно.</p>', null, async () => { nb.roomId = r.id; await putUndo('b-' + bid, nb, 'комната ' + codeOf(b) + ' → ' + M.roomCode(r)); card(bid); }); };
+    });
+  }
+  if (what === 'checkout') {
+    const L = M.ledger(S, b);
+    return sheet(`<h2>🚪 Выезд</h2><div class="field"><label>Дата выезда</label><input id="d" type="date" value="${T()}"></div><div class="card">Долг: <b class="${L.debtNow ? 'red' : ''}">${M.eur(L.debtNow)}</b><br>Залог внесён: <b>${M.eur(L.dep.paid)}</b></div>
+     <div class="field"><label>Залог</label><div class="chips"><button class="chip on" data-dp="ret">Вернуть ${M.eur(L.dep.paid)}</button><button class="chip" data-dp="keep">Оставить (за долг)</button><button class="chip" data-dp="later">Решу потом</button></div></div><div class="field"><label>Причина / заметка</label><input id="why" value=""></div><button class="btn pri w" id="ok">Дальше</button>`, el => {
+      let dp = 'ret'; el.onclick = e => { const x = e.target.closest('[data-dp]'); if (x) { dp = x.dataset.dp; $$('[data-dp]', el).forEach(y => y.classList.toggle('on', y === x)); } };
+      $('#ok', el).onclick = () => { const d = $('#d', el).value; if (!M.isDate(d)) return; confirmBox('Выезд ' + codeOf(b), cmpRow('Выезд', M.fmtD(b.end), M.fmtD(d)) + `<p>Залог: <b>${{ ret: 'вернуть ' + M.eur(L.dep.paid), keep: 'оставить', later: 'решу потом' }[dp]}</b>. Договор и история сохраняются.</p>`, null, async () => {
+        nb.end = d; nb.checkout = { date: d, dep: dp, note: $('#why', el).value, at: Date.now() };
+        if (dp === 'ret' && L.dep.paid > 0) { const r = { id: M.uid(), bookingId: bid, amount: -L.dep.paid / 100, dep: true, period: M.ym(d), date: d, method: 'efectivo', note: 'Возврат залога', created: Date.now(), g3: 1, client: b.name }; await store.put('m-' + r.id, r, 'возврат залога'); }
+        await putUndo('b-' + bid, nb, 'выезд ' + d); card(bid); }); };
+    });
+  }
+  if (what === 'note') return sheet(`<h2>📝 Заметка</h2><textarea id="v" rows="5">${E(b.comment || '')}</textarea><button class="btn pri w" id="ok" style="margin-top:8px">Сохранить</button>`, el => { $('#ok', el).onclick = async () => { nb.comment = $('#v', el).value; await putUndo('b-' + bid, nb, 'заметка'); card(bid); }; });
+}
+async function syncClient(b) { // база клиентов: та же запись по NIE или имени, ручное главнее
+  const S = store.S; const c = Object.values(S.clients).find(x => (b.nif && x.nif === b.nif) || (!b.nif && x.name && x.name === b.name));
+  const fields = { name: b.name, nif: b.nif, idType: b.idType, birth: b.birth, nat: b.nat, docExpiry: b.docExpiry, phone: b.phone, email: b.email, caddr: b.caddr, room: codeOf(b) };
+  if (c) { const r = M.mergeFields(c, fields, 'manual'); if (r.changes.length) await store.put('c-' + c.id, r.out, 'клиент обновлён'); }
+  else if (b.name) { const id = M.uid(); await store.put('c-' + id, Object.assign({ id, created: Date.now() }, fields), 'новый клиент'); }
+}
+
+/* ---------- НОВАЯ БРОНЬ (клик по свободной клетке или «＋») ---------- */
+function newBooking(roomId, date, prefill) {
+  const S = store.S; const rooms = S.rooms.filter(r => !r.sep); const r0 = M.roomById(S, roomId) || rooms[0];
+  const f = Object.assign({ roomId: r0 && r0.id, start: date || T(), months: 1, status: date && date > T() ? 'reserved' : 'rented', name: '', phone: '', pay: (r0 && r0.price) || 0, work: null }, prefill || {});
+  const houseDep = () => { const r = M.roomById(S, f.roomId); const H = M.houses(S).find(h => h.rooms.includes(r)); if (!H) return 0; const hs = S.meta.settings.houses || {}; const key = H.id === 'h0' ? 'r' + H.rooms[0].id : H.id; return M.num((hs[key] || {}).dep); };
+  // залог: с договором на работу — залог дома (100 / 300 €), без договора — месячная аренда; ручное значение главнее
+  const depFor = () => f.work === false ? M.num(f.pay) : (houseDep() || 100);
+  const draw = () => { const end = M.addMonthsKeep(f.start, f.months); const cf = M.conflicts(S, f.roomId, f.start, end); const dep = f.deposit != null ? f.deposit : depFor();
+    return `<h2>Новая бронь</h2><button class="btn w" id="scan">📷 Сначала скан документа (заполнит имя и NIE)</button>
+    <div class="field"><label>Комната</label><select id="room">${rooms.map(r => `<option value="${E(r.id)}"${r.id === f.roomId ? ' selected' : ''}>${E(r.label)}</option>`).join('')}</select></div>
+    <div class="row"><div class="field"><label>Въезд</label><input id="start" type="date" value="${f.start}"></div><div class="field"><label>Месяцев</label><select id="months">${[1, 2, 3, 6, 12].map(n => `<option${n === f.months ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    ${cf.length ? `<p class="red">⚠ Занято: ${cf.map(x => E(nameOf(x)) + ' ' + M.fmtDs(x.start) + '–' + M.fmtDs(x.end)).join(', ')}</p>` : `<p class="grn">✓ Свободно ${M.fmtDs(f.start)}–${M.fmtDs(end)}</p>`}
+    <div class="field"><label>Имя и фамилия</label><input id="name" value="${E(f.name)}"></div>
+    <div class="field"><label>Телефон</label><input id="phone" type="tel" value="${E(f.phone)}"></div>
+    <div class="field"><label>Договор на работу?</label><div class="chips">${[[true, 'Да'], [false, 'Нет'], [null, 'Не знаю']].map(x => `<button class="chip${f.work === x[0] ? ' on' : ''}" data-w="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+    <div class="nums"><label class="num"><small>Аренда</small><input id="pay" inputmode="decimal" value="${E(f.pay)}" style="text-align:center;font-weight:800"></label><label class="num"><small>Залог</small><input id="dep" inputmode="decimal" value="${E(dep)}" style="text-align:center;font-weight:800"></label><label class="num"><small>Резерв</small><input id="rsv" inputmode="decimal" value="${E(f.prepay || 0)}" style="text-align:center;font-weight:800"></label></div>
+    <div class="field"><label>Статус</label><div class="chips">${[['rented', 'Живёт'], ['reserved', 'Бронь']].map(x => `<button class="chip${f.status === x[0] ? ' on' : ''}" data-s="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+    <p class="mute">Первый платёж = аренда + залог − резерв = <b>${M.eur(M.c(f.pay) + M.c(dep) - M.c(f.prepay || 0))}</b></p>
+    <button class="btn pri w" id="ok">✓ Создать бронь</button>`; };
+  const redraw = () => { const d = $('.sheet>div'); const y = d.scrollTop; d.innerHTML = '<button class="x" data-x>×</button>' + draw(); d.scrollTop = y; };
+  sheet(draw(), el => {
+    el.onclick = async e => { const x = e.target.closest('[data-w],[data-s],#ok,#scan'); if (!x) return; read();
+      if (x.dataset.w !== undefined) { f.work = x.dataset.w === 'true' ? true : x.dataset.w === 'false' ? false : null; f.deposit = null; redraw(); }
+      else if (x.dataset.s) { f.status = x.dataset.s; redraw(); }
+      else if (x.id === 'scan') scanFlow({ newb: f });
+      else if (x.id === 'ok') create(); };
+    el.onchange = e => { read(); if (['room', 'start', 'months'].includes(e.target.id)) { if (e.target.id === 'room') { const r = M.roomById(S, f.roomId); f.pay = (r && r.price) || f.pay; f.deposit = null; } redraw(); } };
+  });
+  function read() { const g = id => { const el = $('#' + id); return el ? el.value : null; }; if (g('room')) f.roomId = g('room'); if (g('start')) f.start = g('start'); if (g('months')) f.months = +g('months'); if (g('name') != null) f.name = g('name').trim(); if (g('phone') != null) f.phone = g('phone').trim(); if (g('pay') != null) f.pay = M.num(g('pay')); if (g('dep') != null) f.deposit = M.num(g('dep')); if (g('rsv') != null) f.prepay = M.num(g('rsv')); }
+  async function create() {
+    if (!f.name) return toast('⚠ Впишите имя'); if (!M.isDate(f.start)) return toast('⚠ Дата въезда');
+    const end = M.addMonthsKeep(f.start, f.months); const cf = M.conflicts(S, f.roomId, f.start, end);
+    const go = async () => { const id = M.uid(); const b = Object.assign({ id, roomId: f.roomId, start: f.start, end, status: f.status, name: f.name, phone: f.phone, email: f.email || '', nif: f.nif || '', idType: f.idType || '', birth: f.birth || '', nat: f.nat || '', docExpiry: f.docExpiry || '', caddr: f.caddr || '', pay: f.pay, deposit: f.deposit != null ? f.deposit : depFor(), prepay: f.prepay || 0, payPeriod: 'month', docType: 'recibo', lang: 'es', created: Date.now(), g3: 1, src: f.src || {} }, f.work != null ? { work: { by: 'landlord', has: f.work, ts: Date.now() } } : {});
+      await store.put('b-' + id, b, 'новая бронь ' + M.roomCode(M.roomById(S, f.roomId)));
+      for (const p of (f.photos || [])) { p.bookingId = id; await store.put('p-' + p.id, p, 'фото документа'); }
+      await syncClient(b); render(); card(id); toast('✓ Бронь создана'); };
+    if (cf.length) confirmBox('Пересечение дат', `<p class="red">Комната занята: ${cf.map(x => E(nameOf(x)) + ' ' + M.fmtDs(x.start) + '–' + M.fmtDs(x.end)).join(', ')}</p>`, 'Всё равно создать', go); else await go();
+  }
+}
+
+/* ---------- ФОТО И ДОКУМЕНТЫ ---------- */
+function photoView(pid) {
+  const p = store.S.photos[pid]; if (!p) return;
+  const isPdf = p.kind === 'pdf' || /^data:application\/pdf/.test(p.data || '');
+  sheet(`<h2>${E(p.cat || 'Фото')} · ${M.fmtD(p.date)}</h2>${isPdf ? `<p>PDF-файл ${E(p.orig || '')}</p>` : `<img class="full" src="${E(p.data || p.thumb || '')}" alt="Документ">`}
+   <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${p.data ? `<button class="btn" id="dl">⬇ Скачать</button>` : ''}${p.drive && p.drive.url && /^https:\/\//.test(p.drive.url) ? `<a class="btn" href="${E(p.drive.url)}" target="_blank" rel="noopener">📁 На Google Диске</a>` : ''}<button class="btn" id="cat">🏷 Вид документа</button><button class="btn red" id="tr">🗑 В корзину</button></div>`, el => {
+    const d = $('#dl', el); if (d) d.onclick = () => saveFile((p.orig || ('documento_' + pid)).replace(/[^\w.\- ]/g, '_') + (isPdf && !/\.pdf$/i.test(p.orig || '') ? '.pdf' : !isPdf && !/\.(jpe?g|png)$/i.test(p.orig || '') ? '.jpg' : ''), dataToBlob(p.data));
+    $('#cat', el).onclick = () => { const cats = ['DNI / NIE / Паспорт', 'Договор аренды (подписан)', 'Работа: контракт / nómina', 'Квитанция', 'Документ']; sheet(`<h2>Вид документа</h2><div class="list">${cats.map(c => `<button class="it" style="width:100%" data-c="${E(c)}">${E(c)}</button>`).join('')}</div>`, el2 => { el2.onclick = async e => { const x = e.target.closest('[data-c]'); if (!x) return; await putUndo('p-' + pid, Object.assign({}, p, { cat: x.dataset.c }), 'вид документа'); card(p.bookingId); }; }); };
+    $('#tr', el).onclick = () => confirmBox('В корзину?', '<p>Фото уберётся из карточки. Его можно вернуть кнопкой «Отменить».</p>', 'В корзину', async () => { await putUndo('p-' + pid, Object.assign({}, p, { trash155: { at: Date.now() } }), 'фото в корзину'); card(p.bookingId); });
+  });
+}
+function docView(did) {
+  const d = store.S.docs[did]; if (!d) return; const tot = (d.lines || []).reduce((a, l) => a + M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc), 0);
+  sheet(`<h2>${d.kind === 'recibo' ? 'Recibo' : d.paid ? 'Factura' : 'Proforma'} ${E(d.number || '')}</h2><div class="card" style="background:#fff;color:#111">${docHtml(d)}</div>
+   <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" id="sh">📤 Отправить (PDF)</button><button class="btn" id="dl">⬇ PDF</button>${d.drive && d.drive.url && /^https:\/\//.test(d.drive.url) ? `<a class="btn" href="${E(d.drive.url)}" target="_blank" rel="noopener">📁 Google Диск</a>` : ''}</div>
+   ${(d.sent || []).length ? `<p class="mute">Отправлено: ${(d.sent || []).length} раз, последний ${new Date((d.sent[d.sent.length - 1] || {}).at || 0).toLocaleDateString('ru-RU')}</p>` : ''}<p class="mute">Итого ${M.eur(Math.round(tot * 100))}. Выданный документ не меняется; исправление — новым документом.</p>`, el => { $('#sh', el).onclick = () => shareDoc(did); $('#dl', el).onclick = () => pdfDownload(did); });
+}
+function docHtml(d) {
+  const co = settings().company || {}; const tot = (d.lines || []).reduce((a, l) => a + M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc), 0);
+  const title = d.kind === 'recibo' ? 'RECIBO' : d.paid ? 'FACTURA' : 'FACTURA PROFORMA';
+  return `<div style="font-size:14px;line-height:1.35"><b style="font-size:18px">${title} Nº ${E(d.number || '')}</b>${d.trial ? ' <b style="color:#c62828">(PRUEBA)</b>' : ''}<br>Fecha: ${M.fmtD(d.date).replace(/\./g, '/')}<br><br><b>${E(co.name || '')}</b> · NIF ${E(co.nif || '')}<br>${E([co.address, co.cp, co.city].filter(Boolean).join(', '))}<br><br><b>Cliente:</b> ${E((d.client || {}).name || '')} · ${E((d.client || {}).nif || '')}<br>
+   <table style="width:100%;border-collapse:collapse;margin-top:8px">${(d.lines || []).map(l => `<tr style="${M.num(l.disc) || /descuento|gracias/i.test(l.concept || '') ? 'color:#2e7d32' : ''}"><td style="border-bottom:1px solid #ccc;padding:4px 0">${E(l.concept)}<br><small>${E(l.desc || '')}</small></td><td style="text-align:right;border-bottom:1px solid #ccc;white-space:nowrap">${M.eur(Math.round((M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc)) * 100))}</td></tr>`).join('')}</table>
+   <p style="text-align:right;font-size:18px"><b>TOTAL: ${M.eur(Math.round(tot * 100))}</b></p>${d.paid ? `<p>Pagado ${d.paidDate ? M.fmtD(d.paidDate).replace(/\./g, '/') : ''} · ${E(d.method || '')}</p>` : ''}${settings().exentoText ? `<p style="font-size:11px">${E(settings().exentoText)}</p>` : ''}</div>`;
+}
+/* PDF: jsPDF (испанские буквы ñ á é и знак € поддерживаются), несколько страниц, если строк много */
+async function pdfBlob(did) {
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const d = store.S.docs[did]; const co = settings().company || {}; const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+  const title = d.kind === 'recibo' ? 'RECIBO' : d.paid ? 'FACTURA' : 'FACTURA PROFORMA'; let y = 20; const L = 18, R = 192;
+  const line = (t, size, bold, color) => { pdf.setFont('helvetica', bold ? 'bold' : 'normal'); pdf.setFontSize(size || 11); pdf.setTextColor(...(color || [20, 20, 20])); const parts = pdf.splitTextToSize(String(t || ''), R - L); for (const p of parts) { if (y > 280) { pdf.addPage(); y = 20; } pdf.text(p, L, y); y += (size || 11) * 0.45; } };
+  line(title + ' Nº ' + (d.number || '') + (d.trial ? '  (PRUEBA)' : ''), 18, true); line('Fecha: ' + M.fmtD(d.date).replace(/\./g, '/'), 11); y += 4;
+  line(co.name || '', 12, true); line('NIF: ' + (co.nif || '')); line([co.address, co.cp, co.city].filter(Boolean).join(', ')); if (co.phone) line('Tel: ' + co.phone); if (co.email) line(co.email); y += 4;
+  const cl = d.client || {}; line('Cliente:', 11, true); line(cl.name || ''); if (cl.nif) line('NIF/NIE: ' + cl.nif); if (cl.address) line(cl.address); y += 4;
+  pdf.setDrawColor(150); pdf.line(L, y, R, y); y += 6; let tot = 0;
+  for (const l of d.lines || []) { const v = M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc); tot += v; const green = M.num(l.disc) || /descuento|gracias/i.test(l.concept || ''); const y0 = y; line(l.concept, 11, true, green ? [46, 125, 50] : null); if (l.desc) line(l.desc, 10, false, green ? [46, 125, 50] : [90, 90, 90]); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); pdf.text(M.eur(Math.round(v * 100)), R, y0, { align: 'right' }); y += 2; pdf.line(L, y, R, y); y += 6; }
+  y += 2; pdf.setFontSize(15); pdf.setFont('helvetica', 'bold'); pdf.text('TOTAL: ' + M.eur(Math.round(tot * 100)), R, y, { align: 'right' }); y += 10;
+  if (d.paid) line('Pagado' + (d.paidDate ? ' el ' + M.fmtD(d.paidDate).replace(/\./g, '/') : '') + (d.method ? ' · ' + d.method : ''), 11);
+  if (co.iban && !d.paid) line('IBAN: ' + co.iban, 11);
+  if (settings().exentoText && d.kind === 'factura') line(settings().exentoText, 9, false, [90, 90, 90]);
+  return pdf.output('blob');
+}
+function docFileName(d) { return (M.fmtD(d.date).replace(/\./g, '-') + ' ' + (d.room || '') + ' ' + (d.kind === 'recibo' ? 'Recibo' : 'Factura') + ' ' + (d.number || '') + ' ' + ((d.client || {}).name || '')).replace(/[^\wñÑáéíóúÁÉÍÓÚüÜ.\- ]/g, '').replace(/\s+/g, ' ').trim() + '.pdf'; }
+async function pdfDownload(did) { try { const b = await pdfBlob(did); await saveFile(docFileName(store.S.docs[did]), b); } catch (e) { toast('⚠ PDF: ' + e.message); } }
+async function shareDoc(did) {
+  const d = store.S.docs[did]; const b = store.S.bookings[d.bookingId] || {};
+  try { const blob = await pdfBlob(did); const file = new File([blob], docFileName(d), { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name, text: shareText(d) }); }
+    else { await saveFile(file.name, blob); const ph = String(b.phone || '').replace(/[^\d]/g, ''); if (ph) window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(shareText(d)), '_blank'); }
+    const nd = Object.assign({}, d, { sent: (d.sent || []).concat([{ at: Date.now(), to: 'Поделиться (G3)' }]) }); await store.put('d-' + did, nd, false);
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('⚠ ' + (e.message || e)); }
+}
+function shareText(d) { const n = ((d.client || {}).name || '').split(' ')[0]; return 'Hola ' + n + ', le envío ' + (d.kind === 'recibo' ? 'el recibo' : 'la factura') + ' Nº ' + (d.number || '') + '. Gracias.'; }
+function dataToBlob(u) { const m = String(u || '').match(/^data:([^;]+);base64,(.*)$/); if (!m) return new Blob([]); const bin = atob(m[2]); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); }
+async function saveFile(name, blob) {
+  if (IN_CLAUDE) { try { const dl = await window.claude.use('downloads'); if (dl) { const buf = new Uint8Array(await blob.arrayBuffer()); await dl.save({ filename: name, data: buf }); return; } } catch (e) { toast('⚠ Скачивание: ' + (e.message || e.code || e)); return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+
+/* ---------- ФОТО: сжатие ---------- */
+function loadImg(file) { return new Promise((ok, no) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Фото не открылось')); i.src = u; }); }
+async function shrink(src, max, q) { const img = src instanceof HTMLImageElement || src instanceof HTMLCanvasElement ? src : await loadImg(src); const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; const k = Math.min(1, max / Math.max(w, h)); const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q || 0.82); }
+async function photoDoc(file, cat, bid) { const isPdf = file.type === 'application/pdf'; const id = M.uid();
+  if (isPdf) { if (file.size > 900000) throw Error('PDF больше 900 КБ — сохраните его на Google Диск'); const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file); }); return { id, bookingId: bid, cat, kind: 'pdf', data, orig: file.name, date: T(), created: Date.now(), g3: 1 }; }
+  return { id, bookingId: bid, cat, kind: 'img', data: await shrink(file, 1400, 0.8), thumb: await shrink(file, 260, 0.7), orig: file.name || 'foto.jpg', date: T(), created: Date.now(), g3: 1 }; }
+function pickFiles(accept, multiple, capture) { return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; if (multiple) i.multiple = true; if (capture) i.setAttribute('capture', 'environment'); i.onchange = () => ok([...i.files]); i.click(); }); }
+async function addPhotos(bid) {
+  sheet(`<h2>Добавить фото или PDF</h2><div class="field"><label>Что это</label><select id="cat">${['DNI / NIE / Паспорт', 'Договор аренды (подписан)', 'Работа: контракт / nómina', 'Квитанция', 'Документ'].map(c => `<option>${E(c)}</option>`).join('')}</select></div><div class="row"><button class="btn pri" id="cam">📷 Камера</button><button class="btn" id="gal">🖼 Галерея / файл</button></div>`, el => {
+    const go = async cap => { const cat = $('#cat', el).value; const fs = await pickFiles('image/*,application/pdf', true, cap); if (!fs.length) return; toast('⏳ Сохраняю ' + fs.length + '…'); try { for (const f of fs) { const p = await photoDoc(f, cat, bid); await store.put('p-' + p.id, p, 'фото: ' + cat); bridgeUpload(p).catch(() => { }); } toast('✓ Сохранено: ' + fs.length); card(bid); } catch (e) { toast('⚠ ' + e.message); } };
+    $('#cam', el).onclick = () => go(true); $('#gal', el).onclick = () => go(false);
+  });
+}
+
+/* ================= СКАНЕР ДОКУМЕНТОВ =================
+   1) камера прямо в окне (страница не перезагружается) или галерея; 1 фото — паспорт, 2 — DNI/NIE с двух сторон
+   2) чтение: в Claude — Claude смотрит фото; в телефоне — бесплатно на самом телефоне (Tesseract) + MRZ с контрольными цифрами
+   3) окно проверки: у каждого поля видно, откуда оно и проверено ли; ручные поля не перезаписываются */
+function scanFlow(ctx) {
+  const shots = [];
+  const draw = () => `<h2>📷 Скан документа</h2><p class="mute">DNI / NIE / TIE — 2 фото (лицевая и оборот). Паспорт — 1 фото страницы с фото. Держите ровно, без бликов.</p>
+    <div class="camwrap" id="cw" hidden><video class="cam" id="v" playsinline muted></video><div class="frame"></div></div>
+    <div class="strip" id="sh">${shots.map((s, i) => `<span class="thumb" style="background-image:url('${s.thumb}')"><span>${i + 1} · ${i === 0 ? 'лицевая' : 'оборот'}</span></span>`).join('')}</div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" id="live">${shots.length ? '📸 Снять ещё сторону' : '📸 Камера'}</button><button class="btn" id="gal">🖼 Из галереи</button></div>
+    ${shots.length ? `<button class="btn pay" id="read" style="margin-top:10px">✓ Прочитать (${shots.length} фото)</button>` : ''}<div id="st" class="mute" style="margin-top:8px"></div>`;
+  let stream = null;
+  const stop = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
+  const el = sheet(draw(), bindS);
+  const obs = new MutationObserver(() => { if (!document.body.contains(el)) { stop(); obs.disconnect(); } }); obs.observe(document.body, { childList: true });
+  function redraw() { const d = $('.sheet>div'); d.innerHTML = '<button class="x" data-x>×</button>' + draw(); bindS(d); }
+  function bindS(root) {
+    $('#gal', root).onclick = async () => { const fs = await pickFiles('image/*', true); for (const f of fs.slice(0, 4)) shots.push({ file: f, thumb: await shrink(f, 260, 0.7) }); redraw(); };
+    $('#live', root).onclick = async () => {
+      if (stream) { // снимок
+        const v = $('#v'); const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+        const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92)); shots.push({ file: new File([blob], 'scan' + (shots.length + 1) + '.jpg', { type: 'image/jpeg' }), thumb: await shrink(c, 260, 0.7) }); stop(); redraw(); return;
+      }
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); const v = $('#v'); v.srcObject = stream; await v.play(); $('#cw').hidden = false; $('#live').textContent = '⚪ Снять'; }
+      catch (e) { // камера в окне недоступна — обычная камера телефона
+        const fs = await pickFiles('image/*', false, true); for (const f of fs) shots.push({ file: f, thumb: await shrink(f, 260, 0.7) }); redraw(); }
+    };
+    const rd = $('#read', root); if (rd) rd.onclick = () => { stop(); readShots(shots, ctx); };
+  }
+}
+async function readShots(shots, ctx) {
+  const st = $('#st'); const say = t => { if (st) st.innerHTML = t; };
+  let res = {}; let how = '';
+  try {
+    if (IN_CLAUDE) { say('⏳ Claude читает документ… (10–30 с)'); res = await readByClaude(shots); how = 'Claude'; }
+    if (!res.nif && !res.apellidos) { say('⏳ Читаю на телефоне… первый раз загружается модель (около 10 МБ)'); const r2 = await readLocal(shots, say); res = Object.assign({}, r2, res.nif ? res : {}); how = how ? how + ' + телефон' : 'телефон'; }
+  } catch (e) { say('⚠ Не удалось прочитать: ' + E(e.message || e) + '. Можно вписать вручную.'); }
+  const photos = []; for (const s of shots) photos.push(await photoDoc(s.file, 'DNI / NIE / Паспорт', ctx.bid || null));
+  review(res, photos, ctx, how);
+}
+async function readByClaude(shots) {
+  const sample = await window.claude.use('sample'); if (!sample) return {};
+  const imgs = []; for (const s of shots) imgs.push(dataToBlob(await shrink(s.file, 1600, 0.85)));
+  const p = 'Это фото документа личности (DNI Испании, NIE/TIE, паспорт или ID карта ЕС), 1 или 2 стороны. Прочитай ТОЛЬКО то, что видно. Если поле не видно — пустая строка, ничего не выдумывай. Если есть зона MRZ (строки с <<<), перепиши её точно в поле mrz (строки через \\n). Ответ — только JSON: {"apellidos":"","nombre":"","idType":"DNI|NIE|PAS|ID","nif":"номер DNI/NIE или паспорта","birth":"ГГГГ-ММ-ДД","nat":"страна по-испански","docExpiry":"ГГГГ-ММ-ДД","sex":"M|F","street":"адрес domicilio","cp":"почтовый индекс","city":"город","prov":"провинция","mrz":""}';
+  const v = await sample.json(p, { images: imgs, modelTier: 'default' });
+  const out = Object.assign({}, v); if (v && v.mrz) { const m = M.parseMRZ(v.mrz); if (m.kind) { Object.assign(out, pickMRZ(m)); out._mrz = m; } }
+  return out;
+}
+function pickMRZ(m) { return { apellidos: m.apellidos, nombre: m.nombre, idType: m.idType, nif: m.nif, birth: m.birth, nat: M.ISO3[m.nat] || m.nat, docExpiry: m.docExpiry, sex: m.sex }; }
+let tessWorker = null;
+async function readLocal(shots, say) {
+  await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  if (!tessWorker) tessWorker = await Tesseract.createWorker(['spa', 'eng'], 1, { logger: m => { if (m.status && m.progress != null) say('⏳ ' + (m.status === 'recognizing text' ? 'Читаю' : 'Загрузка') + ' ' + Math.round(m.progress * 100) + '%'); } });
+  let text = '', mrzText = '';
+  for (const s of shots) {
+    const img = await loadImg(s.file); const c = document.createElement('canvas'); const k = Math.min(1, 2000 / Math.max(img.width, img.height)); c.width = img.width * k; c.height = img.height * k; const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(img, 0, 0, c.width, c.height);
+    const r = await tessWorker.recognize(c); text += '\n' + r.data.text;
+    // нижняя часть — отдельно, только буквы MRZ
+    const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = Math.round(c.height * 0.42); c2.getContext('2d').drawImage(c, 0, c.height - c2.height, c.width, c2.height, 0, 0, c2.width, c2.height);
+    await tessWorker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<' }); const r2 = await tessWorker.recognize(c2); mrzText += '\n' + r2.data.text; await tessWorker.setParameters({ tessedit_char_whitelist: '' });
+  }
+  const m = M.parseMRZ(mrzText).kind ? M.parseMRZ(mrzText) : M.parseMRZ(text);
+  const out = m.kind ? Object.assign(pickMRZ(m), { _mrz: m }) : {};
+  if (!out.nif) { const k = M.findId(text); if (k) { out.nif = k.norm; out.idType = k.type; } }
+  const cp = text.match(/\b(3[58]\d{3}|[0-4]\d{4}|5[0-2]\d{3})\b/); if (cp && /DOMICILIO|C\/|CALLE|AVDA/i.test(text)) out.cp = cp[1];
+  const dom = text.match(/DOMICILIO[^\n]*\n([^\n]+)\n?([^\n]*)/i); if (dom) out.street = (dom[1] + ' ' + (dom[2] || '')).trim();
+  out._text = text.slice(0, 2000); return out;
+}
+function review(res, photos, ctx, how) {
+  const b = ctx.bid ? store.S.bookings[ctx.bid] : null; const m = res._mrz;
+  const name = [res.nombre, res.apellidos].filter(Boolean).join(' ').trim();
+  const F = [['name', 'Имя и фамилия', name], ['idType', 'Вид документа', res.idType || ''], ['nif', 'Номер документа', res.nif || ''], ['birth', 'Дата рождения', res.birth || ''], ['nat', 'Гражданство', res.nat || ''], ['docExpiry', 'Действует до', res.docExpiry || ''], ['caddr', 'Адрес', [res.street, res.cp, res.city, res.prov].filter(Boolean).join(', ')]];
+  const ok = { nif: m ? m.okDoc : M.idCheck(res.nif).ok, birth: m ? m.okB : null, docExpiry: m ? m.okE : null };
+  const badge = k => ok[k] === true ? '<span class="badge m">✓ проверено</span>' : ok[k] === false ? '<span class="badge" style="color:#c62828;border-color:#c62828">⚠ проверьте</span>' : '<span class="badge">проверьте глазами</span>';
+  const isMan = k => b && b.src && b.src[k] && b.src[k].s === 'manual';
+  sheet(`<h2>✓ Проверьте данные</h2><p class="mute">Прочитано: ${E(how || '—')}${m && m.valid ? ' · MRZ: все контрольные цифры ✓' : m ? ' · MRZ: есть ошибки — проверьте' : ''}</p>
+   <div class="strip">${photos.map(p => `<span class="thumb" style="background-image:url('${p.thumb}')"></span>`).join('')}</div>
+   ${F.map(f => `<div class="field"><label>${f[1]} ${f[2] ? badge(f[0]) : ''}${isMan(f[0]) ? ' <span class="badge m">в карточке вписано вручную: «' + E(b[f[0]]) + '» — не заменю, если не измените здесь</span>' : ''}</label><input id="r_${f[0]}" value="${E(isMan(f[0]) ? b[f[0]] : f[2])}"${f[0] === 'birth' || f[0] === 'docExpiry' ? ' placeholder="ГГГГ-ММ-ДД"' : ''}></div>`).join('')}
+   ${!b && !ctx.newb ? `<div class="field"><label>Телефон</label><input id="r_phone" type="tel"></div>` : ''}
+   <button class="btn pay" id="ok">💾 Сохранить${b ? ' в карточку ' + E(codeOf(b)) : ctx.newb ? ' в новую бронь' : ' — выбрать комнату'}</button>`, el => {
+    $('#ok', el).onclick = async () => {
+      const vals = {}; F.forEach(f => { const v = $('#r_' + f[0], el).value.trim(); if (v) vals[f[0]] = v; }); const ph = $('#r_phone', el); if (ph && ph.value.trim()) vals.phone = ph.value.trim();
+      const src = {}; Object.keys(vals).forEach(k => { const orig = F.find(f => f[0] === k); src[k] = { s: orig && orig[2] === vals[k] ? 'scan' : 'manual', t: Date.now() }; });
+      if (b) { const nb = JSON.parse(JSON.stringify(b)); const changes = []; for (const k in vals) { if (String(nb[k] || '') === vals[k]) continue; if (isMan(k) && src[k].s !== 'manual') continue; changes.push(k); nb[k] = vals[k]; nb.src = nb.src || {}; nb.src[k] = src[k]; }
+        await store.put('b-' + b.id, nb, 'скан документа: ' + (changes.join(', ') || 'без изменений')); for (const p of photos) { p.bookingId = b.id; await store.put('p-' + p.id, p, 'фото документа'); bridgeUpload(p).catch(() => { }); } await syncClient(nb); toast('✓ Сохранено'); render(); card(b.id); }
+      else if (ctx.newb) { Object.assign(ctx.newb, vals, { src, photos }); newBooking(ctx.newb.roomId, ctx.newb.start, ctx.newb); }
+      else newBooking(null, T(), Object.assign(vals, { src, photos }));
+    };
+  });
+}
+
+/* ================= МОСТ GOOGLE (Диск и Gmail) =================
+   Бесплатно: маленький скрипт Google Apps Script в вашем аккаунте (код в README). Ключей в приложении нет — только адрес скрипта и ваш код-пароль. */
+const bridge = () => { const s = g3s(); return s.bridgeUrl && /^https:\/\/script\.google\.com\//.test(s.bridgeUrl) ? s : null; };
+async function bridgeCall(op, data) {
+  const s = bridge(); if (!s) throw Error('Мост Google не настроен'); if (IN_CLAUDE) throw Error('В окне Claude мост не работает — только в телефоне');
+  const r = await fetch(s.bridgeUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ op, key: ls.get('bridgeKey', '') }, data)) });
+  const j = await r.json(); if (!j.ok) throw Error(j.error || 'Ошибка моста'); return j;
+}
+async function bridgeUpload(p) {
+  if (!bridge() || IN_CLAUDE || !p.data || p.drive) return; const b = store.S.bookings[p.bookingId]; if (!b) return; const r = roomOf(b) || {}; const H = M.houses(store.S).find(h => h.rooms.includes(r));
+  const folder = b.driveFolder && b.driveFolder.id ? { id: b.driveFolder.id } : { path: ['Клиенты', H ? H.name : 'Дом', M.roomCode(r) + ' · ' + String(b.name || '').toUpperCase()] };
+  const j = await bridgeCall('upload', { folder, name: (p.date + ' ' + M.roomCode(r) + ' - ' + (p.cat || 'Документ') + ' - ' + (b.name || '')).replace(/[\/\\]/g, ' ') + (p.kind === 'pdf' ? '.pdf' : '.jpg'), data: p.data });
+  await store.put('p-' + p.id, Object.assign({}, store.S.photos[p.id], { drive: { id: j.id, url: j.url, at: Date.now() } }), false);
+  if (!b.driveFolder && j.folderId) await store.put('b-' + b.id, Object.assign({}, store.S.bookings[b.id], { driveFolder: { id: j.folderId, path: 'client' } }), 'папка Диска');
+}
+
+/* ================= ЕЩЁ: экраны ================= */
+function more(k) {
+  const S = store.S;
+  if (k === 'docs') { const ds = Object.values(S.docs).filter(d => !d.trash && !d.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0)); return sheet(`<h2>📄 Документы · ${ds.length}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px">${ds.slice(0, 120).map(d => `<div>${miniDoc(d)}<div class="mute" style="font-size:13px">${E(d.room || codeOf(S.bookings[d.bookingId]))}</div></div>`).join('')}</div>`, el => { el.onclick = e => { const x = e.target.closest('[data-doc]'); if (x) docView(x.dataset.doc); }; }); }
+  if (k === 'gasto') return gastoFlow();
+  if (k === 'bank') return bankFlow();
+  if (k === 'ads') return adsFlow();
+  if (k === 'bridge') return bridgeSetup();
+  if (k === 'rooms') return sheet(`<h2>🏠 Комнаты</h2>${M.houses(S).map(h => `<div class="card"><h3>${E(h.name)}</h3><div class="list">${h.rooms.map(r => { const now = activeBookings().find(b => b.roomId === r.id && b.start <= T() && b.end > T()); return `<div class="it"><span class="code">${E(M.roomCode(r))}</span><span class="grow">${now ? E(nameOf(now)) : '<span class="grn">свободна</span>'}<br><span class="mute">${E(r.address || '')}</span></span><b>${E(r.price || '')} €</b></div>`; }).join('')}</div></div>`).join('')}<p class="mute">Цены комнат меняются в ГЛОБО 2, пока идёт проба.</p>`);
+  if (k === 'log') return sheet(`<h2>🕘 Журнал ГЛОБО 3</h2>${logList(null, 200)}`);
+  if (k === 'settings') return settingsView();
+}
+function gastoFlow() {
+  sheet(`<h2>🧾 Новый расход</h2><div class="row"><button class="btn pri" id="cam">📷 Фото чека</button><button class="btn" id="gal">🖼 Галерея</button><button class="btn" id="man">✍️ Вручную</button></div><div id="st" class="mute"></div>`, el => {
+    const go = async cap => { const fs = await pickFiles('image/*', true, cap); if (!fs.length) return; $('#st', el).textContent = '⏳ Читаю чек…'; let v = {}; try { v = await readReceipt(fs); } catch (e) { $('#st', el).textContent = '⚠ ' + e.message; } gastoForm(v, fs); };
+    $('#cam', el).onclick = () => go(true); $('#gal', el).onclick = () => go(false); $('#man', el).onclick = () => gastoForm({}, []);
+  });
+}
+async function readReceipt(files) {
+  if (IN_CLAUDE) { const sample = await window.claude.use('sample'); if (sample) { const imgs = []; for (const f of files.slice(0, 4)) imgs.push(dataToBlob(await shrink(f, 1600, 0.85))); return await sample.json('Фото чека или фактуры (может быть несколько листов одного документа). Только JSON: {"supplier":"","nif":"","number":"","date":"ГГГГ-ММ-ДД","total":0,"base":0,"tax":0,"category":"","method":"efectivo|tarjeta|banco"}. Не выдумывай: если не видно — пусто или 0.', { images: imgs }); } }
+  await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); if (!tessWorker) tessWorker = await Tesseract.createWorker(['spa', 'eng']);
+  let text = ''; for (const f of files.slice(0, 4)) text += '\n' + (await tessWorker.recognize(await loadImg(f))).data.text;
+  const nums = [...text.matchAll(/TOTAL[^\d\n]{0,20}(\d+[.,]\d{2})/gi)].map(m => M.num(m[1])); const d = text.match(/(\d{2})[\/.-](\d{2})[\/.-](\d{2,4})/); const nif = text.match(/\b[A-HJ-NP-SUVW]\d{7}[0-9A-J]\b|\b\d{8}[A-Z]\b/);
+  return { total: nums.length ? Math.max(...nums) : 0, date: d ? (d[3].length === 2 ? '20' + d[3] : d[3]) + '-' + d[2] + '-' + d[1] : '', nif: nif ? nif[0] : '', supplier: (text.trim().split('\n')[0] || '').slice(0, 40) };
+}
+async function gastoForm(v, files) {
+  const S = store.S; const cats = S.meta.gastoCats || ['Ремонт', 'Коммунальные', 'Уборка', 'Другое'];
+  sheet(`<h2>🧾 Расход</h2>${[['supplier', 'Поставщик'], ['nif', 'NIF'], ['number', 'Номер'], ['date', 'Дата', 'date'], ['total', 'Итого, €', 'text'], ['tax', 'Налог, €']].map(f => `<div class="field"><label>${f[1]}</label><input id="g_${f[0]}" type="${f[2] || 'text'}" value="${E(f[0] === 'date' ? (M.isDate(v.date) ? v.date : T()) : v[f[0]] || '')}"></div>`).join('')}
+   <div class="field"><label>Категория</label><select id="g_category">${cats.map(c => `<option${c === v.category ? ' selected' : ''}>${E(c)}</option>`).join('')}</select></div><div class="field"><label>Оплата</label><select id="g_method"><option value="efectivo">Наличные</option><option value="tarjeta">Карта</option><option value="banco">Банк</option></select></div>
+   <button class="btn pay" id="ok">💾 Сохранить расход</button>`, el => {
+    $('#ok', el).onclick = async () => { const g = { id: M.uid(), created: Date.now(), source: 'g3', g3: 1 }; ['supplier', 'nif', 'number', 'date', 'category', 'method'].forEach(k => g[k] = $('#g_' + k, el).value.trim()); g.total = M.num($('#g_total', el).value); g.tax = M.num($('#g_tax', el).value); g.base = Math.round((g.total - g.tax) * 100) / 100; g.note = '';
+      if (!g.total) return toast('⚠ Впишите сумму');
+      const dup = Object.values(S.gastos).find(x => !x.trash && ((x.number && x.number === g.number && x.nif === g.nif) || (x.date === g.date && Math.abs(M.num(x.total) - g.total) < 0.01 && String(x.supplier || '').toLowerCase() === g.supplier.toLowerCase())));
+      const save = async () => { if (files[0]) { g.thumb = await shrink(files[0], 260, 0.7); g.photo = await shrink(files[0], 1400, 0.78); } await store.put('g-' + g.id, g, 'расход ' + M.eur(M.c(g.total))); toast('✓ Расход сохранён'); closeSheet(); render(); };
+      if (dup) confirmBox('Похоже на повтор', `<p>Уже есть: ${E(dup.supplier)} · ${M.fmtD(dup.date)} · ${M.eur(M.c(dup.total))}</p>`, 'Это другой — сохранить', save); else await save(); };
+  });
+}
+/* Банковская выписка: файл CSV из банка → находим оплаты по имени и сумме, вы подтверждаете каждую */
+function bankFlow() {
+  sheet(`<h2>🏦 Банковская выписка</h2><p>В приложении банка: «Movimientos» → «Exportar» / «Descargar» → CSV или Excel (сохраните как CSV). Потом выберите файл здесь.</p><button class="btn pri w" id="f">📂 Выбрать файл выписки</button>${bridge() && !IN_CLAUDE ? '<button class="btn w" id="gm" style="margin-top:8px">✉️ Письма банка из Gmail</button>' : ''}<div id="out"></div>`, el => {
+    $('#f', el).onclick = async () => { const [f] = await pickFiles('.csv,text/csv,text/plain', false); if (!f) return; const txt = await f.text(); showMatches(parseBank(txt), $('#out', el)); };
+    const gm = $('#gm', el); if (gm) gm.onclick = async () => { $('#out', el).textContent = '⏳ Ищу письма…'; try { const j = await bridgeCall('gmail', { q: (settings().bank || {}).query || 'banco', days: 40 }); showMatches(j.items.map(x => ({ date: x.date, concept: x.subject + ' ' + x.snippet, amount: (String(x.snippet).match(/(\d+[.,]\d{2})\s?(€|EUR)/) || [])[1] ? M.num(String(x.snippet).match(/(\d+[.,]\d{2})\s?(€|EUR)/)[1]) : 0 })), $('#out', el)); } catch (e) { $('#out', el).textContent = '⚠ ' + e.message; } };
+  });
+}
+function parseBank(txt) {
+  const lines = txt.split(/\r?\n/).filter(l => l.trim()); const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ','; const rows = [];
+  for (const l of lines) { const cells = l.split(sep).map(x => x.replace(/^"|"$/g, '').trim()); const dm = cells.find(x => /^\d{2}[\/.-]\d{2}[\/.-]\d{4}$|^\d{4}-\d{2}-\d{2}$/.test(x)); const am = cells.slice().reverse().find(x => /^-?\d{1,3}([.\s]?\d{3})*(,\d{2})$|^-?\d+(\.\d{2})$/.test(x)); if (!dm || !am) continue;
+    const date = /^\d{4}/.test(dm) ? dm : dm.slice(6, 10) + '-' + dm.slice(3, 5) + '-' + dm.slice(0, 2); const amount = M.num(am.includes(',') ? am.replace(/[.\s]/g, '').replace(',', '.') : am); const concept = cells.filter(x => x !== dm && x !== am).sort((a, b) => b.length - a.length)[0] || ''; if (amount > 0) rows.push({ date, amount, concept }); }
+  return rows;
+}
+function showMatches(rows, out) {
+  const S = store.S; const bs = activeBookings().filter(b => b.end >= M.addDays(T(), -60));
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const res = rows.map(r => { const c = norm(r.concept); let best = null, score = 0; for (const b of bs) { const words = norm(b.name).split(/\s+/).filter(w => w.length > 2); const hit = words.filter(w => c.includes(w)).length; const sp = M.suggestPay(S, b); const s = hit * 2 + (Math.abs(sp.amount - M.c(r.amount)) < 1 ? 2 : 0); if (s > score) { score = s; best = b; } }
+    const already = best && Object.values(S.pays).some(p => p.bookingId === best.id && p.date === r.date && Math.abs(M.c(p.amount) - M.c(r.amount)) < 1); return { r, b: score >= 2 ? best : null, already }; });
+  out.innerHTML = `<div class="card"><h3>Найдено поступлений: ${res.length}</h3><div class="list">${res.map((x, i) => `<div class="it"><span class="grow">${M.fmtDs(x.r.date)} · <b>${M.eur(M.c(x.r.amount))}</b><br><span class="mute">${E(x.r.concept.slice(0, 60))}</span>${x.b ? `<br>→ ${E(codeOf(x.b))} ${E(nameOf(x.b))}` : ''}</span>${x.already ? '<span class="grn">✓ уже есть</span>' : x.b ? `<button class="btn sm pri" data-i="${i}">Записать</button>` : '<span class="mute">не нашёл</span>'}</div>`).join('')}</div></div>`;
+  out.onclick = e => { const x = e.target.closest('[data-i]'); if (!x) return; const m = res[+x.dataset.i]; payForm(m.b.id); setTimeout(() => { const a = $('#amt'); if (a) { a.value = String(m.r.amount).replace('.', ','); a.dispatchEvent(new Event('input', { bubbles: true })); } const pd = $('#pd'); if (pd) { pd.value = m.r.date; pd.dispatchEvent(new Event('input', { bubbles: true })); } const bk = $('[data-m="banco"]'); if (bk) bk.click(); }, 50); };
+}
+/* Объявления: текст свободной комнаты одним нажатием. Публикация — только вами на сайте (у Idealista/Milanuncios нет бесплатного разрешённого API). */
+function adsFlow() {
+  const S = store.S; const t = T(); const tpl = S.meta.adTpl || 'Se alquila habitación {HAB} en {DIR}. Precio {PRECIO} €/mes. Disponible desde {FECHA}. Tel: {TEL}';
+  const free = S.rooms.filter(r => !r.sep).map(r => { const bs = Object.values(S.bookings).filter(b => b.roomId === r.id && !b.trash && b.end > t).sort((a, b) => a.start.localeCompare(b.start)); let from = t; for (const b of bs) { if (b.start <= from) from = b.end > from ? b.end : from; } return { r, from }; }).filter(x => x.from <= M.addDays(t, 21)).sort((a, b) => a.from.localeCompare(b.from));
+  const txt = x => tpl.replace(/\{HAB\}/g, M.roomCode(x.r)).replace(/\{DIR\}/g, [x.r.address, x.r.city].filter(Boolean).join(', ')).replace(/\{PRECIO\}/g, x.r.price || '').replace(/\{FECHA\}/g, M.fmtD(x.from).replace(/\./g, '/')).replace(/\{TEL\}/g, (settings().company || {}).phone || '');
+  sheet(`<h2>📢 Свободные комнаты (3 недели)</h2>${free.map((x, i) => `<div class="card"><b>${E(M.roomCode(x.r))}</b> · с ${M.fmtD(x.from)} · ${E(x.r.price || '')} €<textarea rows="4" id="ad${i}" style="margin-top:6px">${E(txt(x))}</textarea><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><button class="btn sm" data-copy="${i}">📋 Копировать</button><a class="btn sm" href="https://www.idealista.com/" target="_blank" rel="noopener">Idealista</a><a class="btn sm" href="https://www.milanuncios.com/" target="_blank" rel="noopener">Milanuncios</a></div></div>`).join('') || '<p>Свободных комнат нет ✓</p>'}<p class="mute">Публикуете вы сами: «Копировать» → открыть сайт → вставить. На 112233.es — после подключения сайта.</p>`, el => {
+    el.onclick = async e => { const x = e.target.closest('[data-copy]'); if (!x) return; try { await navigator.clipboard.writeText($('#ad' + x.dataset.copy, el).value); toast('✓ Скопировано'); } catch (er) { $('#ad' + x.dataset.copy, el).select(); toast('Выделено — нажмите «Копировать» в меню телефона'); } };
+  });
+}
+function bridgeSetup() {
+  const s = g3s();
+  sheet(`<h2>🔗 Google Диск и Gmail</h2><p>Чтобы фото и документы сами ложились в папки клиентов на вашем Google Диске, и чтобы читать письма банка — нужен бесплатный «мост» в вашем аккаунте Google (один раз, 5 минут). Инструкция: <a href="https://github.com/AleXShuler/globo2-app/blob/main/globo3/BRIDGE.md" target="_blank" rel="noopener">открыть</a>.</p>
+   <div class="field"><label>Адрес моста (https://script.google.com/…/exec)</label><input id="u" value="${E(s.bridgeUrl || '')}"></div><div class="field"><label>Код-пароль моста (хранится только в этом телефоне)</label><input id="k" type="password" value="${E(ls.get('bridgeKey', ''))}"></div>
+   <div class="row"><button class="btn" id="t">Проверить</button><button class="btn pri" id="ok">Сохранить</button></div><p class="mute">${IN_CLAUDE ? 'В окне Claude мост не работает — Диск в Claude работает через ГЛОБО 2. В телефоне — работает.' : ''}</p>`, el => {
+    $('#ok', el).onclick = async () => { ls.set('bridgeKey', $('#k', el).value.trim()); await store.put('g3-settings', Object.assign({}, g3s(), { bridgeUrl: $('#u', el).value.trim() }), 'мост Google'); toast('✓ Сохранено'); closeSheet(); };
+    $('#t', el).onclick = async () => { ls.set('bridgeKey', $('#k', el).value.trim()); const old = g3s().bridgeUrl; store.docs['g3-settings'] = Object.assign({}, g3s(), { bridgeUrl: $('#u', el).value.trim() }); try { const j = await bridgeCall('ping', {}); toast('✓ Мост работает: ' + (j.user || '')); } catch (e) { toast('⚠ ' + e.message); } store.docs['g3-settings'].bridgeUrl = old; };
+  });
+}
+function settingsView() {
+  const S = store.S; const co = settings().company || {}; const counts = ['b-', 'c-', 'd-', 'm-', 'p-', 'g-'].map(p => Object.keys(store.docs).filter(k => k.startsWith(p)).length);
+  sheet(`<h2>⚙️ Настройки и данные</h2>
+   <div class="card"><h3>Режим</h3><p>${trial() ? '🟡 <b>Проба</b>: номера документов T-001…, ГЛОБО 2 работает как раньше.' : '🟢 <b>Рабочий</b>: номера продолжают нумерацию ГЛОБО 2.'}</p><button class="btn w" id="mode">${trial() ? 'Перейти в рабочий режим' : 'Вернуть режим «Проба»'}</button></div>
+   <div class="card"><h3>Данные в ГЛОБО 3</h3><p>Брони ${counts[0]} · клиенты ${counts[1]} · документы ${counts[2]} · оплаты ${counts[3]} · фото ${counts[4]} · расходы ${counts[5]} · комнаты ${S.rooms.filter(r => !r.sep).length}</p>
+    ${store.kind === 'fire' ? '<button class="btn w" id="imp2">⬇ Перенести данные ГЛОБО 2 из этого аккаунта (телефон)</button>' : ''}<button class="btn w" id="impf" style="margin-top:6px">📂 Загрузить файл копии (ГЛОБО 2 или ГЛОБО 3)</button><button class="btn w" id="exp" style="margin-top:6px">💾 Сохранить копию ГЛОБО 3 (файл)</button></div>
+   <div class="card"><h3>Реквизиты в документах</h3><p>${E(co.name || '—')} · ${E(co.nif || '')}<br>${E([co.address, co.cp, co.city].filter(Boolean).join(', '))}<br>IBAN ${E(co.iban || '—')}</p><button class="btn w" id="co">✏️ Изменить реквизиты</button></div>
+   ${store.kind === 'fire' ? `<div class="card"><h3>Аккаунт</h3><p>${E(store.user || '')}</p><button class="btn red w" id="out">Выйти</button></div>` : ''}`, el => {
+    $('#mode', el).onclick = () => confirmBox(trial() ? 'Рабочий режим?' : 'Режим «Проба»?', trial() ? `<p>Новые ресибо и фактуры получат следующие номера ГЛОБО 2 (${E(M.nextNumber(S, 'recibo').number)}, ${E(M.nextNumber(S, 'factura').number)}). Включайте, когда ГЛОБО 2 больше не выписывает документы — иначе номера могут повториться.</p>` : '<p>Номера снова будут с T-.</p>', 'Да', async () => { await store.put('g3-settings', Object.assign({}, g3s(), { trial: !trial() }), trial() ? 'рабочий режим' : 'режим проба'); closeSheet(); render(); });
+    $('#exp', el).onclick = () => saveFile('GLOBO3-kopiya-' + T() + '.json', new Blob([JSON.stringify({ app: 'globo3', v: VERSION, at: new Date().toISOString(), docs: store.docs })], { type: 'application/json' }));
+    $('#impf', el).onclick = async () => { const [f] = await pickFiles('.json,application/json', false); if (!f) return; try { const j = JSON.parse(await f.text()); importDocs(normBackup(j), 'файл ' + f.name); } catch (e) { toast('⚠ Файл не читается: ' + e.message); } };
+    const i2 = $('#imp2', el); if (i2) i2.onclick = async () => { try { const snap = await store.fs.collection('orgs/' + store.org + '/app').get(); const docs = {}; snap.docs.forEach(d => { const x = d.data(); try { docs[d.id] = x.j ? JSON.parse(x.j) : x; } catch (e) { } }); importDocs(docs, 'ГЛОБО 2 (телефон)'); } catch (e) { toast('⚠ ' + e.message); } };
+    $('#co', el).onclick = () => { const F = [['name', 'Имя / фирма'], ['nif', 'NIF/NIE'], ['address', 'Адрес'], ['cp', 'Индекс'], ['city', 'Город'], ['phone', 'Телефон'], ['email', 'Почта'], ['iban', 'IBAN']]; sheet(`<h2>Реквизиты</h2>${F.map(f => `<div class="field"><label>${f[1]}</label><input id="c_${f[0]}" value="${E(co[f[0]] || '')}"></div>`).join('')}<button class="btn pri w" id="ok">Сохранить</button>`, el2 => { $('#ok', el2).onclick = async () => { const meta = JSON.parse(JSON.stringify(store.docs.meta || {})); meta.settings = meta.settings || {}; meta.settings.company = Object.assign({}, co); F.forEach(f => meta.settings.company[f[0]] = $('#c_' + f[0], el2).value.trim()); await putUndo('meta', meta, 'реквизиты'); closeSheet(); }; }); };
+    const o = $('#out', el); if (o) o.onclick = () => confirmBox('Выйти?', '<p>Данные останутся в базе. Войти можно снова той же почтой.</p>', 'Выйти', async () => { await firebase.auth().signOut(); ls.set('mode', null); location.reload(); });
+  });
+}
+function normBackup(j) { // резервная копия ГЛОБО 2/3 в разных видах → {id: doc}
+  if (j && j.docs && typeof j.docs === 'object') return j.docs; const out = {};
+  if (j && typeof j === 'object' && (j.meta || Object.keys(j).some(k => /^[bcdmpg]-/.test(k)))) return j;
+  if (j && j.bookings) { out.meta = j.meta || {}; for (const [p, k] of [['b-', 'bookings'], ['c-', 'clients'], ['d-', 'docs'], ['m-', 'cobros'], ['p-', 'photos'], ['g-', 'gastos']]) for (const o of Object.values(j[k] || {})) if (o && o.id) out[p + o.id] = o; return out; }
+  throw Error('Не похоже на копию ГЛОБО');
+}
+function importDocs(docs, from) {
+  const ids = Object.keys(docs).filter(k => /^([bcdmpgl]-|meta$|mx-tpl$|g3-settings$)/.test(k)); const mine = ids.filter(k => store.docs[k]); const newer = mine.filter(k => (store.docs[k].updated || 0) > (docs[k].updated || 0));
+  confirmBox('Перенести данные', `<p>Из: <b>${E(from)}</b>. Записей: <b>${ids.length}</b>.</p><p>Уже есть в ГЛОБО 3: ${mine.length}${newer.length ? `, из них <b>${newer.length}</b> изменены в ГЛОБО 3 позже — их НЕ заменю (ручное главнее)` : ''}.</p><p class="mute">Источник не меняется.</p>`, 'Перенести', async () => {
+    const map = {}; for (const k of ids) { if (newer.includes(k)) continue; map[k] = docs[k]; } await store.batchPut(map, 'перенос из ' + from); toast('✓ Перенесено: ' + Object.keys(map).length); closeSheet(); render(); });
+}
+
+/* ================= ПЕРВЫЙ ЗАПУСК В ТЕЛЕФОНЕ ================= */
+function setupView() {
+  return `<div class="wrap" style="max-width:560px;margin:auto"><h1>ГЛОБО 3</h1>${ui.bootMsg ? `<p class="red">${E(ui.bootMsg)}</p>` : ''}
+   <div class="card"><h3>☁️ Моя база (как в приложении ГЛОБО 2)</h3><p class="mute">Тот же Firebase, та же почта и пароль, что в приложении ГЛОБО 2 на телефоне. Данные ГЛОБО 3 лежат отдельно — ГЛОБО 2 не меняется.</p>
+    ${ls.get('fcfg', null) ? '' : '<div class="field"><label>firebaseConfig (вставьте блок целиком из консоли Firebase)</label><textarea id="cfg" rows="5"></textarea></div>'}
+    <div class="field"><label>Почта</label><input id="em" type="email" autocomplete="username"></div><div class="field"><label>Пароль</label><input id="pw" type="password" autocomplete="current-password"></div>
+    <button class="btn pri w" id="login">Войти</button><button class="btn w" id="create" style="margin-top:6px">Создать аккаунт</button></div>
+   <div class="card"><h3>📱 Только этот телефон</h3><p class="mute">Без облака. Данные — только в этом телефоне (можно перенести файлом копии).</p><button class="btn w" id="local">Работать без облака</button></div></div>`;
+}
+function bindSetup() {
+  const l = $('#login'); if (!l) return; const go = create => fireConnect($('#cfg') ? $('#cfg').value : null, $('#em').value.trim(), $('#pw').value, create);
+  l.onclick = () => go(false); $('#create').onclick = () => go(true);
+  $('#local').onclick = () => { ls.set('mode', 'local'); location.reload(); };
+}
+
+/* ================= НАЖАТИЯ ================= */
+function bind(app) {
+  app.onclick = e => {
+    const x = e.target.closest('[data-tab],[data-house],[data-days],[data-shift],[data-act],[data-b],[data-free],[data-card],[data-pay],[data-month],[data-more],[data-gasto]'); if (!x) return;
+    const d = x.dataset;
+    if (d.tab) { ui.tab = d.tab; ls.set('tab', d.tab); render(); window.scrollTo(0, 0); }
+    else if (d.house) { ui.house = d.house; ls.set('house', d.house); render(); }
+    else if (d.days) { ui.days = +d.days; ls.set('days', ui.days); render(); }
+    else if (d.shift) { ui.calFrom = M.addDays(ui.calFrom || M.addDays(T(), -3), +d.shift); render(); }
+    else if (d.act === 'calToday') { ui.calFrom = null; render(); }
+    else if (d.act === 'plus') sheet(`<h2>Добавить</h2><div class="list"><button class="it" style="width:100%" id="a1"><span style="font-size:28px">📷</span><span class="grow"><b>Новый клиент со сканом</b><br><span class="mute">скан → проверка → бронь</span></span></button><button class="it" style="width:100%" id="a2"><span style="font-size:28px">📅</span><span class="grow"><b>Новая бронь вручную</b></span></button><button class="it" style="width:100%" id="a3"><span style="font-size:28px">🧾</span><span class="grow"><b>Расход (чек)</b></span></button></div>`, el => { $('#a1', el).onclick = () => scanFlow({}); $('#a2', el).onclick = () => newBooking(null, T()); $('#a3', el).onclick = () => gastoFlow(); });
+    else if (d.b) card(d.b);
+    else if (d.free) { const [r, dt] = d.free.split('|'); newBooking(r, dt); }
+    else if (d.pay) payForm(d.pay);
+    else if (d.card) card(d.card);
+    else if (d.month) { ui.month = d.month; render(); }
+    else if (d.more) more(d.more);
+    else if (d.gasto) { const g = store.S.gastos[d.gasto]; sheet(`<h2>🧾 ${E(g.supplier || 'Расход')}</h2>${g.photo || g.thumb ? `<img class="full" src="${E(g.photo || g.thumb)}" alt="Чек">` : ''}<p>${M.fmtD(g.date)} · ${M.eur(M.c(g.total))} · ${E(g.category || '')}<br>NIF ${E(g.nif || '—')} · № ${E(g.number || '—')}</p>${g.drive && g.drive.url && /^https:/.test(g.drive.url) ? `<a class="btn" href="${E(g.drive.url)}" target="_blank" rel="noopener">📁 Google Диск</a>` : ''}`); }
+  };
+  const q = $('#q', app); if (q) q.oninput = () => { ui.q = q.value; const pos = q.selectionStart; render(); const nq = $('#q'); nq.focus(); nq.setSelectionRange(pos, pos); };
+}
+setInterval(() => { if (ui.ready && ui.lastDay !== T()) { ui.lastDay = T(); if (!$('.sheet')) render(); } }, 60000); // смена суток
+ui.lastDay = T();
+if (!IN_CLAUDE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+boot();
+}
+</script></body></html>
