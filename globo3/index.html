@@ -200,6 +200,9 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;
   }
   /* Состояние каждого месяца аренды. Ручное главнее: g2nodebt[месяц].rest — долг вписан вручную;
      paySt/manSt «оплачено» — отмечено вручную; g2waitM — «ждём оплату». */
+  function openWaitDoc(S, b, p) {
+    return Object.values(S.docs || {}).filter(d => d && d.bookingId === b.id && !d.paid && !d.pfPaid && !d.reserve && !d.deleted && !d.trash && (d.pf || d.wait) && (d.period === p.key || d.due === p.from)).sort((a, x) => (x.created || 0) - (a.created || 0))[0] || null;
+  }
   function ledger(S, b, now) {
     const t = now || today(); const ps = periods(b); const pays = livePays(S, b.id).filter(p => !p.dep);
     const byKey = {}; const list = {}; let orphan = 0;
@@ -212,18 +215,23 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;
       const manDebt = b.g3debt && b.g3debt[p.key] != null ? c(b.g3debt[p.key]) : null; if (manDebt != null) debt = manDebt;
       const manPaid = manNo;
       const safe = (list[p.key] || []).some(x => x.safe && !x.safeTaken);
-      const wait = (b.g2waitM && b.g2waitM[p.key] && !b.g2waitM[p.key].off) || (b.manSt && b.manSt.k === 'wait' && debt > 0 && Date.now() - (b.manSt.at || 0) < 35 * 864e5);
+      // выписана проформа / уведомление «ждём оплату» на этот месяц (не оплачено, не закрыто) — это ожидание, а не долг,
+      // пока вы сами не отметили «🔴 Долг» (g2waitM.off, сумма долга вручную, ручной статус «долг»)
+      const wdoc = openWaitDoc(S, b, p);
+      const manDebtMark = (b.g2waitM && b.g2waitM[p.key] && b.g2waitM[p.key].off) || manDebt != null || (b.manSt && b.manSt.k === 'debt' && Date.now() - (b.manSt.at || 0) < 35 * 864e5);
+      const wait = !manDebtMark && ((b.g2waitM && b.g2waitM[p.key] && !b.g2waitM[p.key].off) || !!wdoc || (b.manSt && b.manSt.k === 'wait' && debt > 0 && Date.now() - (b.manSt.at || 0) < 35 * 864e5));
       let st;
       if (b.status === 'reserved' && paid === 0 && p.from > t) st = 'reserved';
       else if (p.from > t) st = debt > 0 ? 'future' : 'paid';
       else if (debt <= 0) st = safe ? 'safe' : 'paid';
       else if (wait) st = 'wait';
       else st = 'debt';
-      rows.push(Object.assign({}, p, { paid, debt, st, pays: list[p.key] || [], over: Math.max(0, paid - p.due), manDebt: manDebt != null, manNo, manPaid: !!manPaid, wait: !!wait }));
+      rows.push(Object.assign({}, p, { paid, debt, st, pays: list[p.key] || [], over: Math.max(0, paid - p.due), manDebt: manDebt != null, manNo, manPaid: !!manPaid, wait: !!wait, waitDoc: wdoc ? { id: wdoc.id, number: wdoc.number || '', kind: wdoc.pf ? 'pf' : 'aviso' } : null, waitUntil: (b.g2waitM && b.g2waitM[p.key] && b.g2waitM[p.key].until) || '' }));
     }
-    const debtNow = rows.filter(r => r.from <= t && r.st !== 'paid' && r.st !== 'safe').reduce((a, r) => a + r.debt, 0);
+    const debtNow = rows.filter(r => r.from <= t && r.st === 'debt').reduce((a, r) => a + r.debt, 0);
+    const waitNow = rows.filter(r => r.from <= t && r.st === 'wait').reduce((a, r) => a + r.debt, 0);
     const cur = rows.find(r => r.from <= t && t < r.to) || null;
-    return { rows, debtNow, cur, dep: depositInfo(S, b), orphan, paidTotal: livePays(S, b.id).reduce((a, p) => a + c(p.amount), 0) };
+    return { rows, debtNow, waitNow, cur, dep: depositInfo(S, b), orphan, paidTotal: livePays(S, b.id).reduce((a, p) => a + c(p.amount), 0) };
   }
   /* Что предложить в «Оплатил»: первый неоплаченный месяц (+ залог, если первый месяц и залог не внесён);
      если всё оплачено — следующий месяц (продление брони). Одно и то же число везде. */
@@ -387,7 +395,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;
    ГЛОБО 2 никогда не изменяется: его данные только читаются (перенос). */
 {
 'use strict';
-const VERSION = 'g3-1.1';
+const VERSION = 'g3-1.1.1';
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -623,12 +631,13 @@ function card(bid) {
     const cur = L.cur; const st = M.statusOn(S, b, t, L);
     const ph = b.phone ? String(b.phone).replace(/[^\d+]/g, '') : '';
     const src = k => b.src && b.src[k] ? `<span class="badge${b.src[k].s === 'manual' ? ' m' : ''}">${b.src[k].s === 'manual' ? 'вручную' : b.src[k].s === 'scan' ? 'скан' : b.src[k].s}</span>` : '';
-    return `<h2>${E(codeOf(b))} · ${E(nameOf(b))}</h2><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${stChip(L.debtNow ? 'debt' : st)} <span class="mute">${M.fmtD(b.start)} – ${M.fmtD(b.end)}</span></div>
+    return `<h2>${E(codeOf(b))} · ${E(nameOf(b))}</h2><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${stChip(L.debtNow ? 'debt' : L.waitNow ? 'wait' : st)} <span class="mute">${M.fmtD(b.start)} – ${M.fmtD(b.end)}</span></div>
      <div class="nums"><button class="num" data-edit="pay"><small>Аренда ✏️</small><b>${M.eur(M.c(b.pay))}</b></button><button class="num" data-edit="deposit"><small>Залог ✏️</small><b>${M.eur(M.c(b.deposit))}</b></button><button class="num" data-edit="prepay"><small>Резерв ✏️</small><b>${M.eur(M.c(b.prepay))}</b></button></div>
      ${dep.rest > 0 ? `<p class="red" style="margin:6px 0">🔷 Залог не внесён: <b>${M.eur(dep.rest)}</b> (нужно ${M.eur(dep.need)}, внесено ${M.eur(dep.paid)})</p>` : dep.need ? `<p class="mute" style="margin:6px 0">🔷 Залог внесён: ${M.eur(dep.paid)}</p>` : ''}
      ${b.g2disc && M.num(b.g2disc.amt) ? `<p class="grn" style="margin:4px 0">⭐ Скидка −${M.eur(M.c(b.g2disc.amt))} ${b.g2disc.from ? 'с ' + E(M.monthName(M.ym(b.g2disc.from))) : ''}</p>` : ''}
-     <div class="card" style="border-color:${L.debtNow ? 'var(--warn)' : 'var(--line)'}">${cur ? `<div class="row sp"><span>Сейчас: <b>${M.fmtDs(cur.from)} – ${M.fmtDs(cur.to)}</b></span><span>${stChip(cur.st)}</span></div>` : ''}
-      ${L.debtNow ? `<p class="red" style="font-size:22px;font-weight:800;margin:6px 0">Долг: ${M.eur(L.debtNow)}</p>${L.rows.filter(r => r.from <= t && r.debt > 0 && r.st !== 'paid').map(r => `<div class="row sp mute"><span>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}</span><span>${M.eur(r.due)}${r.paid ? ' · оплачено ' + M.eur(r.paid) : ''} → <b class="red">${M.eur(r.debt)}</b></span></div>`).join('')}` : '<p class="grn" style="margin:6px 0;font-weight:700">✓ Долгов нет</p>'}
+     <div class="card" style="border-color:${L.debtNow ? 'var(--warn)' : L.waitNow ? 'var(--wait)' : 'var(--line)'}">${cur ? `<div class="row sp"><span>Сейчас: <b>${M.fmtDs(cur.from)} – ${M.fmtDs(cur.to)}</b></span><span>${stChip(cur.st)}</span></div>` : ''}
+      ${L.debtNow ? `<p class="red" style="font-size:22px;font-weight:800;margin:6px 0">Долг: ${M.eur(L.debtNow)}</p>${L.rows.filter(r => r.from <= t && r.st === 'debt').map(r => `<div class="row sp mute"><span>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}</span><span>${M.eur(r.due)}${r.paid ? ' · оплачено ' + M.eur(r.paid) : ''} → <b class="red">${M.eur(r.debt)}</b></span></div>`).join('')}` : '<p class="grn" style="margin:6px 0;font-weight:700">✓ Долгов нет</p>'}
+      ${L.waitNow ? `<div style="background:light-dark(#f3e8fd,#2a1d3a);border:2px solid var(--wait);border-radius:12px;padding:8px 10px;margin:8px 0"><p style="color:var(--wait);font-size:21px;font-weight:800;margin:0">⏳ Ждём оплату: ${M.eur(L.waitNow)}</p><p style="margin:2px 0 4px">Выписана проформа — ждём оплату. Это не долг: должником вы его не объявляли.</p>${L.rows.filter(r => r.from <= t && r.st === 'wait').map(r => `<div class="row sp"><span>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}<br><span class="mute">${r.waitDoc ? (r.waitDoc.kind === 'pf' ? '📝 Проформа ' : '🔔 Уведомление ') + E(r.waitDoc.number) : 'отмечено «ждём»'}${r.waitUntil ? ' · до ' + M.fmtDs(r.waitUntil) : ''}</span></span><b style="color:var(--wait)">${M.eur(r.debt)}</b></div>`).join('')}</div>` : ''}
       <button class="btn pay" data-pay="${E(bid)}" style="margin-top:8px">💶 Оплатил ${M.eur(sp.amount)}<br><span style="font-size:15px;font-weight:600">${sp.renew ? 'новый месяц ' : ''}${M.fmtDs(sp.period.from)}–${M.fmtDs(sp.period.to)}${sp.dep ? ' + залог' : ''}</span></button></div>
      <div class="row" style="gap:6px;flex-wrap:wrap">${ph ? `<a class="btn" href="https://wa.me/${E(ph.replace(/^\+/, ''))}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn" href="tel:${E(ph)}">📞 Позвонить</a>` : ''}${b.email ? `<a class="btn" href="mailto:${E(b.email)}">✉️ Почта</a>` : ''}<button class="btn" data-scan="${E(bid)}">📷 Скан документа</button></div>
      <div class="card"><h3>🪪 Документы и фото · ${photos.length + docs.length}</h3><div class="strip">${docs.slice(0, 12).map(miniDoc).join('')}${photos.map(p => `<button class="thumb" data-photo="${E(p.id)}" style="background-image:url('${E(p.thumb || (p.kind === 'pdf' ? '' : p.data) || '')}')">${p.kind === 'pdf' && !p.thumb ? '<b style="font-size:30px;color:#c62828">PDF</b>' : ''}<span>${E(p.cat || 'Фото')}<br>${M.fmtDs(p.date)}</span></button>`).join('')}<button class="thumb" data-addphoto="${E(bid)}" style="display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--acc)">＋</button></div>
@@ -1202,7 +1211,7 @@ function bind(app) {
 setInterval(() => { if (ui.ready && ui.lastDay !== T()) { ui.lastDay = T(); if (!$('.sheet')) render(); } }, 60000); // смена суток
 ui.lastDay = T();
 if (!IN_CLAUDE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/[?#&]g3test\b/.test(location.href)) window.__g3 = { store, ui, render, scanFlow, shareDoc, closeSheet }; // только для автотестов
+if (/[?#&]g3test\b/.test(location.href)) window.__g3 = { store, ui, render, scanFlow, shareDoc, closeSheet, M }; // только для автотестов
 boot();
 }
 </script></body></html>
