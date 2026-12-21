@@ -395,7 +395,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;
    ГЛОБО 2 никогда не изменяется: его данные только читаются (перенос). */
 {
 'use strict';
-const VERSION = 'g3-1.1.1';
+const VERSION = 'g3-1.1.2';
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -511,7 +511,12 @@ const activeBookings = () => Object.values(store.S.bookings).filter(b => !b.tras
 
 /* ---------- КАЛЕНДАРЬ ---------- */
 function calView() {
-  const S = store.S; const H = M.houses(S); const d = ui.days; const W = d <= 14 ? 46 : d <= 21 ? 36 : 26;
+  const S = store.S;
+  if (!S.rooms.length && !Object.keys(S.bookings).length) return top('Календарь') + `<div class="wrap"><div class="card" style="border:3px solid var(--rsv)"><h2 style="margin-top:0">📭 Здесь пока нет данных</h2>
+    <p style="font-size:19px">${store.kind === 'local' ? 'Выбрано «только этот телефон», а в этом телефоне ГЛОБО 3 ещё пустой.' : 'В базе ГЛОБО 3 пока нет комнат и клиентов.'}</p>
+    ${store.kind === 'local' ? '<button class="btn pri w" data-act="toCloud" style="min-height:64px;font-size:20px">☁️ Войти в мою базу<br><span style="font-size:15px;font-weight:600">почта и пароль — как в ГЛОБО 2</span></button>' : '<button class="btn pri w" data-more="settings" style="min-height:64px;font-size:20px">⬇ Перенести данные ГЛОБО 2</button>'}
+    <button class="btn w" data-more="settings" style="margin-top:8px;min-height:56px">📂 Загрузить файл копии</button>
+    <p class="mute" style="margin-top:10px">Проще всего смотреть ГЛОБО 3 в приложении Claude — там уже ваши данные.</p></div></div>`; const H = M.houses(S); const d = ui.days; const W = d <= 14 ? 46 : d <= 21 ? 36 : 26;
   const from = ui.calFrom || M.addDays(T(), -3); const days = Array.from({ length: d }, (_, i) => M.addDays(from, i));
   const houses = ui.house === 'all' ? H : H.filter(h => h.id === ui.house);
   let rows = ''; let r = 2; const bars = [];
@@ -559,6 +564,7 @@ function todayView() {
   return top('Сегодня · ' + M.fmtD(t)) + `<div class="wrap">
     <div class="nums"><div class="num"><small>Получено ${E(M.monthName(M.ym(t)).split(' ')[0])}</small><b>${M.eur(tot.gotAll)}</b></div><div class="num"><small>Долги</small><b class="red">${M.eur(tot.debt)}</b></div><div class="num"><small>Ожидается</small><b>${M.eur(tot.expect)}</b></div></div>
     ${sec('🔴 Должники · ' + tot.debtors.length, tot.debtors, x => item(x.b, `<span class="amt red">${M.eur(x.debt)}</span>`, x.rows.map(r => M.fmtDs(r.from) + '–' + M.fmtDs(r.to)).join(', ')), 'Долгов нет ✓')}
+    ${(() => { const W = activeBookings().map(b => ({ b, L: M.ledger(S, b, t) })).filter(x => x.L.waitNow > 0); return W.length ? sec('⏳ Ждём оплату (выписана проформа) · ' + W.length, W, x => item(x.b, `<span class="amt" style="color:var(--wait)">${M.eur(x.L.waitNow)}</span>`, x.L.rows.filter(r => r.st === 'wait').map(r => M.fmtDs(r.from) + '–' + M.fmtDs(r.to) + (r.waitDoc ? ' · ' + E(r.waitDoc.number) : '')).join(', ') + ' — не долг'), '') : ''; })()}
     ${sec('🔁 Оплата за новый месяц (5 дней)', soon, b => item(b, `<button class="btn sm pri" data-pay="${E(b.id)}">💶 ${M.eur(M.suggestPay(S, b).amount)}</button>`, 'до ' + M.fmtDs(b.end)), 'Нет')}
     ${sec('🛬 Въезды (7 дней)', ins, b => item(b, stChip(b.status === 'reserved' ? 'reserved' : 'paid'), M.fmtDs(b.start)), 'Нет')}
     ${depMiss.length ? sec('🔷 Залог не внесён', depMiss, b => item(b, `<span class="amt">${M.eur(M.depositInfo(S, b).rest)}</span>`, 'залог ' + M.eur(M.depositInfo(S, b).need)), '') : ''}
@@ -782,7 +788,8 @@ function editBooking(bid, what) {
       $('#m1', el).onclick = () => { $('#e', el).value = M.addMonthsKeep(b.start, Math.round(M.daysBetween(b.start, $('#e', el).value) / 30.4) + 1); };
       $('#w1', el).onclick = () => { $('#e', el).value = M.addDays($('#e', el).value, 7); };
       $('#ok', el).onclick = () => { const s = $('#s', el).value, e = $('#e', el).value; if (!M.isDate(s) || !M.isDate(e) || e <= s) return toast('⚠ Выезд должен быть позже въезда'); const cf = M.conflicts(S, b.roomId, s, e, bid);
-        confirmBox('Даты брони', cmpRow('Въезд', M.fmtD(b.start), M.fmtD(s)) + cmpRow('До', M.fmtD(b.end), M.fmtD(e)) + (cf.length ? `<p class="red">⚠ Пересечение: ${cf.map(x => E(nameOf(x)) + ' ' + M.fmtDs(x.start) + '–' + M.fmtDs(x.end)).join(', ')}. Сохранить всё равно?</p>` : ''), cf.length ? 'Да, сохранить с пересечением' : null, async () => { nb.start = s; nb.end = e; nb.datesMan = Date.now(); await putUndo('b-' + bid, nb, 'даты ' + s + ' – ' + e); card(bid); }); };
+        if (cf.length) return sheet(`<h2>⛔ Даты заняты</h2><p class="red" style="font-size:19px">${cf.map(x => E(nameOf(x)) + ' ' + M.fmtDs(x.start) + '–' + M.fmtDs(x.end)).join(', ')}</p><p>В этой комнате на эти даты уже есть бронь. Две брони на одни даты сохранить нельзя.</p><button class="btn pri w" data-x>Понятно</button>`);
+        confirmBox('Даты брони', cmpRow('Въезд', M.fmtD(b.start), M.fmtD(s)) + cmpRow('До', M.fmtD(b.end), M.fmtD(e)) + '', null, async () => { nb.start = s; nb.end = e; nb.datesMan = Date.now(); await putUndo('b-' + bid, nb, 'даты ' + s + ' – ' + e); card(bid); }); };
     });
   }
   if (what === 'room') {
@@ -847,7 +854,9 @@ function newBooking(roomId, date, prefill) {
       await store.put('b-' + id, b, 'новая бронь ' + M.roomCode(M.roomById(S, f.roomId)));
       for (const p of (f.photos || [])) { p.bookingId = id; await store.put('p-' + p.id, p, 'фото документа'); }
       await syncClient(b); render(); card(id); toast('✓ Бронь создана'); };
-    if (cf.length) confirmBox('Пересечение дат', `<p class="red">Комната занята: ${cf.map(x => E(nameOf(x)) + ' ' + M.fmtDs(x.start) + '–' + M.fmtDs(x.end)).join(', ')}</p>`, 'Всё равно создать', go); else await go();
+    // ТЗ: две брони в одной комнате на одни даты сохранить нельзя
+    if (cf.length) return sheet(`<h2>⛔ Комната занята</h2><p class="red" style="font-size:19px">${cf.map(x => E(nameOf(x)) + ' ' + M.fmtDs(x.start) + '–' + M.fmtDs(x.end)).join(', ')}</p><p>Две брони в одной комнате на одни даты сохранить нельзя. Выберите другую комнату или другие даты, или сначала сократите ту бронь (её карточка → даты).</p><button class="btn pri w" data-x>Понятно</button>`);
+    await go();
   }
 }
 
@@ -1197,6 +1206,7 @@ function bind(app) {
     else if (d.days) { ui.days = +d.days; ls.set('days', ui.days); render(); }
     else if (d.shift) { ui.calFrom = M.addDays(ui.calFrom || M.addDays(T(), -3), +d.shift); render(); }
     else if (d.act === 'calToday') { ui.calFrom = null; render(); }
+    else if (d.act === 'toCloud') { ls.set('mode', 'fire'); location.reload(); }
     else if (d.act === 'plus') sheet(`<h2>Добавить</h2><div class="list"><button class="it" style="width:100%" id="a1"><span style="font-size:28px">📷</span><span class="grow"><b>Новый клиент со сканом</b><br><span class="mute">скан → проверка → бронь</span></span></button><button class="it" style="width:100%" id="a2"><span style="font-size:28px">📅</span><span class="grow"><b>Новая бронь вручную</b></span></button><button class="it" style="width:100%" id="a3"><span style="font-size:28px">🧾</span><span class="grow"><b>Расход (чек)</b></span></button></div>`, el => { $('#a1', el).onclick = () => scanFlow({}); $('#a2', el).onclick = () => newBooking(null, T()); $('#a3', el).onclick = () => gastoFlow(); });
     else if (d.b) card(d.b);
     else if (d.free) { const [r, dt] = d.free.split('|'); newBooking(r, dt); }
