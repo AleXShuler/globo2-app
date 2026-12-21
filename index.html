@@ -818,7 +818,7 @@ window.addEventListener('click',e=>{try{window.__pre316&&window.__pre316(e)}catc
 }catch(e){console.warn('v17.0',e)}})();
 </script><script>/* v17.1 — без перетягивания брони; галочка «Сохранить» в шторке брони */
 (function(){try{
-  const c=document.createElement('style');c.textContent='.v6grip{display:none!important}#v6Tip{display:none!important}.v6sheet{position:relative}.v6ok{position:absolute;top:10px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;border:2px solid #2e7d32;background:#fff;color:#2e7d32;font-size:22px;font-weight:800;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}.v6ok.dirty{background:#2e7d32;color:#fff;animation:v6okP 1.2s ease-in-out infinite}@keyframes v6okP{50%{box-shadow:0 0 0 7px rgba(46,125,50,.25)}}.v6ok small{display:none}.v6sheet .v6top{padding-right:0}.v6sheet .v6top>div:first-child>b:first-child{display:block;padding-right:50px;min-height:30px;line-height:30px}';document.head.appendChild(c);
+  const c=document.createElement('style');c.textContent='.v6grip{display:none!important}#v6Tip{display:none!important}.v6sheet{position:relative}.v6sheet>.v6ok{position:absolute;top:10px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;border:2px solid #2e7d32;background:#fff;color:#2e7d32;font-size:22px;font-weight:800;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}.v6ok.dirty{background:#2e7d32;color:#fff;animation:v6okP 1.2s ease-in-out infinite}@keyframes v6okP{50%{box-shadow:0 0 0 7px rgba(46,125,50,.25)}}.v6ok small{display:none}.v6sheet .v6top{padding-right:0}.v6sheet .v6top>div:first-child>b:first-child{display:block;padding-right:50px;min-height:30px;line-height:30px}';document.head.appendChild(c);
   const add=()=>{document.querySelectorAll('.v6sheet').forEach(sh=>{if(sh.querySelector('.v6ok')||!sh.querySelector('.v6dates'))return;const b=document.createElement('button');b.type='button';b.className='v6ok';b.innerHTML='✓';b.title='Сохранить и закрыть';
       b.onclick=e=>{e.stopPropagation();const x=sh.querySelector('.v6x[data-c]');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(()=>{if(x)x.click();else{const bg=sh.closest('.v6bg');if(bg)bg.click()}},30)};
       sh.appendChild(b);const dirty=()=>b.classList.add('dirty');sh.addEventListener('input',dirty,true);sh.addEventListener('change',dirty,true)})};
@@ -981,13 +981,13 @@ let mo176=0;new MutationObserver(()=>{if(mo176)return;mo176=1;setTimeout(()=>{mo
 (function(){let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;document.querySelectorAll('.v7invbtn').forEach(b=>{if(b.textContent!=='📲 Клиенту: QR / ссылка')b.textContent='📲 Клиенту: QR / ссылка'})})}).observe(document.body,{childList:true,subtree:true})})();
 </script>
 <script>(function(){const st=document.createElement('style');st.textContent=`
-.v6ok{width:46px!important;height:46px!important;font-size:24px!important;transition:transform .15s,background .15s,color .15s,box-shadow .15s}
+.v6sheet>.v6ok{width:46px!important;height:46px!important;font-size:24px!important}.v6ok{transition:transform .15s,background .15s,color .15s,box-shadow .15s}
 .v6ok.tap{background:#2e7d32!important;color:#fff!important;transform:scale(1.18);box-shadow:0 0 0 6px rgba(46,125,50,.25)!important}
-.v6rbar .v6ok:not(:disabled){background:#2e7d32;color:#fff}
+.v6rbar{gap:10px!important;padding:12px 10px calc(12px + env(safe-area-inset-bottom))!important}.v6rbar>div{font-size:18px!important}.v6rbar .v6ok{position:static!important;flex:none;width:auto!important;height:auto!important;min-width:150px;min-height:64px;border-radius:16px!important;font-size:22px!important;font-weight:800;padding:10px 18px!important;border:3px solid #2e7d32!important;box-shadow:0 3px 0 #1b5e20} .v6rbar .v6ok:not(:disabled){background:#2e7d32;color:#fff}
 .v6rbar .v6ok:disabled{border-color:#c3cad3!important;color:#c3cad3!important;background:#fff!important;box-shadow:none!important}
 `;document.head.appendChild(st);
 /* «Выбрать» в выборе дат → ✓ в кружке */
-let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;document.querySelectorAll('.v6rbar .v6ok').forEach(b=>{if(b.textContent!=='✓'){b.textContent='✓';b.title='Выбрать'}})})}).observe(document.body,{childList:true,subtree:true});
+let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;document.querySelectorAll('.v6rbar .v6ok').forEach(b=>{if(b.textContent!=='✓ Готово'){b.textContent='✓ Готово';b.title='Выбрать эти даты'}})})}).observe(document.body,{childList:true,subtree:true});
 /* нажатие: кружок заливается и вспыхивает, потом действие */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.v6ok');if(b&&!b.disabled)b.classList.add('tap')},true);
 document.addEventListener('pointercancel',()=>document.querySelectorAll('.v6ok.tap').forEach(b=>b.classList.remove('tap')),true);
