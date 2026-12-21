@@ -101,6 +101,8 @@ video.cam{width:100%;border-radius:12px;background:#000;max-height:60vh;object-f
 .empty{text-align:center;color:var(--mute);padding:30px 10px}
 .prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0}
 @media (prefers-reduced-motion:no-preference){.sheet>div{animation:up .18s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.6}}}
+.card.warn{border:2px solid var(--rsv);background:light-dark(#fff8e1,#2a2410)}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 </style></head><body><div id="app"></div><script>/* ГЛОБО 3 — модель данных и расчёты. Один файл, без интерфейса, проверяется тестами (node tests/model.test.js).
    Данные хранятся в том же формате, что и ГЛОБО 2 (b- брони, c- клиенты, d- документы, m- оплаты, p- фото, g- расходы, meta),
    поэтому ничего не теряется. Новое в ГЛОБО 3: l- журнал (без ограничения), m- с reverseOf (исправление = обратная запись),
@@ -385,7 +387,7 @@ video.cam{width:100%;border-radius:12px;background:#000;max-height:60vh;object-f
    ГЛОБО 2 никогда не изменяется: его данные только читаются (перенос). */
 {
 'use strict';
-const VERSION = 'g3-1.0';
+const VERSION = 'g3-1.1';
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -590,7 +592,7 @@ function moneyView() {
 
 /* ---------- ЕЩЁ ---------- */
 function moreView() {
-  const items = [['docs', '📄', 'Все документы', 'ресибо, фактуры, проформы — последние сверху'], ['gasto', '🧾', 'Новый расход (скан чека)', 'фото → сумма, дата, поставщик'], ['bank', '🏦', 'Банковская выписка', 'загрузить файл → найти оплаты'], ['ads', '📢', 'Объявления: Idealista, Milanuncios, 112233.es', 'текст свободной комнаты одним нажатием'], ['bridge', '🔗', 'Google Диск и почта', 'папки клиентов, письма банка'], ['rooms', '🏠', 'Комнаты и цены', ''], ['settings', '⚙️', 'Настройки и данные', 'режим, реквизиты, копия, перенос из ГЛОБО 2'], ['log', '🕘', 'Журнал изменений', 'кто, что и когда поменял']];
+  const items = [['docs', '📄', 'Все документы', 'ресибо, фактуры, проформы — последние сверху'], ['gasto', '🧾', 'Новый расход (скан чека)', 'фото → сумма, дата, поставщик'], ['leads', '📨', 'Заявки из почты', 'Idealista, Milanuncios — новые письма'], ['bank', '🏦', 'Банк: оплаты и расходы', 'письма BBVA или файл выписки'], ['ads', '📢', 'Объявления: Idealista, Milanuncios, 112233.es', 'текст свободной комнаты одним нажатием'], ['bridge', '🔗', 'Google Диск и почта', 'папки клиентов, письма банка'], ['rooms', '🏠', 'Комнаты и цены', ''], ['settings', '⚙️', 'Настройки и данные', 'режим, реквизиты, копия, перенос из ГЛОБО 2'], ['log', '🕘', 'Журнал изменений', 'кто, что и когда поменял']];
   return top('Ещё') + `<div class="wrap"><div class="card list">${items.map(i => `<button class="it" style="width:100%;text-align:left" data-more="${i[0]}"><span style="font-size:28px">${i[1]}</span><span class="grow"><b>${i[2]}</b>${i[3] ? `<br><span class="mute">${i[3]}</span>` : ''}</span>›</button>`).join('')}</div><p class="mute">ГЛОБО 3 · ${VERSION} · ${store.kind === 'claude' ? 'база Claude' : store.kind === 'fire' ? 'база Firebase' : 'этот телефон'}</p></div>`;
 }
 
@@ -886,7 +888,8 @@ async function pdfDownload(did) { try { const b = await pdfBlob(did); await save
 async function shareDoc(did) {
   const d = store.S.docs[did]; const b = store.S.bookings[d.bookingId] || {};
   try { const blob = await pdfBlob(did); const file = new File([blob], docFileName(d), { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name, text: shareText(d) }); }
+    if (window.G3N) { await window.G3N.share(file.name, blob, shareText(d), b.phone); }
+    else if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name, text: shareText(d) }); }
     else { await saveFile(file.name, blob); const ph = String(b.phone || '').replace(/[^\d]/g, ''); if (ph) window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(shareText(d)), '_blank'); }
     const nd = Object.assign({}, d, { sent: (d.sent || []).concat([{ at: Date.now(), to: 'Поделиться (G3)' }]) }); await store.put('d-' + did, nd, false);
   } catch (e) { if (e && e.name === 'AbortError') return; toast('⚠ ' + (e.message || e)); }
@@ -894,6 +897,7 @@ async function shareDoc(did) {
 function shareText(d) { const n = ((d.client || {}).name || '').split(' ')[0]; return 'Hola ' + n + ', le envío ' + (d.kind === 'recibo' ? 'el recibo' : 'la factura') + ' Nº ' + (d.number || '') + '. Gracias.'; }
 function dataToBlob(u) { const m = String(u || '').match(/^data:([^;]+);base64,(.*)$/); if (!m) return new Blob([]); const bin = atob(m[2]); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); }
 async function saveFile(name, blob) {
+  if (window.G3N) { try { const where = await window.G3N.save(name, blob); toast('✓ Сохранено: ' + where); } catch (e) { toast('⚠ Файл: ' + (e.message || e)); } return; }
   if (IN_CLAUDE) { try { const dl = await window.claude.use('downloads'); if (dl) { const buf = new Uint8Array(await blob.arrayBuffer()); await dl.save({ filename: name, data: buf }); return; } } catch (e) { toast('⚠ Скачивание: ' + (e.message || e.code || e)); return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
@@ -921,7 +925,7 @@ function scanFlow(ctx) {
   const draw = () => `<h2>📷 Скан документа</h2><p class="mute">DNI / NIE / TIE — 2 фото (лицевая и оборот). Паспорт — 1 фото страницы с фото. Держите ровно, без бликов.</p>
     <div class="camwrap" id="cw" hidden><video class="cam" id="v" playsinline muted></video><div class="frame"></div></div>
     <div class="strip" id="sh">${shots.map((s, i) => `<span class="thumb" style="background-image:url('${s.thumb}')"><span>${i + 1} · ${i === 0 ? 'лицевая' : 'оборот'}</span></span>`).join('')}</div>
-    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" id="live">${shots.length ? '📸 Снять ещё сторону' : '📸 Камера'}</button><button class="btn" id="gal">🖼 Из галереи</button></div>
+    ${window.G3N ? `<button class="btn pay" id="nat" style="width:100%;margin-bottom:8px">📄 ${shots.length ? 'Сканер: ещё сторона' : 'Сканер телефона (лучше всего)'}</button>` : ''}<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn${window.G3N ? '' : ' pri'}" id="live">${shots.length ? '📸 Снять ещё сторону' : '📸 Камера'}</button><button class="btn" id="gal">🖼 Из галереи</button></div>
     ${shots.length ? `<button class="btn pay" id="read" style="margin-top:10px">✓ Прочитать (${shots.length} фото)</button>` : ''}<div id="st" class="mute" style="margin-top:8px"></div>`;
   let stream = null;
   const stop = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
@@ -929,6 +933,7 @@ function scanFlow(ctx) {
   const obs = new MutationObserver(() => { if (!document.body.contains(el)) { stop(); obs.disconnect(); } }); obs.observe(document.body, { childList: true });
   function redraw() { const d = $('.sheet>div'); d.innerHTML = '<button class="x" data-x>×</button>' + draw(); bindS(d); }
   function bindS(root) {
+    const nat = $('#nat', root); if (nat) nat.onclick = async () => { try { const fs = await window.G3N.scan(true); for (const f of fs.slice(0, 4)) shots.push({ file: f, thumb: await shrink(f, 260, 0.7) }); redraw(); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast('⚠ Сканер: ' + (e.message || e)); } };
     $('#gal', root).onclick = async () => { const fs = await pickFiles('image/*', true); for (const f of fs.slice(0, 4)) shots.push({ file: f, thumb: await shrink(f, 260, 0.7) }); redraw(); };
     $('#live', root).onclick = async () => {
       if (stream) { // снимок
@@ -947,7 +952,7 @@ async function readShots(shots, ctx) {
   let res = {}; let how = '';
   try {
     if (IN_CLAUDE) { say('⏳ Claude читает документ… (10–30 с)'); res = await readByClaude(shots); how = 'Claude'; }
-    if (!res.nif && !res.apellidos) { say('⏳ Читаю на телефоне… первый раз загружается модель (около 10 МБ)'); const r2 = await readLocal(shots, say); res = Object.assign({}, r2, res.nif ? res : {}); how = how ? how + ' + телефон' : 'телефон'; }
+    if (!res.nif && !res.apellidos) { say(window.G3N ? '⏳ Читаю на телефоне (Google ML Kit, без интернета)…' : '⏳ Читаю на телефоне… первый раз загружается модель (около 10 МБ)'); const r2 = await readLocal(shots, say); res = Object.assign({}, r2, res.nif ? res : {}); how = how ? how + ' + телефон' : 'телефон'; }
   } catch (e) { say('⚠ Не удалось прочитать: ' + E(e.message || e) + '. Можно вписать вручную.'); }
   const photos = []; for (const s of shots) photos.push(await photoDoc(s.file, 'DNI / NIE / Паспорт', ctx.bid || null));
   review(res, photos, ctx, how);
@@ -963,9 +968,13 @@ async function readByClaude(shots) {
 function pickMRZ(m) { return { apellidos: m.apellidos, nombre: m.nombre, idType: m.idType, nif: m.nif, birth: m.birth, nat: M.ISO3[m.nat] || m.nat, docExpiry: m.docExpiry, sex: m.sex }; }
 let tessWorker = null;
 async function readLocal(shots, say) {
+  let text = '', mrzText = '';
+  if (window.G3N) { // телефон: родное чтение ML Kit (быстрее и точнее Tesseract)
+    for (const s of shots) { const t = await window.G3N.ocr(s.file); text += '\n' + t; mrzText += '\n' + t; }
+    return parseRead(text, mrzText);
+  }
   await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
   if (!tessWorker) tessWorker = await Tesseract.createWorker(['spa', 'eng'], 1, { logger: m => { if (m.status && m.progress != null) say('⏳ ' + (m.status === 'recognizing text' ? 'Читаю' : 'Загрузка') + ' ' + Math.round(m.progress * 100) + '%'); } });
-  let text = '', mrzText = '';
   for (const s of shots) {
     const img = await loadImg(s.file); const c = document.createElement('canvas'); const k = Math.min(1, 2000 / Math.max(img.width, img.height)); c.width = img.width * k; c.height = img.height * k; const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)'; g.drawImage(img, 0, 0, c.width, c.height);
     const r = await tessWorker.recognize(c); text += '\n' + r.data.text;
@@ -973,6 +982,9 @@ async function readLocal(shots, say) {
     const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = Math.round(c.height * 0.42); c2.getContext('2d').drawImage(c, 0, c.height - c2.height, c.width, c2.height, 0, 0, c2.width, c2.height);
     await tessWorker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<' }); const r2 = await tessWorker.recognize(c2); mrzText += '\n' + r2.data.text; await tessWorker.setParameters({ tessedit_char_whitelist: '' });
   }
+  return parseRead(text, mrzText);
+}
+function parseRead(text, mrzText) {
   const m = M.parseMRZ(mrzText).kind ? M.parseMRZ(mrzText) : M.parseMRZ(text);
   const out = m.kind ? Object.assign(pickMRZ(m), { _mrz: m }) : {};
   if (!out.nif) { const k = M.findId(text); if (k) { out.nif = k.norm; out.idType = k.type; } }
@@ -1025,6 +1037,7 @@ function more(k) {
   if (k === 'docs') { const ds = Object.values(S.docs).filter(d => !d.trash && !d.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0)); return sheet(`<h2>📄 Документы · ${ds.length}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px">${ds.slice(0, 120).map(d => `<div>${miniDoc(d)}<div class="mute" style="font-size:13px">${E(d.room || codeOf(S.bookings[d.bookingId]))}</div></div>`).join('')}</div>`, el => { el.onclick = e => { const x = e.target.closest('[data-doc]'); if (x) docView(x.dataset.doc); }; }); }
   if (k === 'gasto') return gastoFlow();
   if (k === 'bank') return bankFlow();
+  if (k === 'leads') return leadsFlow();
   if (k === 'ads') return adsFlow();
   if (k === 'bridge') return bridgeSetup();
   if (k === 'rooms') return sheet(`<h2>🏠 Комнаты</h2>${M.houses(S).map(h => `<div class="card"><h3>${E(h.name)}</h3><div class="list">${h.rooms.map(r => { const now = activeBookings().find(b => b.roomId === r.id && b.start <= T() && b.end > T()); return `<div class="it"><span class="code">${E(M.roomCode(r))}</span><span class="grow">${now ? E(nameOf(now)) : '<span class="grn">свободна</span>'}<br><span class="mute">${E(r.address || '')}</span></span><b>${E(r.price || '')} €</b></div>`; }).join('')}</div></div>`).join('')}<p class="mute">Цены комнат меняются в ГЛОБО 2, пока идёт проба.</p>`);
@@ -1058,10 +1071,37 @@ async function gastoForm(v, files) {
 }
 /* Банковская выписка: файл CSV из банка → находим оплаты по имени и сумме, вы подтверждаете каждую */
 function bankFlow() {
-  sheet(`<h2>🏦 Банковская выписка</h2><p>В приложении банка: «Movimientos» → «Exportar» / «Descargar» → CSV или Excel (сохраните как CSV). Потом выберите файл здесь.</p><button class="btn pri w" id="f">📂 Выбрать файл выписки</button>${bridge() && !IN_CLAUDE ? '<button class="btn w" id="gm" style="margin-top:8px">✉️ Письма банка из Gmail</button>' : ''}<div id="out"></div>`, el => {
+  sheet(`<h2>🏦 Банк: оплаты и расходы</h2><p>Письма банка — поступления от жильцов и расходы. Или файл выписки: в приложении банка: «Movimientos» → «Exportar» / «Descargar» → CSV или Excel (сохраните как CSV). Потом выберите файл здесь.</p><button class="btn pri w" id="f">📂 Выбрать файл выписки</button>${bridge() && !IN_CLAUDE ? '<button class="btn pay w" id="gm" style="margin-top:8px">✉️ Письма банка за 40 дней</button>' : '<p class="mute">Письма банка читаются через «Google Диск и почта» (☰ Ещё).</p>'}<div id="out"></div>`, el => {
     $('#f', el).onclick = async () => { const [f] = await pickFiles('.csv,text/csv,text/plain', false); if (!f) return; const txt = await f.text(); showMatches(parseBank(txt), $('#out', el)); };
-    const gm = $('#gm', el); if (gm) gm.onclick = async () => { $('#out', el).textContent = '⏳ Ищу письма…'; try { const j = await bridgeCall('gmail', { q: (settings().bank || {}).query || 'banco', days: 40 }); showMatches(j.items.map(x => ({ date: x.date, concept: x.subject + ' ' + x.snippet, amount: (String(x.snippet).match(/(\d+[.,]\d{2})\s?(€|EUR)/) || [])[1] ? M.num(String(x.snippet).match(/(\d+[.,]\d{2})\s?(€|EUR)/)[1]) : 0 })), $('#out', el)); } catch (e) { $('#out', el).textContent = '⚠ ' + e.message; } };
+    const gm = $('#gm', el); if (gm) gm.onclick = async () => { $('#out', el).textContent = '⏳ Ищу письма банка…'; try { await bankMail($('#out', el)); } catch (e) { $('#out', el).textContent = '⚠ ' + e.message; } };
   });
+}
+/* Письма банка через мост: поступления → найти жильца; расходы → записать расход (каждый — вашим нажатием) */
+async function bankMail(out) {
+  let items;
+  try { items = (await bridgeCall('bank', { q: (settings().bank || {}).query || '', days: 40 })).items; }
+  catch (e) { if (!/Неизвестная команда/.test(e.message)) throw e; out.innerHTML = '<div class="card warn"><b>Мост старой версии.</b><br>Обновите код моста (Code.gs версии 2) — инструкция в ☰ Ещё → «Google Диск и почта».</div>'; return; }
+  const S = store.S; const ins = items.filter(x => x.dir === 'in'), outs = items.filter(x => x.dir === 'out');
+  const known = g => Object.values(S.gastos).some(x => !x.trash && x.date === g.date && Math.abs(M.num(x.total) - g.amount) < 0.01);
+  out.innerHTML = `<div class="card"><h3>💸 Расходы из банка · ${outs.length}</h3><div class="list">${outs.map((x, i) => `<div class="it"><span class="grow">${M.fmtDs(x.date)} · <b>${M.eur(M.c(x.amount))}</b><br><span class="mute">${E((x.who || x.concept).slice(0, 60))}</span></span>${known(x) ? '<span class="grn">✓ уже есть</span>' : `<button class="btn sm pri" data-g="${i}">Записать</button>`}</div>`).join('') || '<p class="mute">нет</p>'}</div></div><div id="inm"></div>`;
+  showMatches(ins.map(x => ({ date: x.date, amount: x.amount, concept: (x.who + ' ' + x.concept).trim() })), $('#inm', out));
+  out.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const x = outs[+b.dataset.g]; gastoForm({ supplier: x.who || x.concept, date: x.date, total: x.amount, method: 'banco', category: '' }, []); });
+}
+/* Заявки на аренду из почты (Idealista, Milanuncios). Ответ — вы сами в почте или WhatsApp. */
+async function leadsFlow() {
+  const el = sheet(`<h2>📨 Заявки из почты</h2><p class="mute">Письма Idealista и Milanuncios. Читаю только, ничего не отправляю.</p><div class="row"><button class="btn${ls.get('leadDays', 7) === 2 ? ' pri' : ''}" data-d="2">2 дня</button><button class="btn${ls.get('leadDays', 7) === 7 ? ' pri' : ''}" data-d="7">7 дней</button><button class="btn${ls.get('leadDays', 7) === 30 ? ' pri' : ''}" data-d="30">30 дней</button></div><div id="out" class="mute" style="margin-top:10px"></div>`);
+  const out = $('#out', el);
+  const load = async days => {
+    if (!bridge() || IN_CLAUDE) { out.innerHTML = '<div class="card warn">Сначала подключите мост: ☰ Ещё → «Google Диск и почта» (5 минут, один раз, на компьютере).</div>'; return; }
+    out.textContent = '⏳ Читаю почту…';
+    try {
+      const items = (await bridgeCall('leads', { days })).items;
+      const fresh = items.filter(x => !x.answered);
+      out.innerHTML = `<div class="card"><h3>Новых без ответа: ${fresh.length} из ${items.length}</h3></div>` + items.map(x => `<div class="card"><div class="row sp"><b>${E(x.name || 'Без имени')}</b><span class="mute">${E(x.site)} · ${E(x.date.slice(8, 10) + '.' + x.date.slice(5, 7) + ' ' + x.date.slice(11))}</span></div><p class="mute" style="margin:4px 0">${E(x.ad.slice(0, 80))}</p><p style="white-space:pre-wrap;margin:6px 0">${E(x.text.slice(0, 400))}</p>${x.answered ? '<p class="grn">✓ вы уже ответили</p>' : ''}<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn" href="${E(x.link)}" target="_blank" rel="noopener">✉️ Письмо</a>${x.phone ? `<a class="btn" href="https://wa.me/${E(x.phone.replace(/^\+/, '').replace(/^(?=[6789]\d{8}$)/, '34'))}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn" href="tel:${E(x.phone)}">📞</a>` : ''}</div></div>`).join('');
+    } catch (e) { out.innerHTML = '<div class="card warn">⚠ ' + E(/Неизвестная команда/.test(e.message) ? 'Мост старой версии — обновите Code.gs до версии 2 (☰ Ещё → «Google Диск и почта»).' : e.message) + '</div>'; }
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; ls.set('leadDays', +b.dataset.d); $$('[data-d]', el).forEach(x => x.classList.toggle('pri', x === b)); load(+b.dataset.d); });
+  load(ls.get('leadDays', 7));
 }
 function parseBank(txt) {
   const lines = txt.split(/\r?\n/).filter(l => l.trim()); const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ','; const rows = [];
@@ -1088,11 +1128,11 @@ function adsFlow() {
 }
 function bridgeSetup() {
   const s = g3s();
-  sheet(`<h2>🔗 Google Диск и Gmail</h2><p>Чтобы фото и документы сами ложились в папки клиентов на вашем Google Диске, и чтобы читать письма банка — нужен бесплатный «мост» в вашем аккаунте Google (один раз, 5 минут). Инструкция: <a href="https://github.com/AleXShuler/globo2-app/blob/main/globo3/BRIDGE.md" target="_blank" rel="noopener">открыть</a>.</p>
+  sheet(`<h2>🔗 Google Диск и Gmail</h2><p>Чтобы фото и документы сами ложились в папки клиентов на вашем Google Диске, и чтобы читать письма банка — нужен бесплатный «мост» в вашем аккаунте Google (один раз, 5 минут). Инструкция: <a href="https://github.com/AleXShuler/globo2-app/blob/globo3/globo3/BRIDGE.md" target="_blank" rel="noopener">открыть</a>.</p>
    <div class="field"><label>Адрес моста (https://script.google.com/…/exec)</label><input id="u" value="${E(s.bridgeUrl || '')}"></div><div class="field"><label>Код-пароль моста (хранится только в этом телефоне)</label><input id="k" type="password" value="${E(ls.get('bridgeKey', ''))}"></div>
    <div class="row"><button class="btn" id="t">Проверить</button><button class="btn pri" id="ok">Сохранить</button></div><p class="mute">${IN_CLAUDE ? 'В окне Claude мост не работает — Диск в Claude работает через ГЛОБО 2. В телефоне — работает.' : ''}</p>`, el => {
     $('#ok', el).onclick = async () => { ls.set('bridgeKey', $('#k', el).value.trim()); await store.put('g3-settings', Object.assign({}, g3s(), { bridgeUrl: $('#u', el).value.trim() }), 'мост Google'); toast('✓ Сохранено'); closeSheet(); };
-    $('#t', el).onclick = async () => { ls.set('bridgeKey', $('#k', el).value.trim()); const old = g3s().bridgeUrl; store.docs['g3-settings'] = Object.assign({}, g3s(), { bridgeUrl: $('#u', el).value.trim() }); try { const j = await bridgeCall('ping', {}); toast('✓ Мост работает: ' + (j.user || '')); } catch (e) { toast('⚠ ' + e.message); } store.docs['g3-settings'].bridgeUrl = old; };
+    $('#t', el).onclick = async () => { ls.set('bridgeKey', $('#k', el).value.trim()); const old = g3s().bridgeUrl; store.docs['g3-settings'] = Object.assign({}, g3s(), { bridgeUrl: $('#u', el).value.trim() }); try { const j = await bridgeCall('ping', {}); toast(j.v >= 2 ? '✓ Мост работает (версия 2): ' + (j.user || '') : '⚠ Мост работает, но старой версии — заявки и банк не прочитаются. Обновите Code.gs до версии 2.'); } catch (e) { toast('⚠ ' + e.message); } store.docs['g3-settings'].bridgeUrl = old; };
   });
 }
 function settingsView() {
@@ -1162,6 +1202,7 @@ function bind(app) {
 setInterval(() => { if (ui.ready && ui.lastDay !== T()) { ui.lastDay = T(); if (!$('.sheet')) render(); } }, 60000); // смена суток
 ui.lastDay = T();
 if (!IN_CLAUDE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if (/[?#&]g3test\b/.test(location.href)) window.__g3 = { store, ui, render, scanFlow, shareDoc, closeSheet }; // только для автотестов
 boot();
 }
 </script></body></html>
