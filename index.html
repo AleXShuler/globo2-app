@@ -4599,10 +4599,15 @@ const inSafe=(b,per)=>{try{return Object.values(S.cobros||{}).some(c=>c&&c.booki
 /* v29.4 (01.12): каждый месяц брони — свой отрезок и свой статус. Оплата считается ЗА месяц (period), залог не считается.
    ✅ оплачен — цвет месяца (⭐ если оплачен раньше дня оплаты) · 🟠 в сейфе · 🔷 предоплата — закрашена часть «300 из 650»
    · 🟣 ждём (впереди, не оплачен) — штриховка · 🔴 долг (день оплаты прошёл, денег нет) */
+/* v176: на месяц выписана проформа / уведомление «ждём оплату» (не оплачено) или стоит «⏳ Ждём» — это ожидание, а не долг. Долг — только если владелец сам отметил «🔴 Долг». */
+const g2OpenWaitDoc176=(b,i)=>{try{return Object.values(S.docs||{}).filter(d=>d&&d.bookingId===b.id&&!d.paid&&!d.pfPaid&&!d.reserve&&!d.deleted&&!d.trash&&(d.pf||d.wait)&&(d.period===i.period||d.due===i.date)).sort((a,c)=>(c.created||0)-(a.created||0))[0]||null}catch(e){return null}};
+window.g2OpenWaitDoc176=g2OpenWaitDoc176;
+function g2Wait176(b,i){try{if(g2OpenWaitDoc176(b,i))return true;const w=(b.g2waitM||{})[i.period];return !!(w&&!w.off)}catch(e){return false}}
+window.g2Wait176=g2Wait176;
 function st294(b,i){const C=Object.values(S.cobros||{}).filter(c=>c&&c.bookingId===b.id&&!c.dep&&(c.period||String(c.date||'').slice(0,7))===i.period);
   const paid=C.reduce((a,c)=>a+num(c.amount),0);const safe=C.some(c=>c.safe&&!c.safeTaken);const t=todayStr();
   const early=paid>=i.amount-.01&&C.length&&C.every(c=>String(c.date||'')<i.date);
-  let k=paid>=i.amount-.01?(safe?'safe':'paid'):paid>0?'part':(i.date<t?'debt':'wait');
+  let k=paid>=i.amount-.01?(safe?'safe':'paid'):paid>0?'part':(i.date<t&&!g2Wait176(b,i)?'debt':'wait');
   /* v30.2: «ждём» (фиолетовая штриховка) — только если на этот месяц выписан документ «ждём оплату» (проформа / уведомление) или отмечено «Ждём» вручную; иначе — «впереди» (спокойный серый, без значков) */
   if(k==='wait'){let w=false;try{w=Object.values(S.docs||{}).some(d=>d&&d.bookingId===b.id&&!d.paid&&!d.reserve&&!d.deleted&&(d.period===i.period||d.due===i.date))}catch(e){}
     try{if(!w&&b.manSt&&b.manSt.k==='wait'){const I=installments(b);const f=I.find(j=>{const C2=Object.values(S.cobros||{}).filter(c=>c&&c.bookingId===b.id&&!c.dep&&(c.period||String(c.date||'').slice(0,7))===j.period);return C2.reduce((a,c)=>a+num(c.amount),0)<j.amount-.01});w=!!(f&&f.period===i.period)}}catch(e){}
@@ -9491,18 +9496,26 @@ const N=x=>{try{return num(x)}catch(e){return Number(x)||0}};
 const E5=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const dd=d=>String(d||'').slice(8,10)+'.'+String(d||'').slice(5,7);
 const MI={efectivo:'💵',banco:'🏦',transferencia:'🏦',bizum:'📱',tarjeta:'💳',otro:'❔'};
-function debts(b){const t=todayStr();let I=[];try{I=installments(b)}catch(e){}const L=[];
+function debts(b,W){const t=todayStr();let I=[];try{I=installments(b)}catch(e){}const L=[];
+ const manDebt=!!(b.manSt&&b.manSt.k==='debt'&&Date.now()-(b.manSt.at||0)<35*864e5);
  I.forEach((i,k)=>{if(i.date>t)return;const x=st294(b,i);const rest=Math.max(0,N(x.amount)-N(x.paid));if((rest<0.01&&!x.mark126)||x.k==='paid'||x.k==='safe')return;
-  L.push({i,to:I[k+1]?I[k+1].date:b.end,amount:N(x.amount),paid:N(x.paid),rest,C:(x.C||[]),mark:x.mark126})});return L}
+  const it={i,to:I[k+1]?I[k+1].date:b.end,amount:N(x.amount),paid:N(x.paid),rest,C:(x.C||[]),mark:x.mark126};
+  /* v176: выписана проформа / «ждём» и вы не объявляли долг — это ожидание оплаты, не долг */
+  const wm=(b.g2waitM||{})[i.period];if(!x.mark126&&!x.debtMan&&!manDebt&&!(wm&&wm.off)&&g2Wait176(b,i)){if(W)W.push(it);return}
+  L.push(it)});return L}
+window.g2WaitsOf176=b=>{const W=[];try{debts(b,W)}catch(e){}return W};
 window.g2DebtsOf125=debts;
 const mw=n=>n===1?'месяц':(n>1&&n<5)?'месяца':'месяцев';
-window.g2Debts125=function(b0){try{const b=S.bookings[b0.id]||b0;if(!b||b.payPeriod!=='month')return '';const L=debts(b);
+window.g2Debts125=function(b0){try{const b=S.bookings[b0.id]||b0;if(!b||b.payPeriod!=='month')return '';const W=[];const L=debts(b,W);
+ const docOf=x=>window.g2OpenWaitDoc176?g2OpenWaitDoc176(b,x.i):null;
+ const wUntil=x=>{try{const w=(b.g2waitM||{})[x.i.period];return w&&w.until?String(w.until):''}catch(e){return ''}};
+ const wbox=W.length?`<div style="background:#F3E8FD;border:3px solid #7b3fbf;border-radius:14px;padding:10px 12px;margin:0 0 10px;color:#4a1d7a"><div style="font-size:21px;font-weight:900">⏳ Ждём оплату · ${money(W.reduce((a,x)=>a+x.rest,0))}</div><div style="font-size:16px;margin:2px 0 4px">Выписана проформа — ждём оплату. Это не долг: должником вы его не объявляли.</div>${W.map(x=>{const d=docOf(x);const u=wUntil(x);return `<div data-mon="${x.i.period}" style="border-top:1px solid #d9c2f0;padding:6px 0;font-size:18px;cursor:pointer;display:flex;justify-content:space-between;gap:8px"><span><b>${dd(x.i.date)} – ${dd(x.to)}</b><br><span style="font-size:15px">${d?(d.kind==='recibo'?'🔔 Уведомление ':'📝 Проформа ')+E5(d.number||''):'отмечено «ждём»'}${u?' · ждём до '+dd(u):''}${x.paid?' · оплачено '+money(x.paid):''}</span></span><b style="white-space:nowrap;font-size:20px">${money(x.rest)} <span style="border:2px solid #888;border-radius:10px;padding:2px 6px;background:#fff">✏️</span></b></div>`}).join('')}<div style="font-size:14px;margin-top:4px">Клиент заплатил — «💶 Оплата» → «Клиент оплатил». Не платит — там же «🔴 Долг».</div></div>`:'';
  const pay=c=>`<div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:15px;color:#333"><span style="flex:1">${MI[c.method]||'💶'} оплата ${money(N(c.amount))} от ${dd(c.date)}${c.auto?' · <b>перенесено из RoomBooking</b>':''}</span><button data-ce80="${E5(c.id)}" style="min-width:48px;min-height:44px;font-size:20px;border:2px solid #888;border-radius:10px;background:#fff">✏️</button><button data-cd80="${E5(c.id)}" style="min-width:48px;min-height:44px;font-size:20px;border:2px solid #c62828;border-radius:10px;background:#fff">🗑</button></div>`;
 
  if(!L.length){const t=todayStr();let I=[];try{I=installments(b)}catch(e){}const P=I.map((i,k)=>({i,to:I[k+1]?I[k+1].date:b.end,x:st294(b,i)})).filter(y=>y.i.date<=t).slice(-3);
-  return `<div style="background:#E8F5E9;border:2px solid #2e7d32;border-radius:12px;padding:8px 10px;margin:0 0 8px;color:#1b5e20"><div style="font-size:19px;font-weight:900">✅ Долгов нет</div>${P.map(y=>`<div style="border-top:1px solid #b7dcb9;padding:5px 0;font-size:17px"><div data-mon="${y.i.period}" style="cursor:pointer"><b>${dd(y.i.date)} – ${dd(y.to)}</b> · месяц ${money(N(y.x.amount))} · оплачено ${money(N(y.x.paid))} <span style="border:2px solid #888;border-radius:10px;padding:1px 6px;background:#fff">✏️</span></div>${(y.x.C||[]).map(pay).join('')}</div>`).join('')}</div>`}
+  return wbox+`<div style="background:#E8F5E9;border:2px solid #2e7d32;border-radius:12px;padding:8px 10px;margin:0 0 8px;color:#1b5e20"><div style="font-size:19px;font-weight:900">✅ Долгов нет</div>${P.map(y=>`<div style="border-top:1px solid #b7dcb9;padding:5px 0;font-size:17px"><div data-mon="${y.i.period}" style="cursor:pointer"><b>${dd(y.i.date)} – ${dd(y.to)}</b> · месяц ${money(N(y.x.amount))} · оплачено ${money(N(y.x.paid))} <span style="border:2px solid #888;border-radius:10px;padding:1px 6px;background:#fff">✏️</span></div>${(y.x.C||[]).map(pay).join('')}</div>`).join('')}</div>`}
  const tot=L.reduce((a,x)=>a+x.rest,0);
- return `<div style="background:#FDECEA;border:3px solid #E24B4A;border-radius:14px;padding:10px 12px;margin:0 0 10px;color:#7a1f1f">
+ return wbox+`<div style="background:#FDECEA;border:3px solid #E24B4A;border-radius:14px;padding:10px 12px;margin:0 0 10px;color:#7a1f1f">
   <div style="font-size:21px;font-weight:900">🔴 Долг: ${L.length} ${mw(L.length)} · ${money(tot)}</div>
   ${L.map(x=>`<div style="border-top:1px solid #f3b9b5;padding:6px 0;font-size:18px"><div data-mon="${x.i.period}" style="display:flex;justify-content:space-between;gap:8px;cursor:pointer"><span><b>${dd(x.i.date)} – ${dd(x.to)}</b><br><span style="font-size:15px">месяц ${money(x.amount)}${x.i.disc?' (скидка −'+money(x.i.disc)+')':''}${x.paid?' · оплачено '+money(x.paid):''}${x.mark?' · 🔴 отмечено вами: долг — проверьте оплату ✏️':''}</span></span><b style="white-space:nowrap;font-size:20px">${money(x.rest)} <span style="border:2px solid #888;border-radius:10px;padding:2px 6px;background:#fff">✏️</span></b></div>${x.C.map(pay).join('')}</div>`).join('')}
   <button data-dp125="${b.id}" style="width:100%;min-height:56px;margin-top:6px;font-size:19px;font-weight:800;border:2px solid #c62828;border-radius:12px;background:#fff;color:#a3231a">💳 Выплата долга — клиент отдал</button><button data-de148="${b.id}" style="width:100%;min-height:56px;margin-top:6px;font-size:19px;font-weight:800;border:2px solid #555;border-radius:12px;background:#fff;color:#333">✏️ Сумма долга неверна — изменить / ошибка</button></div>`}catch(e){console.warn('debts125',e);return ''}};
