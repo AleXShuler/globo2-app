@@ -10944,5 +10944,33 @@ window.cpOSM174=async function(e){
   };
   window.docSendFile=fn;try{docSendFile=fn}catch(x){}
 }catch(e){console.warn('v180 wa',e)}})();
+</script><script>/* v182 — (1) картинка / PDF документа больше не зависает на телефоне: раньше картинка делалась в 8× размере
+   (≈30 млн точек) — телефон не справлялся и окно «Создаю файл документа» висело. Теперь размер по силам телефону,
+   с запасным меньшим размером и ограничением по времени.
+   (2) самопроверка цветов: раз в 10 минут при открытии записывает в базу (r-zcol) какие цвета месяцев нарисованы
+   у каждой брони (только комната, без имён) — чтобы сверить телефон с расчётом. */
+(function(){try{
+  const toBlobT=(c,ms)=>new Promise(r=>{let done=0;const to=setTimeout(()=>{if(!done){done=1;r(null)}},ms);
+    try{c.toBlob(x=>{if(!done){done=1;clearTimeout(to);r(x)}},'image/jpeg',.9)}catch(x){if(!done){done=1;clearTimeout(to);r(null)}}});
+  async function safeBlob(e){let w=600,h=850;try{const s=docSize(e);w=+s[0]||w;h=+s[1]||h}catch(x){}
+    const top=Math.max(2,Math.min(4,Math.sqrt(9e6/(w*h))));
+    for(const s of [top,2.5,1.8]){let c=null;try{c=makeCanvas(e,s)}catch(x){continue}
+      const b=await toBlobT(c,15000);try{c.width=c.height=1}catch(x){}
+      if(b&&b.size>2000)return b}
+    throw new Error('картинка документа не получилась')}
+  const img=async function(e){const b=await safeBlob(e);return new File([b],fileName(e,'jpg'),{type:'image/jpeg'})};
+  const file=async function(e,n){const nm=fileName(e,n);const a=n==='pdf'?new Blob([makePdf(e)],{type:'application/pdf'}):await safeBlob(e);return new File([a],nm,{type:a.type})};
+  window.docImg=img;window.docFile=file;try{docImg=img}catch(x){}try{docFile=file}catch(x){}
+}catch(e){console.warn('v182 img',e)}
+try{
+  const run=async()=>{try{const DBx=(typeof DB!=='undefined')?DB:null;if(!DBx||!DBx.coll||DBx.status!=='cloud')return;
+    let last=0;try{last=+localStorage.getItem('g2zcol')||0}catch(x){}if(Date.now()-last<6e5)return;try{localStorage.setItem('g2zcol',String(Date.now()))}catch(x){}
+    const rows=[];document.querySelectorAll('.bar[data-b]').forEach(bar=>{const b=S.bookings[bar.dataset.b];if(!b||b.block)return;
+      const r=(roomById(b.roomId)||{}).label||'?';const segs=[...bar.querySelectorAll(':scope>.seg283')].map(s=>(s.title||'')+'|'+getComputedStyle(s).backgroundColor).join(' ; ');
+      const C=Object.values(S.cobros||{}).filter(c=>c&&c.bookingId===b.id).map(c=>(c.period||'')+':'+(c.amount||0)+(c.safe?'s':'')).join(',');
+      rows.push([String(r).slice(0,8),b.start,b.end,getComputedStyle(bar).backgroundColor,segs,C,b.manSt&&b.manSt.k||''].join(' # '))});
+    await DBx.coll.doc('r-zcol').set({at:new Date().toISOString(),ua:navigator.userAgent.slice(0,120),w:innerWidth,today:todayStr(),n:rows.length,rows,updated:Date.now()})}catch(x){console.warn('zcol',x)}};
+  setTimeout(run,15000);
+}catch(e){}})();
 </script></body>
 </html>
