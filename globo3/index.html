@@ -7,44 +7,44 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
-input,select,textarea{font-size:18px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);width:100%}
+input,select,textarea{font-size:21px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);width:100%}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 #app{min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .top{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px max(3vw,12px,env(safe-area-inset-left,0px)) 6px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
-.top h1{font-size:21px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font-size:25px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrap{padding:10px max(3vw,12px,env(safe-area-inset-left,0px)) 16px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.nav button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;color:var(--mute);gap:2px}
-.nav button b{font-size:24px;line-height:1}
+.nav button{min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;color:var(--mute);gap:2px}
+.nav button b{font-size:30px;line-height:1}
 .nav button.on{color:var(--acc);font-weight:700}
 .fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:31;width:66px;height:66px;border-radius:50%;background:var(--acc);color:var(--accInk);font-size:36px;box-shadow:0 4px 12px #0005}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0}
-.card h3{margin:0 0 8px;font-size:19px}
+.card h3{margin:0 0 8px;font-size:23px}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
 .sp{justify-content:space-between}
-.mute{color:var(--mute);font-size:15px}
+.mute{color:var(--mute);font-size:18px}
 .big{font-size:30px;font-weight:800}
-.btn{min-height:52px;border-radius:12px;padding:8px 14px;background:var(--card);border:2px solid var(--line);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn{min-height:60px;font-size:20px;border-radius:12px;padding:8px 14px;white-space:normal;background:var(--card);border:2px solid var(--line);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
-.btn.pay{background:var(--grn);border-color:var(--grn);color:#fff;font-size:24px;min-height:72px;width:100%;flex-direction:column;gap:0;line-height:1.15}
+.btn.pay{background:var(--grn);border-color:var(--grn);color:#fff;font-size:26px;min-height:80px;width:100%;flex-direction:column;gap:0;line-height:1.15}
 .btn.red{border-color:var(--warn);color:var(--warn)}
-.btn.sm{min-height:44px;font-size:16px;padding:6px 10px}
+.btn.sm{min-height:52px;font-size:18px;padding:6px 12px}
 .btn.w{width:100%}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
-.chip{flex:none;min-height:46px;padding:6px 14px;border-radius:24px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.chip{flex:none;min-height:54px;padding:6px 16px;border-radius:28px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:19px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .num{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
-.num small{display:block;color:var(--mute);font-size:14px}
-.num b{font-size:24px}
-.st{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:2px 10px;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.num small{display:block;color:var(--mute);font-size:17px}
+.num b{font-size:29px}
+.st{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 12px;color:#fff;font-size:17px;font-weight:700;white-space:nowrap}
 .list .it{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);min-height:58px}
 .list .it:last-child{border-bottom:0}
-.code{flex:none;min-width:52px;text-align:center;font-weight:800;font-size:17px;background:var(--bg);border-radius:8px;padding:4px 6px}
+.code{flex:none;min-width:58px;text-align:center;font-weight:800;font-size:20px;background:var(--bg);border-radius:8px;padding:4px 6px}
 .grow{flex:1}
 .amt{font-weight:800;white-space:nowrap}
 .red{color:var(--warn)}.grn{color:var(--grn)}
@@ -52,8 +52,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .strip>*{flex:none;scroll-snap-align:start}
 .thumb{width:112px;height:140px;border-radius:10px;border:2px solid var(--line);background:#fff center/cover no-repeat;position:relative;overflow:hidden}
 .thumb span{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:12px;padding:3px 4px;line-height:1.2}
-.mini{width:112px;height:140px;border-radius:10px;border:2px solid var(--line);background:#fff;color:#111;padding:7px;font-size:10px;line-height:1.25;overflow:hidden;text-align:left;position:relative}
-.mini b{display:block;font-size:12px}
+.mini{width:136px;height:172px;border-radius:10px;border:2px solid var(--line);background:#fff;color:#111;padding:8px;font-size:12px;line-height:1.25;overflow:hidden;text-align:left;position:relative}
+.mini b{display:block;font-size:14px}
 .mini .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .tot{position:absolute;left:7px;right:7px;bottom:20px;font-size:15px;font-weight:800;border-top:1px solid #999;padding-top:2px}
 .mini .tag{position:absolute;left:0;right:0;bottom:0;font-size:11px;padding:2px 6px;color:#fff;background:#1e63d6}
@@ -103,6 +103,10 @@ video.cam{width:100%;border-radius:12px;background:#000;max-height:60vh;object-f
 @media (prefers-reduced-motion:no-preference){.sheet>div{animation:up .18s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.6}}}
 .card.warn{border:2px solid var(--rsv);background:light-dark(#fff8e1,#2a2410)}
 a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+h2{font-size:26px;line-height:1.2}p,span,b,h2,h3,.btn,.chip,td{overflow-wrap:break-word}
+.paper{background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;box-shadow:0 2px 10px #0003;padding:16px 14px;position:relative;font-size:16px;line-height:1.4;overflow:hidden}
+.stamp{flex:none;transform:rotate(-6deg);border:4px solid;border-radius:10px;padding:3px 8px;font-weight:900;font-size:18px;line-height:1.1;text-align:center;max-width:46%}
+.row[style*=wrap]>.btn{flex:1 1 45%}
 </style></head><body><div id="app"></div><script>/* ГЛОБО 3 — модель данных и расчёты. Один файл, без интерфейса, проверяется тестами (node tests/model.test.js).
    Данные хранятся в том же формате, что и ГЛОБО 2 (b- брони, c- клиенты, d- документы, m- оплаты, p- фото, g- расходы, meta),
    поэтому ничего не теряется. Новое в ГЛОБО 3: l- журнал (без ограничения), m- с reverseOf (исправление = обратная запись),
@@ -395,7 +399,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;
    ГЛОБО 2 никогда не изменяется: его данные только читаются (перенос). */
 {
 'use strict';
-const VERSION = 'g3-1.2';
+const VERSION = 'g3-1.3';
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -634,7 +638,8 @@ function card(bid) {
     const S = store.S, b = S.bookings[bid]; if (!b) return '<p>Бронь не найдена</p>';
     const L = M.ledger(S, b); const sp = M.suggestPay(S, b); const dep = L.dep; const t = T();
     const photos = Object.values(S.photos).filter(p => p.bookingId === bid && !p.trash155 && !p.trash).sort((a, b) => (b.created || 0) - (a.created || 0));
-    const docs = Object.values(S.docs).filter(d => d.bookingId === bid && !d.trash && !d.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0));
+    const docs = uniqDocs(Object.values(S.docs).filter(d => d.bookingId === bid && !d.trash && !d.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0)));
+    const openPf = docs.find(d => !d.paid && !d.pfPaid && (d.pf || d.wait) && !d.anulada); const shown = openPf || docs.find(d => !d.anulada);
     const pays = M.paysOf(S, bid).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0));
     const rev = new Set(pays.filter(p => p.reverseOf).map(p => p.reverseOf));
     const cur = L.cur; const st = M.statusOn(S, b, t, L);
@@ -649,11 +654,13 @@ function card(bid) {
       ${L.waitNow ? `<div style="background:light-dark(#f3e8fd,#2a1d3a);border:2px solid var(--wait);border-radius:12px;padding:8px 10px;margin:8px 0"><p style="color:var(--wait);font-size:21px;font-weight:800;margin:0">⏳ Ждём оплату: ${M.eur(L.waitNow)}</p><p style="margin:2px 0 4px">Выписана проформа — ждём оплату. Это не долг: должником вы его не объявляли.</p>${L.rows.filter(r => r.from <= t && r.st === 'wait').map(r => `<div class="row sp"><span>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}<br><span class="mute">${r.waitDoc ? (r.waitDoc.kind === 'pf' ? '📝 Проформа ' : '🔔 Уведомление ') + E(r.waitDoc.number) : 'отмечено «ждём»'}${r.waitUntil ? ' · до ' + M.fmtDs(r.waitUntil) : ''}</span></span><b style="color:var(--wait)">${M.eur(r.debt)}</b></div>`).join('')}</div>` : ''}
       <button class="btn pay" data-pay="${E(bid)}" style="margin-top:8px;min-height:84px">💶 Оплата и документы<br><span style="font-size:16px;font-weight:600">к оплате ${M.eur(sp.amount)} · ${M.fmtDs(sp.period.from)}–${M.fmtDs(sp.period.to)}${sp.dep ? ' + залог' : ''}</span></button>
       <p class="mute" style="margin:6px 2px 0;font-size:15px">Внутри: 💵 оплатил (наличные · банк · Bizum) → ресибо / фактура → 📤 клиенту · 📝 проформа · ⏳ ждём / 🔴 долг · 🔷 залог · 📤 отправить документ</p></div>
-     <div class="row" style="gap:6px;flex-wrap:wrap">${ph ? `<a class="btn" href="https://wa.me/${E(ph.replace(/^\+/, ''))}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn" href="tel:${E(ph)}">📞 Позвонить</a>` : ''}${b.email ? `<a class="btn" href="mailto:${E(b.email)}">✉️ Почта</a>` : ''}<button class="btn" data-scan="${E(bid)}">📷 Скан документа</button></div>
+     ${shown ? `<div class="card" style="border:3px solid ${openPf ? 'var(--wait)' : 'var(--line)'}"><h3>${openPf ? '📝 Висит проформа — ждём оплату' : '📄 Последний документ'}</h3>${docHtml(shown)}<div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" data-dsend="${E(shown.id)}">📤 Отправить клиенту</button><button class="btn" data-doc="${E(shown.id)}">🔍 Открыть</button></div></div>` : ''}
+     <div class="row" style="gap:8px;flex-wrap:wrap">${ph ? `<a class="btn" style="flex:1 1 45%" href="https://wa.me/${E(ph.replace(/^\+/, ''))}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn" style="flex:1 1 45%" href="tel:${E(ph)}">📞 Звонок</a>` : ''}${b.email ? `<a class="btn" style="flex:1 1 45%" href="mailto:${E(b.email)}">✉️ Почта</a>` : ''}<button class="btn" style="flex:1 1 45%" data-scan="${E(bid)}">📷 Скан</button></div>
      <div class="card"><h3>🪪 Документы и фото · ${photos.length + docs.length}</h3><div class="strip">${docs.slice(0, 12).map(miniDoc).join('')}${photos.map(p => `<button class="thumb" data-photo="${E(p.id)}" style="background-image:url('${E(p.thumb || (p.kind === 'pdf' ? '' : p.data) || '')}')">${p.kind === 'pdf' && !p.thumb ? '<b style="font-size:30px;color:#c62828">PDF</b>' : ''}<span>${E(p.cat || 'Фото')}<br>${M.fmtDs(p.date)}</span></button>`).join('')}<button class="thumb" data-addphoto="${E(bid)}" style="display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--acc)">＋</button></div>
       ${b.contractSigned ? `<p class="grn" style="margin:4px 0">📝 Договор подписан ${M.fmtD(b.contractSigned)}${b.packSigned ? ' · документов: ' + b.packSigned.length : ''}</p>` : b.sigSent ? `<p class="mute">📝 Договор отправлен на подпись ${M.fmtD(b.sigSent)}</p>` : '<p class="mute">📝 Договор не подписан</p>'}
       ${b.driveFolder && b.driveFolder.id ? `<a class="btn sm" href="https://drive.google.com/drive/folders/${E(b.driveFolder.id)}" target="_blank" rel="noopener">📁 Папка на Google Диске</a>` : ''}</div>
-     <div class="card"><h3>Месяцы</h3><div style="overflow-x:auto"><table class="tbl"><tr><th>Период</th><th class="r">Нужно</th><th class="r">Оплачено</th><th></th></tr>${L.rows.slice().reverse().slice(0, 12).map(r => `<tr data-mon="${r.key}"><td>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}${r.manualRent ? '<span class="badge m">✏️ вручную</span>' : ''}${r.disc ? `<span class="badge grn">−${M.eur(r.disc)}</span>` : ''}${r.manNo ? '<span class="badge m">нет долга</span>' : ''}</td><td class="r">${M.eur(r.due)}</td><td class="r">${M.eur(r.paid)}</td><td>${stChip(r.st)}</td></tr>`).join('')}</table></div><p class="mute">Нажмите на месяц, чтобы изменить сумму вручную.</p></div>
+     <div class="card"><h3>Месяцы</h3><div class="list">${L.rows.slice().reverse().slice(0, 12).map(r => `<div class="it" data-mon="${r.key}" style="cursor:pointer;flex-wrap:wrap"><span class="grow"><b>${M.fmtDs(r.from)}–${M.fmtDs(r.to)}</b>${r.manualRent ? ' <span class="badge m">✏️ вручную</span>' : ''}${r.disc ? ` <span class="badge grn">−${M.eur(r.disc)}</span>` : ''}${r.manNo ? ' <span class="badge m">нет долга</span>' : ''}<br><span class="mute">нужно ${M.eur(r.due)} · оплачено ${M.eur(r.paid)}</span></span>${stChip(r.st)}</div>`).join('')}</div><p class="mute">Нажмите на месяц, чтобы изменить сумму вручную.</p></div>
+
      <div class="card"><h3>Оплаты</h3><div class="list">${pays.map(p => `<div class="it"><span class="grow">${M.fmtD(p.date)} · ${E(M.METHODS[p.method] || p.method || '')}${p.dep ? ' · <b>залог</b>' : ''}<br><span class="mute">за ${E(String(p.period || '').slice(0, 7))}${p.reverseOf ? ' · исправление' : ''}${rev.has(p.id) ? ' · <s>исправлена</s>' : ''}${p.safe && !p.safeTaken ? ' · 💵 в сейфе' : ''}${p.note ? ' · ' + E(p.note) : ''}</span></span><span class="amt ${M.num(p.amount) < 0 ? 'red' : ''}">${M.eur(M.c(p.amount))}</span>${!p.reverseOf && !rev.has(p.id) ? `<button class="btn sm" data-rev="${E(p.id)}" aria-label="Исправить">✏️</button>` : ''}</div>`).join('') || '<div class="mute">Оплат нет</div>'}</div></div>
      <div class="card"><h3>Данные клиента <button class="btn sm" data-edit="person" style="float:right">✏️ Изменить</button></h3>
       <table class="tbl">${[['Имя', b.name, 'name'], ['Документ', (b.idType || '') + ' ' + (b.nif || ''), 'nif'], ['Дата рождения', M.fmtD(b.birth), 'birth'], ['Гражданство', b.nat, 'nat'], ['Документ до', M.fmtD(b.docExpiry), 'docExpiry'], ['Телефон', b.phone, 'phone'], ['Почта', b.email, 'email'], ['Адрес', b.caddr || (b.addr && [b.addr.street, b.addr.cp, b.addr.city].filter(Boolean).join(', ')), 'caddr'], ['Работа', b.work ? (b.work.has ? 'есть договор' : 'нет договора') : '—', 'work']].map(r => `<tr><td class="mute">${r[0]}</td><td>${E(r[1] || '—')}${src(r[2])}</td></tr>`).join('')}</table></div>
@@ -663,8 +670,9 @@ function card(bid) {
   };
   const bindC = el => {
     el.onclick = e => {
-      const x = e.target.closest('[data-pay],[data-edit],[data-rev],[data-photo],[data-doc],[data-scan],[data-addphoto],[data-mon]'); if (!x) return;
+      const x = e.target.closest('[data-pay],[data-edit],[data-rev],[data-photo],[data-doc],[data-dsend],[data-scan],[data-addphoto],[data-mon]'); if (!x) return;
       if (x.dataset.pay) payHub(x.dataset.pay);
+      else if (x.dataset.dsend) shareDoc(x.dataset.dsend);
       else if (x.dataset.edit) editBooking(bid, x.dataset.edit);
       else if (x.dataset.rev) reverseForm(x.dataset.rev);
       else if (x.dataset.photo) photoView(x.dataset.photo);
@@ -677,6 +685,8 @@ function card(bid) {
   const el = sheet(draw(), bindC, () => { const d = $('.sheet>div'); if (d) { const y = d.scrollTop; d.innerHTML = '<button class="x" data-x aria-label="Закрыть">×</button>' + draw(); d.scrollTop = y; } });
   ui.open = bid; return el;
 }
+// один документ показывается один раз: вид + номер (копии из ГЛОБО 2 и повторные сохранения не дублируются)
+function uniqDocs(list) { const seen = new Set(); return list.filter(d => { const k = (d.pf ? 'pf' : d.kind) + '|' + (d.number || d.id); if (seen.has(k)) return false; seen.add(k); return true; }); }
 function miniDoc(d) {
   const tot = (d.lines || []).reduce((a, l) => a + M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc), 0) || M.num(d.rec && d.rec.total);
   const pf = d.kind === 'factura' && !d.paid; const name = d.kind === 'recibo' ? 'RECIBO' : pf ? 'PROFORMA' : 'FACTURA';
@@ -743,7 +753,7 @@ function payHub(bid) {
   const S = store.S, b = S.bookings[bid]; if (!b) return; const sp = M.suggestPay(S, b); const L = sp.L; const t = T();
   const per = { key: sp.key, from: sp.period.from, to: sp.period.to };
   const pf = M.openWaitDoc(S, b, per); const row = L.rows.find(r => r.key === sp.key);
-  const docs = Object.values(S.docs).filter(d => d.bookingId === bid && !d.trash && !d.deleted).sort((a, c) => (c.created || 0) - (a.created || 0));
+  const docs = uniqDocs(Object.values(S.docs).filter(d => d.bookingId === bid && !d.trash && !d.deleted).sort((a, c) => (c.created || 0) - (a.created || 0)));
   const big = (id, ico, title, sub, cls) => `<button class="btn ${cls || ''} w" id="${id}" style="display:block;min-height:66px;text-align:left;margin-top:8px;font-size:20px;line-height:1.25">${ico} ${title}${sub ? `<br><span style="font-size:15px;font-weight:600">${sub}</span>` : ''}</button>`;
   sheet(`<h2>💶 Оплата и документы</h2><p style="font-size:18px;margin:0 0 4px"><b>${E(codeOf(b))} · ${E(nameOf(b))}</b><br>${M.fmtDs(per.from)}–${M.fmtDs(per.to)} · к оплате <b>${M.eur(sp.amount)}</b>${sp.dep ? ' (с залогом)' : ''}${row && row.st === 'wait' ? ' · <span style="color:var(--wait)">⏳ ждём</span>' : row && row.st === 'debt' ? ' · <span class="red">🔴 долг</span>' : ''}</p>
     <div class="card"><h3 style="margin:0">✓ Клиент оплатил ${M.eur(sp.amount)}</h3><div class="row" style="gap:8px;margin-top:8px"><button class="btn pay" data-hm="efectivo" style="flex:1;display:block;font-size:17px;padding:8px 4px">💵 Наличные<br><span style="font-size:14px">→ ресибо</span></button><button class="btn pay" data-hm="banco" style="flex:1;display:block;font-size:17px;padding:8px 4px">🏦 Банк<br><span style="font-size:14px">→ фактура</span></button><button class="btn pay" data-hm="bizum" style="flex:1;display:block;font-size:17px;padding:8px 4px">📱 Bizum<br><span style="font-size:14px">→ фактура</span></button></div><p class="mute" style="margin:6px 0 0">Дальше одно окно проверки — «Записать» — и сразу «📤 Отправить клиенту».</p></div>
@@ -936,10 +946,17 @@ function docView(did) {
 }
 function docHtml(d) {
   const co = settings().company || {}; const tot = (d.lines || []).reduce((a, l) => a + M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc), 0);
-  const title = d.kind === 'recibo' ? 'RECIBO' : d.paid ? 'FACTURA' : 'FACTURA PROFORMA';
-  return `<div style="font-size:14px;line-height:1.35"><b style="font-size:18px">${title} Nº ${E(d.number || '')}</b>${d.trial ? ' <b style="color:#c62828">(PRUEBA)</b>' : ''}<br>Fecha: ${M.fmtD(d.date).replace(/\./g, '/')}<br><br><b>${E(co.name || '')}</b> · NIF ${E(co.nif || '')}<br>${E([co.address, co.cp, co.city].filter(Boolean).join(', '))}<br><br><b>Cliente:</b> ${E((d.client || {}).name || '')} · ${E((d.client || {}).nif || '')}<br>
-   <table style="width:100%;border-collapse:collapse;margin-top:8px">${(d.lines || []).map(l => `<tr style="${M.num(l.disc) || /descuento|gracias/i.test(l.concept || '') ? 'color:#2e7d32' : ''}"><td style="border-bottom:1px solid #ccc;padding:4px 0">${E(l.concept)}<br><small>${E(l.desc || '')}</small></td><td style="text-align:right;border-bottom:1px solid #ccc;white-space:nowrap">${M.eur(Math.round((M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc)) * 100))}</td></tr>`).join('')}</table>
-   <p style="text-align:right;font-size:18px"><b>TOTAL: ${M.eur(Math.round(tot * 100))}</b></p>${d.paid ? `<p>Pagado ${d.paidDate ? M.fmtD(d.paidDate).replace(/\./g, '/') : ''} · ${E(d.method || '')}</p>` : ''}${settings().exentoText ? `<p style="font-size:11px">${E(settings().exentoText)}</p>` : ''}</div>`;
+  const title = d.kind === 'recibo' ? 'RECIBO' : d.paid ? 'FACTURA' : 'FACTURA PROFORMA'; const cl = d.client || {};
+  const st = d.anulada ? ['ANULADA', '#757575'] : d.paid ? [d.kind === 'recibo' ? 'PAGADO' : 'PAGADA', '#2e7d32'] : ['ESPERANDO PAGO', '#7b3fbf'];
+  const per = d.from && d.to ? M.fmtD(d.from).replace(/\./g, '/') + ' – ' + M.fmtD(d.to).replace(/\./g, '/') : '';
+  return `<div class="paper"><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><div><div style="font-size:21px;font-weight:900">${title}</div><div style="font-size:18px"><b>Nº ${E(d.number || '')}</b>${d.trial ? ' <b style="color:#c62828">(PRUEBA)</b>' : ''}<br>Fecha: ${M.fmtD(d.date).replace(/\./g, '/')}</div></div><span class="stamp" style="color:${st[1]};border-color:${st[1]}">${st[0]}</span></div>
+   <div style="margin-top:10px"><b>${E(co.name || '')}</b>${co.nif ? ' · NIF ' + E(co.nif) : ''}<br>${E([co.address, co.cp, co.city].filter(Boolean).join(', '))}</div>
+   <div style="margin-top:10px;background:#f4f6f8;border-radius:6px;padding:6px 8px"><b>Cliente:</b> ${E(cl.name || '')}${cl.nif ? '<br>NIF/NIE: ' + E(cl.nif) : ''}${cl.address ? '<br>' + E(cl.address) : ''}</div>
+   ${per ? `<div style="margin-top:10px;background:#fff3c4;border-radius:6px;padding:6px 8px;font-size:18px"><b>Periodo: ${per}</b>${d.room ? ' · Hab. ' + E(d.room) : ''}</div>` : ''}
+   <table style="width:100%;border-collapse:collapse;margin-top:8px">${(d.lines || []).map(l => `<tr style="${M.num(l.disc) || /descuento|gracias/i.test(l.concept || '') ? 'color:#2e7d32' : ''}"><td style="border-bottom:1px solid #ccc;padding:6px 0">${E(l.concept)}${l.desc ? `<br><small>${E(l.desc)}</small>` : ''}</td><td style="text-align:right;border-bottom:1px solid #ccc;white-space:nowrap;font-weight:700">${M.eur(Math.round((M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc)) * 100))}</td></tr>`).join('')}</table>
+   <p style="text-align:right;font-size:22px;margin:8px 0"><b>TOTAL: ${M.eur(Math.round(tot * 100))}</b></p>
+   ${d.paid ? `<p style="margin:4px 0">Pagado ${d.paidDate ? 'el ' + M.fmtD(d.paidDate).replace(/\./g, '/') : ''}${d.method ? ' · ' + E(d.method) : ''}</p>` : co.iban ? `<p style="margin:4px 0">Pago por transferencia · IBAN ${E(co.iban)}</p>` : ''}
+   ${settings().exentoText && d.kind === 'factura' ? `<p style="font-size:12px;color:#555">${E(settings().exentoText)}</p>` : ''}</div>`;
 }
 /* PDF: jsPDF (испанские буквы ñ á é и знак € поддерживаются), несколько страниц, если строк много */
 async function pdfBlob(did) {
@@ -949,7 +966,10 @@ async function pdfBlob(did) {
   const line = (t, size, bold, color) => { pdf.setFont('helvetica', bold ? 'bold' : 'normal'); pdf.setFontSize(size || 11); pdf.setTextColor(...(color || [20, 20, 20])); const parts = pdf.splitTextToSize(String(t || ''), R - L); for (const p of parts) { if (y > 280) { pdf.addPage(); y = 20; } pdf.text(p, L, y); y += (size || 11) * 0.45; } };
   line(title + ' Nº ' + (d.number || '') + (d.trial ? '  (PRUEBA)' : ''), 18, true); line('Fecha: ' + M.fmtD(d.date).replace(/\./g, '/'), 11); y += 4;
   line(co.name || '', 12, true); line('NIF: ' + (co.nif || '')); line([co.address, co.cp, co.city].filter(Boolean).join(', ')); if (co.phone) line('Tel: ' + co.phone); if (co.email) line(co.email); y += 4;
+  const per = d.from && d.to ? M.fmtD(d.from).replace(/\./g, '/') + ' – ' + M.fmtD(d.to).replace(/\./g, '/') : '';
+  { const stp = d.anulada ? ['ANULADA', [117, 117, 117]] : d.paid ? [d.kind === 'recibo' ? 'PAGADO' : 'PAGADA', [46, 125, 50]] : ['ESPERANDO PAGO', [123, 63, 191]]; pdf.setDrawColor(...stp[1]); pdf.setTextColor(...stp[1]); pdf.setLineWidth(1.2); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(18); const w = pdf.getTextWidth(stp[0]) + 10; pdf.roundedRect(R - w, 26, w, 12, 2, 2); pdf.text(stp[0], R - w / 2, 34.5, { align: 'center' }); pdf.setLineWidth(0.2); pdf.setDrawColor(150); }
   const cl = d.client || {}; line('Cliente:', 11, true); line(cl.name || ''); if (cl.nif) line('NIF/NIE: ' + cl.nif); if (cl.address) line(cl.address); y += 4;
+  if (per) { y += 2; line('Periodo: ' + per + (d.room ? '  ·  Hab. ' + d.room : ''), 13, true); y += 2; }
   pdf.setDrawColor(150); pdf.line(L, y, R, y); y += 6; let tot = 0;
   for (const l of d.lines || []) { const v = M.num(l.price) * (M.num(l.qty) || 1) - M.num(l.disc); tot += v; const green = M.num(l.disc) || /descuento|gracias/i.test(l.concept || ''); const y0 = y; line(l.concept, 11, true, green ? [46, 125, 50] : null); if (l.desc) line(l.desc, 10, false, green ? [46, 125, 50] : [90, 90, 90]); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); pdf.text(M.eur(Math.round(v * 100)), R, y0, { align: 'right' }); y += 2; pdf.line(L, y, R, y); y += 6; }
   y += 2; pdf.setFontSize(15); pdf.setFont('helvetica', 'bold'); pdf.text('TOTAL: ' + M.eur(Math.round(tot * 100)), R, y, { align: 'right' }); y += 10;
@@ -1109,7 +1129,7 @@ async function bridgeUpload(p) {
 /* ================= ЕЩЁ: экраны ================= */
 function more(k) {
   const S = store.S;
-  if (k === 'docs') { const ds = Object.values(S.docs).filter(d => !d.trash && !d.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0)); return sheet(`<h2>📄 Документы · ${ds.length}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px">${ds.slice(0, 120).map(d => `<div>${miniDoc(d)}<div class="mute" style="font-size:13px">${E(d.room || codeOf(S.bookings[d.bookingId]))}</div></div>`).join('')}</div>`, el => { el.onclick = e => { const x = e.target.closest('[data-doc]'); if (x) docView(x.dataset.doc); }; }); }
+  if (k === 'docs') { const ds = uniqDocs(Object.values(S.docs).filter(d => !d.trash && !d.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0))); return sheet(`<h2>📄 Документы · ${ds.length}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px">${ds.slice(0, 120).map(d => `<div>${miniDoc(d)}<div class="mute" style="font-size:13px">${E(d.room || codeOf(S.bookings[d.bookingId]))}</div></div>`).join('')}</div>`, el => { el.onclick = e => { const x = e.target.closest('[data-doc]'); if (x) docView(x.dataset.doc); }; }); }
   if (k === 'gasto') return gastoFlow();
   if (k === 'bank') return bankFlow();
   if (k === 'leads') return leadsFlow();
