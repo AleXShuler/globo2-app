@@ -10919,5 +10919,30 @@ window.cpOSM174=async function(e){
   setInterval(()=>run(false),60*60*1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(+L.get('last')||0)>60*60*1000)run(false)});
 }catch(e){console.warn('v179 sync',e)}})();
+</script><script>/* v180 — в приложении на телефоне: «🖼 Картинка» / «📄 PDF» → файл документа сразу в WhatsApp.
+   Новый APK (WaShare): открывается сразу чат клиента с прикреплённым файлом.
+   Старый APK: окно «Поделиться» телефона → WhatsApp → чат клиента. В Claude — как было. */
+(function(){try{
+  if(!window.__g2app||typeof docSendFile!=='function')return;
+  const orig=docSendFile;
+  const fn=async function(e,n){
+    const wa=window.__g2waSend,sh=window.__g2share;
+    if(!wa&&!sh)return orig(e,n);
+    e=S.docs[e.id]||e;const pdf=n==='pdf';const what=pdf?'PDF':'картинку';
+    const close=modal(`<h4 style="font-size:22px">Готовлю ${what}…</h4>${typeof waitHTML==='function'?waitHTML('Создаю файл документа','Через минуту откроется WhatsApp'):''}`);
+    let f;try{f=await docFile(e,pdf?'pdf':'jpg')}catch(x){close();console.warn(x);toast('Не удалось подготовить файл',4000);return}
+    close();
+    let text='';try{text=docMsg(e)||''}catch(x){}
+    let ph='';try{ph=String(intlPhone(e.client&&e.client.phone)||'').replace(/\D/g,'')}catch(x){}
+    try{
+      let how='';
+      if(wa){how=await wa({file:f,phone:ph,text})}
+      else{await sh({filename:f.name,data:f});how='share'}
+      try{docSentMark(e,pdf?'PDF':'картинка')}catch(x){}
+      toast(how==='share'||how==='chooser'?'✓ Выберите WhatsApp и чат клиента':'✓ Открыт WhatsApp — нажмите «Отправить»',4000);
+    }catch(x){if(!/cancel|abort/i.test(String(x&&x.message||x))){console.warn(x);toast('⚠ Не удалось отправить: '+(x&&x.message||x),5000)}}
+  };
+  window.docSendFile=fn;try{docSendFile=fn}catch(x){}
+}catch(e){console.warn('v180 wa',e)}})();
 </script></body>
 </html>
