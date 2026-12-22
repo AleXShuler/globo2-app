@@ -1538,7 +1538,7 @@ document.head.appendChild(st)}catch(e){console.warn('v20.1',e)}})();
 <script>/* v21.0 — строки «месяц / долг», «оплата» и «документ» в брони: нажать → открыть / изменить / удалить; разовая починка оплат M3 (октябрь) */
 (function(){try{
   const SP=()=>{const s=S.meta.settings;s.skipPer=s.skipPer||{};return s.skipPer};
-  const inst0=installments;const instW=function(b){const r=inst0.apply(this,arguments);try{const sk=b&&SP()[b.id];if(sk&&sk.length)return r.filter(i=>!sk.includes(i.period)||(typeof instPaid==='function'&&instPaid(i)>0.01))/* v30.18: оплаченный месяц не убирается */}catch(e){}return r};window.installments=instW;try{eval('installments=instW')}catch(x){}
+  const inst0=installments;const instW=function(b){const r=inst0.apply(this,arguments);try{const sk=b&&SP()[b.id];if(sk&&sk.length&&!window.__noSkip184)return r.filter(i=>!sk.includes(i.period)||(typeof instPaid==='function'&&instPaid(i)>0.01))/* v30.18: оплаченный месяц не убирается */}catch(e){}return r};window.installments=instW;try{eval('installments=instW')}catch(x){}
   const st=document.createElement('style');st.textContent='.payst .prow{cursor:pointer;position:relative;padding-right:44px!important}.payst .prow .pX{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:2px solid #e57373;background:#fff5f5;color:#c62828;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}.docitem[data-cob]{cursor:pointer}';document.head.appendChild(st);
   const curBooking=()=>{try{const t=stack[stack.length-1];if(t&&t._draft){const d=t._draft();const F=d&&d.F;if(F&&F.id)return S.bookings[F.id]||F}}catch(e){}return null};
   const refresh=()=>{try{const t=stack[stack.length-1];const p=t&&t.querySelector('#fPayInfo');if(p){const ev=document.createElement('i');document.getElementById('app').appendChild(ev);setTimeout(()=>ev.remove(),30)}}catch(e){}try{renderCalendar();renderToday()}catch(e){}};
@@ -4623,10 +4623,12 @@ function st294(b,i){const C=Object.values(S.cobros||{}).filter(c=>c&&c.bookingId
     if(w&&w.off)k='debt';else if(pr&&pr.per===i.period&&pr.date)k='prom';else if(w&&w.until)k=(k==='part'?'part':'wait')}}catch(e){}
   return {k,paid,amount:i.amount,early,C}}
 window.st294=st294;
-function segsOf(b){if(!b||b.block||b.payPeriod!=='month')return null;let I=[];try{I=installments(b)}catch(e){}if(!I.length)return null;
+function segsOf(b){if(!b||b.block||b.payPeriod!=='month')return null;let I=[];try{window.__noSkip184=1;I=installments(b)}catch(e){}finally{window.__noSkip184=0}if(!I.length)return null;
+  /* v184: «убранный» месяц (ничего не должен) рисуется цветом своего месяца в полоску — раньше не рисовался вовсе, и сквозь него был виден старый цвет брони */
+  let SK=[];try{SK=((S.meta.settings||{}).skipPer||{})[b.id]||[]}catch(e){}
   const s0=d2i(b.start);const out=[];
-  I.forEach((i,k)=>{const d1=Math.max(0,d2i(i.date)-s0);const d2=(k+1<I.length?d2i(I[k+1].date):d2i(b.end))-s0;const x=st294(b,i);
-    out.push({d1,d2,k:x.k,paid:x.k==='paid'||x.k==='safe',mc:x.k==='safe'?'orange':monthColor(i.period+'-01'),safe:x.k==='safe',early:x.early,f:x.amount?Math.min(1,x.paid/x.amount):0,lbl:x.k==='part'?Math.round(x.paid)+'/'+Math.round(x.amount):''})});
+  I.forEach((i,k)=>{const d1=Math.max(0,d2i(i.date)-s0);const d2=(k+1<I.length?d2i(I[k+1].date):d2i(b.end))-s0;let x=st294(b,i);if(SK.includes(i.period)&&x.k!=='paid'&&x.k!=='safe')x=Object.assign({},x,{k:'skip',early:false});
+    out.push({d1,d2,k:x.k,paid:x.k==='paid'||x.k==='safe'||x.k==='skip',mc:x.k==='safe'?'orange':monthColor(i.period+'-01'),safe:x.k==='safe',early:x.early,f:x.amount?Math.min(1,x.paid/x.amount):0,lbl:x.k==='part'?Math.round(x.paid)+'/'+Math.round(x.amount):''})});
   /* v29.6: если «в сейфе» несколько месяцев — оранжевый только последний (новый) месяц; прошлые — цветом своего месяца */
   let last=-1;out.forEach((o,k)=>{if(o.k==='safe')last=k});out.forEach((o,k)=>{if(o.k==='safe'&&k<last){o.k='paid';o.safe=false;o.mc=monthColor(I[k].period+'-01')}});
   try{if(I.length&&String(I[0].date)>String(b.start)){const G=[];let a=b.start;while(a<I[0].date&&G.length<36){let n=addMonthsKeep(a,1);if(!n||n<=a)break;if(n>I[0].date)n=I[0].date;G.push({d1:Math.max(0,d2i(a)-s0),d2:d2i(n)-s0,k:'paid',paid:true,mc:monthColor(String(a).slice(0,7)+'-01'),safe:false,early:false,f:1,lbl:'',skip76:1});a=n}out.unshift(...G)}}catch(e){}
@@ -4645,6 +4647,7 @@ function paint(bar){const id=bar.dataset.b;const b=S.bookings&&S.bookings[id];co
   sg.forEach(s=>{const d=document.createElement('div');d.className='seg283';const col=C[s.mc]||(s.mc==='orange'?'#ef6c00':'#ccc');
     const hatch=(c,a1,a2)=>`repeating-linear-gradient(-45deg,${hexA(c,a1)} 0 7px,${hexA(c,a2)} 7px 14px)`;
     if(s.k==='paid'||s.k==='safe')d.style.background=col;
+    else if(s.k==='skip')d.style.background=`repeating-linear-gradient(-45deg,transparent 0 12px,rgba(255,255,255,.55) 12px 18px),${col}`;
     else if(s.k==='debt')d.style.background=C.red||'#ff6459';
     else if(s.k==='part'){const pc=Math.round(s.f*100);d.style.background=`linear-gradient(90deg,${col} 0 ${pc}%,transparent ${pc}%),${hatch('#7e57c2',.7,.35)},#fff`}
     else if(s.k==='plan')d.style.background='repeating-linear-gradient(-45deg,#9fb1c6 0 8px,#bccadb 8px 16px)';
@@ -4656,7 +4659,7 @@ function paint(bar){const id=bar.dataset.b;const b=S.bookings&&S.bookings[id];co
      const isLast=s===sg[sg.length-1];const R=(isLast&&!sg.nextSame)?`${(s.d2+1)*W}px 0,${s.d2*W}px 100%`:`${(s.d2+.5)*W}px 0,${(s.d2+.5)*W}px 100%`;
      d.style.clipPath=`polygon(${L},${R})`}
     if(s.lbl){const t=document.createElement('i');t.style.cssText=`position:absolute;left:${(s.d1+1)*W+4}px;top:0;font-style:normal;font-size:11px;font-weight:800;color:#5d4300`;t.textContent=s.lbl;d.appendChild(t)}
-    d.title=({paid:'оплачено',safe:'деньги в сейфе — забрать',part:'предоплата '+s.lbl,debt:'долг — день оплаты прошёл',wait:'ждём оплату',prom:'оплата перенесена',plan:'впереди — оплаты ещё нет'})[s.k]||'';frag.appendChild(d);
+    d.title=({skip:'убран из расчёта — ничего не должен',paid:'оплачено',safe:'деньги в сейфе — забрать',part:'предоплата '+s.lbl,debt:'долг — день оплаты прошёл',wait:'ждём оплату',prom:'оплата перенесена',plan:'впереди — оплаты ещё нет'})[s.k]||'';frag.appendChild(d);
     /* v94: маленькая ⭐ на стыке месяцев убрана — продление видно по прямой границе */
 });
   bar.insertBefore(frag,bar.firstChild);bar.classList.add('has283')}
@@ -5575,15 +5578,23 @@ setTimeout(()=>{try{renderCalendar()}catch(e){}try{window.paintSegs283&&window.p
    + диагностика: если за 10 с после запуска переписано больше 8 записей, в облако один раз пишется короткий отчёт r-zmass (кто и какие поля) — чтобы найти причину. */
 (function(){try{if(window.__nw334)return;window.__nw334=1;
 const T0=Date.now();const log=[];let sent=false,skipped=0,written=0;
-const strip=o=>{try{const c=Object.assign({},o);delete c.updated;return JSON.stringify(c,Object.keys(c).sort())}catch(e){return Math.random()+''}};
+/* v184: сравнение ПОЛНОЕ, со всеми вложенными полями. Раньше JSON.stringify(c, ключи) выкидывал вложенные поля (manSt, g2disc, адрес, строки документа…),
+   и такие правки считались «не изменилось» — в облако не уходили (например «Забрал из сейфа»). */
+const stab=x=>x&&typeof x==='object'?(Array.isArray(x)?'['+x.map(stab).join(',')+']':'{'+Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>JSON.stringify(k)+':'+stab(x[k])).join(',')+'}'):JSON.stringify(x===undefined?null:x);
+const strip=o=>{try{const c=Object.assign({},o);delete c.updated;return stab(c)}catch(e){return Math.random()+''}};
 const P=persist;
 const W=function(k,v){try{if(v&&typeof v==='object'&&/^[bcdm]-/.test(k)){const old=lsGet('rb:'+k);if(old){let o=null;try{o=JSON.parse(old)}catch(e){}
       if(o){const v2=Object.assign({},v);try{if(/^[bc]-/.test(k))normPerson(v2)}catch(e){}
-        if(strip(o)===strip(v2)){skipped++;return Promise.resolve()}
+        /* v184: «не изменилось» считаем по тому, что реально ушло в облако в этом сеансе. Раньше сравнивали с копией в телефоне —
+           если копия в телефоне уже была новой, правка (например «Забрал из сейфа») в облако не уходила никогда. В первые 15 с после запуска — как раньше. */
+        const sv=strip(v2),SENT=window.__sent184=window.__sent184||{};
+        if((Date.now()-T0<15000&&strip(o)===sv)||SENT[k]===sv){skipped++;return Promise.resolve()}
         if(Date.now()-T0<10000&&/^b-/.test(k)){const ch=[];for(const f of new Set([...Object.keys(o),...Object.keys(v2)])){if(f==='updated')continue;if(JSON.stringify(o[f])!==JSON.stringify(v2[f]))ch.push(f)}
           log.push({k,ch:ch.slice(0,8).join(','),st:(new Error().stack||'').split('\n').slice(2,6).map(x=>x.trim().replace(/^at /,'').replace(/\(?https?:[^)]*?(:\d+:\d+)\)?/g,'$1')).join(' < ').slice(0,240)})}}}}
     written++;}catch(e){}
-  return P.apply(this,arguments)};
+  const r=P.apply(this,arguments);
+  try{if(v&&typeof v==='object'&&/^[bcdm]-/.test(k)){const v3=Object.assign({},v);try{if(/^[bc]-/.test(k))normPerson(v3)}catch(e){}const sv=strip(v3);Promise.resolve(r).then(()=>{(window.__sent184=window.__sent184||{})[k]=sv}).catch(()=>{})}}catch(e){}
+  return r};
 window.persist=W;try{eval('persist=W')}catch(e){}
 setTimeout(()=>{try{if(sent||log.length<8||!window.DB||!DB.coll)return;sent=true;const top={};log.forEach(x=>{const key=x.st;top[key]=(top[key]||0)+1});
   const doc={at:new Date().toISOString(),n:log.length,skipped,written,fields:[...new Set(log.map(x=>x.ch))].slice(0,10),callers:Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5),ver:'v30.30',updated:Date.now()};
@@ -10977,5 +10988,27 @@ try{
   try{const DBy=(typeof DB!=='undefined')?DB:null;if(DBy&&DBy.coll&&!DBy.coll.__w183){const c=DBy.coll;const od=c.doc.bind(c);c.doc=function(id){const d=od(id);try{const os=d.set&&d.set.bind(d);if(os)d.set=function(v){const r=os(v);try{Promise.resolve(r).catch(e=>{(window.__g2fails=window.__g2fails||[]).push({id,at:Date.now(),m:String(e&&e.message||e).slice(0,200)})})}catch(x){}return r}}catch(x){}return d};c.__w183=1}}catch(e){}
   setTimeout(run,15000);
 }catch(e){}})();
+</script><script>/* v184 — сверка «телефон ↔ облако»: если в этом устройстве запись новее, чем в облаке (правка не ушла в облако),
+   она дописывается в облако. Раз в 20 минут, через 25 с после открытия. Ничего не удаляет. Отчёт — r-zsync (без имён). */
+(function(){try{
+  const COL={'b-':'bookings','c-':'clients','d-':'docs','m-':'cobros'};
+  const stab=x=>x&&typeof x==='object'?(Array.isArray(x)?'['+x.map(stab).join(',')+']':'{'+Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>JSON.stringify(k)+':'+stab(x[k])).join(',')+'}'):JSON.stringify(x===undefined?null:x);
+  const strip=o=>{try{const c=Object.assign({},o);delete c.updated;return stab(c)}catch(e){return ''}};
+  async function run(){try{
+    const DBx=(typeof DB!=='undefined')?DB:null;if(!DBx||!DBx.coll||DBx.status!=='cloud'||typeof DBx.coll.get!=='function')return;
+    let last=0;try{last=+localStorage.getItem('g2zsync')||0}catch(x){}if(Date.now()-last<12e5)return;try{localStorage.setItem('g2zsync',String(Date.now()))}catch(x){}
+    const snap=await DBx.coll.get();const cloud={};(snap.docs||[]).forEach(d=>{try{cloud[d.id]=d.data()}catch(x){}});
+    const fixed=[];
+    for(const [p,c] of Object.entries(COL)){const box=S[c]||{};for(const [id,loc] of Object.entries(box)){if(!loc||typeof loc!=='object')continue;const k=p+id;
+      try{if(window.tomb305&&tomb305(k))continue}catch(x){}
+      const cl=cloud[k];if(cl&&strip(cl)===strip(loc))continue;
+      if(cl&&!((+loc.updated||0)>(+cl.updated||0)))continue;
+      if(!cl&&!loc.updated)continue;
+      try{await cloudWrite(k,loc);fixed.push(k)}catch(x){}}}
+    if(fixed.length){try{(window.__sent184=window.__sent184||{})}catch(x){}}
+    await DBx.coll.doc('r-zsync').set({at:new Date().toISOString(),n:fixed.length,ids:fixed.slice(0,40),updated:Date.now()});
+  }catch(e){console.warn('zsync',e)}}
+  setTimeout(run,25000);setInterval(run,6e5);
+}catch(e){console.warn('v184',e)}})();
 </script></body>
 </html>
