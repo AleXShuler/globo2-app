@@ -11010,5 +11010,19 @@ try{
   }catch(e){console.warn('zsync',e)}}
   setTimeout(run,25000);setInterval(run,6e5);
 }catch(e){console.warn('v184',e)}})();
+</script><script>/* v185 — 5 минут: вернулся в течение 5 минут — там же, где был; позже — начинаем заново (календарь на сегодня).
+   Раньше время ухода записывалось только при последнем действии или когда телефон сообщал «приложение скрыто».
+   В Claude на телефоне это сообщение часто не приходит — поэтому: каждые 15 с, пока приложение открыто,
+   записывается «был здесь в …»; и если таймеры стояли больше 5 минут (телефон спал / приложение в фоне) — начинаем заново. */
+(function(){try{
+  if(typeof KEEP_MS==='undefined')return;
+  let last=Date.now();
+  const beat=()=>{try{const n=JSON.parse(lsGet('rb:nav')||'null');if(n&&n.t){n.t=Date.now();lsSet('rb:nav',JSON.stringify(n))}}catch(e){}};
+  setInterval(()=>{const now=Date.now();const gap=now-last;last=now;
+    if(gap>KEEP_MS&&!document.hidden){try{if(typeof navStartOver==='function'&&(stack.length||document.querySelector('.mBg,.v6bg')))navStartOver()}catch(e){}}
+    else if(!document.hidden)beat()},15000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){beat();last=Date.now()}});
+  window.addEventListener('pagehide',beat);window.addEventListener('blur',beat);
+}catch(e){console.warn('v185 keep',e)}})();
 </script></body>
 </html>
