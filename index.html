@@ -10899,13 +10899,14 @@ window.cpOSM174=async function(e){
       const loc=allLocalDocs();let n=0,kept=0;
       for(const [id,cd] of Object.entries(j.docs||{})){
         if(!cd||/^r-/.test(id))continue;const ld=loc[id];
-        if(id==='meta'){if(!same(cd,ld)){S.meta=mergeMeta(cd);persist('meta',S.meta);n++}continue}
+        if(id==='x-ui'){try{n+=window.__g2ui?__g2ui.apply(cd):0}catch(e){}continue}
+        if(id==='meta'){if(!same(cd,ld)&&ts(cd)>ts(ld)){S.meta=mergeMeta(cd);persist('meta',S.meta);n++}else if(ld&&ts(ld)>ts(cd))kept++;continue}
         if(ld&&same(cd,ld))continue;
         if(ld&&ts(ld)>ts(cd)){kept++;continue}      /* в телефоне новее — оставить, уйдёт в Claude */
         applyDoc(id,cd);persist(id,cd);n++;
       }
       /* отдать данные телефона (задача Claude перенесёт то, что здесь новее) */
-      let sent=0;try{const all=allLocalDocs();const r2=await fetch(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});const j2=await r2.json();if(j2.ok)sent=j2.n||0}catch(e){console.warn('sync put',e)}
+      let sent=0;try{const all=allLocalDocs();try{if(window.__g2ui){const u=__g2ui.doc();if(u.updated)all['x-ui']=u}}catch(e){}const r2=await fetch(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});const j2=await r2.json();if(j2.ok)sent=j2.n||0}catch(e){console.warn('sync put',e)}
       L.set('last',String(Date.now()));L.set('claudeAt',String(j.at||''));L.set('res',`из Claude: ${n} · в Claude отдано: ${sent}${kept?' · в телефоне новее: '+kept:''}`);
       try{refreshUI()}catch(e){}
       if(manual||n)toast(`🔄 Синхронизировано: из Claude обновлено ${n}`,3500);
@@ -11024,5 +11025,28 @@ try{
   document.addEventListener('visibilitychange',()=>{if(document.hidden){beat();last=Date.now()}});
   window.addEventListener('pagehide',beat);window.addEventListener('blur',beat);
 }catch(e){console.warn('v185 keep',e)}})();
+</script><script>/* v187 — «одинаковый вид» в Claude и в телефоне: порядок кнопок вверху, меню, блоков клиента и аналитики,
+   дом и масштаб календаря, а также расходы банка BBVA (их в Claude берёт Google Диск, в телефоне — из базы).
+   Всё это хранится в общей записи базы «x-ui» и переходит при синхронизации. Новее — главнее. */
+(function(){try{
+  const KEYS=['g2:top','g2:ana','g2:blk','rb:menuOrder','rb:chipOrder','rb:actOrder','v6:house','g2:bb95'];
+  const LS=window.localStorage;const rawSet=LS.setItem.bind(LS),rawGet=LS.getItem.bind(LS);
+  const atK=k=>'g2ui:at:'+k;
+  let applying=0,tm=0;
+  function doc(){const o={id:'x-ui',keys:{},updated:0};for(const k of KEYS){const v=rawGet(k);if(v==null)continue;const at=+rawGet(atK(k))||0;o.keys[k]={v,at};if(at>o.updated)o.updated=at}return o}
+  function push(){clearTimeout(tm);tm=setTimeout(()=>{try{const d=doc();if(d.updated&&typeof cloudWrite==='function')cloudWrite('x-ui',d)}catch(e){}},3000)}
+  LS.setItem=function(k,v){const r=rawSet(k,v);try{if(!applying&&KEYS.includes(k)){rawSet(atK(k),String(Date.now()));push()}}catch(e){}return r};
+  function apply(d){if(!d||!d.keys)return 0;let n=0,look=0;applying=1;try{for(const k of KEYS){const x=d.keys[k];if(!x||x.v==null)continue;const my=+rawGet(atK(k))||0;
+      if((+x.at||0)>my&&rawGet(k)!==x.v){rawSet(k,x.v);rawSet(atK(k),String(x.at));n++;if(k!=='g2:bb95'&&k!=='g2:ana')look++}}}finally{applying=0}
+    if(look){try{if(!sessionStorage.getItem('g2ui:rl')){sessionStorage.setItem('g2ui:rl','1');setTimeout(()=>location.reload(),400)}}catch(e){}}
+    else if(n){try{refreshUI()}catch(e){}}
+    return n}
+  /* Claude — образец: при первом запуске помечаем текущий вид как действующий */
+  if(!window.__g2app){try{for(const k of KEYS){if(rawGet(k)!=null&&!rawGet(atK(k)))rawSet(atK(k),String(Date.now()))}}catch(e){}}
+  window.__g2ui={doc,apply,push};
+  /* при открытии: взять общий вид из базы */
+  setTimeout(async()=>{try{const DBx=(typeof DB!=='undefined')?DB:null;if(!DBx||!DBx.coll)return;const s=await DBx.coll.doc('x-ui').get();const d=s&&(typeof s.data==='function'?s.data():s);
+      if(d&&d.keys)apply(d);const mine=doc();if(mine.updated&&(!d||!d.updated||mine.updated>d.updated))cloudWrite('x-ui',mine)}catch(e){console.warn('x-ui',e)}},6000);
+}catch(e){console.warn('v187 ui',e)}})();
 </script></body>
 </html>
