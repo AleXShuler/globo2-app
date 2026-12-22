@@ -4647,7 +4647,7 @@ function paint(bar){const id=bar.dataset.b;const b=S.bookings&&S.bookings[id];co
   sg.forEach(s=>{const d=document.createElement('div');d.className='seg283';const col=C[s.mc]||(s.mc==='orange'?'#ef6c00':'#ccc');
     const hatch=(c,a1,a2)=>`repeating-linear-gradient(-45deg,${hexA(c,a1)} 0 7px,${hexA(c,a2)} 7px 14px)`;
     if(s.k==='paid'||s.k==='safe')d.style.background=col;
-    else if(s.k==='skip')d.style.background=`repeating-linear-gradient(-45deg,transparent 0 12px,rgba(255,255,255,.55) 12px 18px),${col}`;
+    else if(s.k==='skip')d.style.background=col;/* v185: убранный месяц = «ничего не должен» → просто цвет месяца, как оплаченный (решение владельца 22.12) */
     else if(s.k==='debt')d.style.background=C.red||'#ff6459';
     else if(s.k==='part'){const pc=Math.round(s.f*100);d.style.background=`linear-gradient(90deg,${col} 0 ${pc}%,transparent ${pc}%),${hatch('#7e57c2',.7,.35)},#fff`}
     else if(s.k==='plan')d.style.background='repeating-linear-gradient(-45deg,#9fb1c6 0 8px,#bccadb 8px 16px)';
@@ -4659,7 +4659,7 @@ function paint(bar){const id=bar.dataset.b;const b=S.bookings&&S.bookings[id];co
      const isLast=s===sg[sg.length-1];const R=(isLast&&!sg.nextSame)?`${(s.d2+1)*W}px 0,${s.d2*W}px 100%`:`${(s.d2+.5)*W}px 0,${(s.d2+.5)*W}px 100%`;
      d.style.clipPath=`polygon(${L},${R})`}
     if(s.lbl){const t=document.createElement('i');t.style.cssText=`position:absolute;left:${(s.d1+1)*W+4}px;top:0;font-style:normal;font-size:11px;font-weight:800;color:#5d4300`;t.textContent=s.lbl;d.appendChild(t)}
-    d.title=({skip:'убран из расчёта — ничего не должен',paid:'оплачено',safe:'деньги в сейфе — забрать',part:'предоплата '+s.lbl,debt:'долг — день оплаты прошёл',wait:'ждём оплату',prom:'оплата перенесена',plan:'впереди — оплаты ещё нет'})[s.k]||'';frag.appendChild(d);
+    d.title=({skip:'оплачено (месяц закрыт вручную)',paid:'оплачено',safe:'деньги в сейфе — забрать',part:'предоплата '+s.lbl,debt:'долг — день оплаты прошёл',wait:'ждём оплату',prom:'оплата перенесена',plan:'впереди — оплаты ещё нет'})[s.k]||'';frag.appendChild(d);
     /* v94: маленькая ⭐ на стыке месяцев убрана — продление видно по прямой границе */
 });
   bar.insertBefore(frag,bar.firstChild);bar.classList.add('has283')}
