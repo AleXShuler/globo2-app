@@ -11663,5 +11663,42 @@ try{
         o.innerHTML=`<div class="c"><h3>${stop?'⛔ Остановлено':'✅ Готово'}</h3><div class="m">Проверено папок: <b>${fo}</b><br>Убрано одинаковых файлов: <b>${tr}</b></div>${names.length?'<div class="s">'+names.slice(0,40).map(n=>'• '+E(n)).join('<br>')+'</div>':''}<button class="cl">Закрыть</button></div>`;o.querySelector('.cl').onclick=close}
       catch(e){o.innerHTML=`<div class="c"><h3>⚠️ Не получилось</h3><div class="m">${String(e&&e.message||e)}</div><button class="cl">Закрыть</button></div>`;o.querySelector('.cl').onclick=close}}};
 }catch(e){console.warn('v207 tidy',e)}})();
+</script><script>/* v210: «⚠️ Несоответствия» — исправить до конца прямо в списке.
+   Кнопки-действия у каждой ошибки (с подтверждением), список обновляется на месте и не прыгает наверх, повторы одной и той же ошибки показываются один раз. */
+(function(){try{
+  const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const M=x=>{try{return money(x)}catch(e){return x+' €'}};const DM=d=>{try{return dmy(d)}catch(e){return d||''}};
+  const isList=m=>m&&/Несоответствия ·/.test((m.querySelector('h4')||{}).textContent||'');
+  const listModal=()=>[...document.querySelectorAll('.mBg')].find(isList);
+  const scroller=m=>{if(!m)return null;const c=[m,...m.querySelectorAll('*')].find(x=>x.scrollHeight>x.clientHeight+20&&/(auto|scroll)/.test(getComputedStyle(x).overflowY));return c||m.firstElementChild||m};
+  let lastY=0,lastAt=0;
+  document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('.mBg');if(isList(m)){const s=scroller(m);lastY=s?s.scrollTop:0;lastAt=Date.now()}},true);
+  /* список всегда открывается там, где вы были (10 минут) */
+  let tries=0;(function wrapL(){const f=window.g2AllChk75;if(!f){if(++tries<60)setTimeout(wrapL,500);return}if(f.__v210)return;
+    const w=function(){const r=f.apply(this,arguments);const y=lastY,ok=Date.now()-lastAt<600000;setTimeout(()=>{const m=listModal();if(!m)return;tidy(m);if(ok&&y){const s=scroller(m);s&&(s.scrollTop=y)}},60);return r};w.__v210=1;window.g2AllChk75=w;try{eval('g2AllChk75=w')}catch(e){}})();
+  function refresh(){const m=listModal();if(m){const s=scroller(m);lastY=s?s.scrollTop:0;lastAt=Date.now();m.remove()}try{window.g2AllChk75()}catch(e){}}
+  const ask=(t,body,ok,fn)=>confirmBox(t,body,ok,()=>{try{fn()}catch(e){toast('Не получилось: '+(e&&e.message||e),5000)}setTimeout(refresh,250)},{cancel:'Нет'});
+  const save=o=>{o.updated=Date.now();saveBooking(o);try{renderCalendar()}catch(e){}};
+  function actions(k,bid){const b=S.bookings[bid];if(!b)return[];const room=(()=>{try{return roomShort(roomById(b.roomId)||{})}catch(e){return''}})();const out=[];let m;
+    if((m=k.match(/^w([wd])-(\d{4}-\d\d)$/))){const per=m[2],lab=m[1]==='w'?'«⏳ Ждём оплату»':'«🔴 Долг»';
+      out.push(['✅ Снять '+lab,()=>ask('Снять отметку?',room+' · месяц '+per+'<br>Месяц оплачен — отметка '+lab+' уберётся.','✅ Да, снять',()=>{const o=clone(S.bookings[bid]);o.g2waitM=Object.assign({},o.g2waitM||{});delete o.g2waitM[per];if(o.g2wait&&o.g2wait.per===per)delete o.g2wait;save(o);try{addLog(o.roomId,o.name,'Снята отметка '+lab+' за '+per+' (оплачено)')}catch(e){}toast('Готово ✓',2000)})])}
+    if((m=k.match(/^cd-([^-]+)-(.+)$/))){const a=S.cobros[m[1]],c=S.cobros[m[2]];
+      [[c,a],[a,c]].forEach(([x,keep])=>{if(!x)return;const nm=M(num(x.amount))+' · '+DM(x.date)+' · '+((typeof PAYM!=='undefined'&&PAYM[x.method])||x.method||'')+(x.docId&&S.docs[x.docId]?' · '+((S.docs[x.docId].kind==='factura'?'Фактура ':'Ресибо ')+(S.docs[x.docId].number||'')):'');
+        out.push(['🗑 Удалить оплату: '+nm,()=>ask('🗑 Удалить эту оплату?',room+'<br><b>'+E(nm)+'</b><br>Остаётся другая оплата'+(keep?': '+E(M(num(keep.amount))+' · '+DM(keep.date)):'')+'.','🗑 Да, удалить',()=>{delCobro(x.id);try{autoColor(x.bookingId)}catch(e){}try{renderCalendar()}catch(e){}toast('Оплата удалена ✓',2500)}),'r'])})}
+    if(/^ct-doc-/.test(k))out.push(['✖ Снять отметку «подписан»',()=>ask('Снять отметку «подписан»?',room+' · '+E(b.name||'')+'<br>Подписанного договора в документах нет. Отметка уберётся, договор можно будет подписать заново.','✖ Да, снять',()=>{const o=clone(S.bookings[bid]);delete o.contractSigned;save(o);try{addLog(o.roomId,o.name,'Снята отметка «договор подписан» (документа нет)')}catch(e){}toast('Готово ✓',2000)})]);
+    if((m=k.match(/^dep-([\d.]+)-([\d.]+)$/))){const paid=num(m[2]);
+      out.push(['🔒 Сделать залог '+M(paid),()=>ask('Изменить залог?',room+'<br>Залог сверху станет <b>'+M(paid)+'</b> (как внесено).','🔒 Да, '+M(paid),()=>{const o=clone(S.bookings[bid]);o.deposit=paid;save(o);try{addLog(o.roomId,o.name,'Залог изменён на '+M(paid)+' (как внесено)')}catch(e){}toast('Залог сохранён ✓',2000)})])}
+    return out}
+  function tidy(m){if(!m||m.__t210)return;m.__t210=1;const seen=new Set();let cnt=0;
+    m.querySelectorAll('[data-k64]').forEach(r=>{const t=(r.querySelector('div')||r).textContent.trim();if(seen.has(t)){r.style.display='none';return}seen.add(t);cnt++;
+      const a=r.querySelector('[data-ack64]');if(!a)return;const k=r.dataset.k64,bid=a.dataset.bid;
+      if(/^dup:/.test(k)){const f=r.querySelector('[data-fix76]');const d=S.docs[k.split(':')[2]];if(f&&d)f.textContent='🗑 Удалить '+(d.kind==='factura'?'фактуру ':'ресибо ')+(d.number||'')}
+      if(!r.querySelector('.q210'))actions(k,bid).forEach(([lab,fn,red])=>{const b=document.createElement('button');b.className='q210';b.textContent=lab;b.style.cssText='min-height:54px;width:100%;font-size:18px;font-weight:800;border:0;border-radius:10px;color:#fff;margin:0 0 8px;background:'+(red?'#c62828':'#2e7d32');b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};a.parentNode.insertBefore(b,a)})});
+    m.querySelectorAll('[data-op75]').forEach(o=>{const g=o.parentNode;if(g&&![...g.querySelectorAll('[data-k64]')].some(r=>r.style.display!=='none'))g.style.display='none'});
+    const h=m.querySelector('h4');if(h)h.textContent='⚠️ Несоответствия · '+cnt}
+  new MutationObserver(()=>{const m=listModal();m&&tidy(m)}).observe(document.body,{childList:true});
+  /* «Посмотрел — убрать» в списке: обновить на месте, без прыжка наверх */
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-ack64]');if(!a)return;const m=a.closest('.mBg');if(!isList(m))return;setTimeout(refresh,400)});
+}catch(e){console.warn('v210',e)}})();
 </script></body>
 </html>
