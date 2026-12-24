@@ -10897,13 +10897,15 @@ window.cpOSM174=async function(e){
     if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise){try{return await nx(C,u,o.method||'GET',o.body,0)}catch(e){console.warn('native http',e);window.__g2hxErr='телефон: '+((e&&(e.message||e.code))||e)}}else{window.__g2hxErr=''}
     let r;try{r=await fetch(u,o.method==='POST'?{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:o.body}:{credentials:'omit',redirect:'follow'})}catch(e){throw new Error((window.__g2hxErr?window.__g2hxErr+' | ':'')+'браузер: '+(e&&e.message||e))}return await r.json()}
   const BRIDGE='https://script.google.com/macros/s/AKfycbxit5-iRYnLFHmq7lSx9tLpsKfH_tQ_Hmoh40JGkLGytEySaOyjtYWQA4-pz8hpIyjBPA/exec';
-  const L={get:k=>{if(k==='url')return BRIDGE;try{return localStorage.getItem('g2sync:'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
+  const OWN=()=>{try{const u=localStorage.getItem('g2sync:url2')||'';return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(u)?u:''}catch(e){return ''}};
+  const L={get:k=>{if(k==='url')return OWN()||BRIDGE;try{return localStorage.getItem('g2sync:'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
   const ts=x=>Number(x&&(x.updated||x.created||x.at||x.ts))||0;
   const same=(a,b)=>{try{return JSON.stringify(a)===JSON.stringify(b)}catch(e){return false}};
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let busy=false;
   async function run(manual){
     const url=L.get('url'),key=L.get('key');if(!url||!key){if(manual)dlg();return}
+    if(OWN()){if(manual)toast('Своё приложение: связь с ГЛОБО 2 Claude выключена. Google Диск и почта работают.',4500);return}
     if(busy)return;busy=true;window.__g2syncBusy=1;let perr='';
     try{
       if(manual)toast('🔄 Синхронизация…',2500);
@@ -10936,12 +10938,12 @@ window.cpOSM174=async function(e){
       <label class="mf"><span style="font-size:17px">Ключ моста</span><input id="sK" value="${esc(L.get('key'))}" placeholder="из журнала скрипта (setup)"></label>
       <p style="font-size:16px">Последняя: <b>${when(+L.get('last'))}</b><br>${esc(L.get('res')||'')}</p>
       <div class="mbtns" style="flex-wrap:wrap;gap:8px"><button data-close style="font-size:19px">Закрыть</button><button id="sChk" style="font-size:19px">✓ Проверить и сохранить</button><button id="sGo" style="font-size:19px;background:#2e7d32;color:#fff">🔄 Синхронизировать сейчас</button></div>`,{onMount:(el,c)=>{
-      const save=()=>{try{const ou=(localStorage.getItem('g2sync:url')||'');if(ou&&ou!==BRIDGE)console.warn('old url',ou)}catch(e){}L.set('url',BRIDGE);L.set('key',el.querySelector('#sK').value.replace(/\s+/g,''))};
-      el.querySelector('#sChk').onclick=async()=>{let fx='';try{const ou=localStorage.getItem('g2sync:url')||'';if(ou&&ou!==BRIDGE)fx=' (адрес был другой — исправлен)'}catch(e){}save();try{const u=L.get('url');const j=await hx(u+(u.includes('?')?'&':'?')+'op=ping&key='+encodeURIComponent(L.get('key')));toast(j.ok?'✓ Мост работает — сохранено'+fx:'⚠ '+(j.error||'нет ответа'),4000)}catch(e){toast('⚠ Мост не отвечает: '+(e&&e.message||e),6000)}};
+      const save=()=>{try{const ou=(localStorage.getItem('g2sync:url')||'');if(ou&&ou!==BRIDGE)console.warn('old url',ou)}catch(e){}if(!OWN())L.set('url',BRIDGE);L.set('key',el.querySelector('#sK').value.replace(/\s+/g,''))};
+      el.querySelector('#sChk').onclick=async()=>{let fx='';try{const ou=localStorage.getItem('g2sync:url')||'';if(ou&&ou!==BRIDGE&&!OWN())fx=' (адрес был другой — исправлен)'}catch(e){}save();try{const u=L.get('url');const j=await hx(u+(u.includes('?')?'&':'?')+'op=ping&key='+encodeURIComponent(L.get('key')));toast(j.ok?'✓ Мост работает — сохранено'+fx:'⚠ '+(j.error||'нет ответа'),4000)}catch(e){toast('⚠ Мост не отвечает: '+(e&&e.message||e),6000)}};
       el.querySelector('#sGo').onclick=()=>{save();c();run(true)};
     }});
   }
-  window.g2SyncDialog=dlg;window.g2SyncRun=run;window.__g2hx=hx;window.__g2br=()=>({url:L.get('url'),key:L.get('key')});
+  window.g2SyncDialog=dlg;window.g2SyncRun=run;window.__g2hx=hx;window.__g2claudeLink=()=>!OWN();window.__g2connect=async code=>{let o;try{let s=String(code||'').replace(/\s+/g,'');s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';o=JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){throw new Error('Код не распознан — скопируйте его целиком из письма')}if(!o||!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(o.u||'')||!o.k)throw new Error('В коде нет адреса или ключа');const j=await hx(o.u+'?op=ping&key='+encodeURIComponent(o.k));if(!j||!j.ok)throw new Error((j&&j.error)||'мост не ответил');try{localStorage.setItem('g2sync:url2',o.u);localStorage.setItem('g2sync:key',o.k)}catch(e){}return j};window.__g2br=()=>({url:L.get('url'),key:L.get('key')});
   setTimeout(()=>run(false),12000);
   setInterval(()=>run(false),60*60*1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(+L.get('last')||0)>60*60*1000)run(false)});
@@ -11367,5 +11369,121 @@ try{
   try{const T0=toast;const w=function(m,...r){return T0.call(this,phoneMsg(m),...r)};window.toast=w;eval('toast=w')}catch(e){}
   new MutationObserver(ms=>{for(const mu of ms)for(const nd of mu.addedNodes){if(nd.nodeType!==1)continue;const w=document.createTreeWalker(nd,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode())){if(/открыто в Claude|работает в Claude или на сайте/.test(x.nodeValue))x.nodeValue=phoneMsg(x.nodeValue)}}}).observe(document.body,{childList:true,subtree:true});
 }catch(e){console.warn('v202',e)}})();
+</script><script>/* v204 — «🚀 Мой бизнес»: мастер настройки своего приложения (для нового владельца и для изменений).
+   1 Компания · 2 Дома и комнаты · 3 Google (свой Диск и почта по коду подключения) · 4 Папки на Google Диске.
+   Всё крупно; каждое изменение — с подтверждением. */
+(function(){try{
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TEMPLATE_URL=''; /* ссылка на шаблон «Мой Google» — ставится при выпуске для покупателей */
+  const css=document.createElement('style');css.textContent=`
+#biz204{position:fixed;inset:0;z-index:2147482000;background:#f4f6f8;color:#111;overflow:auto;font:19px/1.4 system-ui,sans-serif;padding:0 0 60px}
+#biz204 .top{position:sticky;top:0;background:#2b4d6b;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:2}
+#biz204 .top b{flex:1;font-size:23px}#biz204 .top button{background:#fff;color:#2b4d6b;border:0;border-radius:12px;font-size:18px;font-weight:800;padding:10px 14px}
+#biz204 .tabs{display:flex;gap:6px;padding:10px;overflow:auto;background:#fff;position:sticky;top:58px;z-index:1}
+#biz204 .tabs button{flex:none;border:2px solid #2b4d6b;background:#fff;color:#2b4d6b;border-radius:14px;font-size:18px;font-weight:800;padding:10px 14px}
+#biz204 .tabs button.on{background:#2b4d6b;color:#fff}
+#biz204 .card{background:#fff;border-radius:16px;margin:12px;padding:14px;box-shadow:0 1px 3px #0002}
+#biz204 h3{margin:0 0 8px;font-size:22px}#biz204 label{display:block;font-weight:800;margin:12px 0 4px}
+#biz204 input{display:block;width:100%;box-sizing:border-box;font-size:21px;padding:12px;border:2px solid #9aa5b1;border-radius:12px}
+#biz204 textarea{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:2px solid #9aa5b1;border-radius:12px;min-height:90px}
+#biz204 .bb{display:block;width:100%;min-height:62px;margin:12px 0 0;border:0;border-radius:16px;font-size:21px;font-weight:800;color:#fff;background:#2e7d32}
+#biz204 .bb.b2{background:#1a73e8}#biz204 .bb.w{background:#fff;color:#0C447C;border:3px solid #1a73e8}
+#biz204 .house{border:3px solid #c6d3e0;border-radius:16px;padding:10px;margin:10px 0}
+#biz204 .house b{font-size:21px}#biz204 .rm204{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef1f4;font-size:19px}
+#biz204 .rm204 span{flex:1}#biz204 .rm204 button{border:2px solid #e0a39d;background:#fff;color:#a3231a;border-radius:12px;font-size:17px;padding:8px 10px}
+#biz204 .ok{background:#e8f6ec;color:#1e6b33;border-radius:12px;padding:10px;font-weight:800}
+#biz204 .warn{background:#fff4d6;border-radius:12px;padding:10px;font-size:17px}
+#biz204 .r204{display:flex;gap:8px;height:auto}#biz204 .r204>div{flex:1}`;document.head.appendChild(css);
+
+  const ask=(title,text,yes,fn)=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML=`<div style="background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;font:19px/1.4 system-ui"><div style="font-size:23px;font-weight:900;margin-bottom:8px">${E(title)}</div><div style="margin-bottom:6px">${text}</div>
+      <button id="qy" style="display:block;width:100%;min-height:62px;border:0;border-radius:16px;background:#2e7d32;color:#fff;font-size:21px;font-weight:800;margin-top:10px">${E(yes)}</button>
+      <button id="qn" style="display:block;width:100%;min-height:56px;border:3px solid #9aa5b1;border-radius:16px;background:#fff;font-size:20px;font-weight:800;margin-top:10px">Нет</button></div>`;
+    document.body.appendChild(d);d.querySelector('#qy').onclick=()=>{d.remove();fn()};d.querySelector('#qn').onclick=()=>d.remove()};
+  const wait=t=>{let w=document.getElementById('biz204w');if(!t){w&&w.remove();return}if(!w){w=document.createElement('div');w.id='biz204w';w.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(10,20,30,.6);display:flex;align-items:center;justify-content:center';document.body.appendChild(w)}
+    w.innerHTML=`<div style="background:#fff;border:4px solid #f0b400;border-radius:22px;padding:26px;text-align:center;font:900 23px system-ui;max-width:320px"><div style="font-size:60px">⏳</div>${E(t)}<div style="font:600 16px system-ui;color:#55606b;margin-top:8px">Подождите, не закрывайте приложение</div></div>`};
+  const save=()=>{S.meta.updated=Date.now();try{saveMeta()}catch(e){try{persist('meta',S.meta)}catch(x){}}};
+  const comp=()=>{S.meta.settings=S.meta.settings||{};return S.meta.settings.company=S.meta.settings.company||{}};
+  const rooms=()=>S.meta.rooms=S.meta.rooms||[];
+  function houses(){const H=[];let cur={id:'',name:'Без дома',rooms:[],sep:null};H.push(cur);for(const r of rooms()){if(r.sep){cur={id:r.id,name:r.label||'Дом',rooms:[],sep:r};H.push(cur)}else cur.rooms.push(r)}return H.filter(h=>h.sep||h.rooms.length)}
+  const code=r=>String(r.label||'').split(/[.\s]/)[0];
+  const busyRoom=id=>Object.values(S.bookings||{}).some(b=>b&&b.roomId===id);
+
+  let tab=1,ov=null;
+  function open(t){tab=t||tab;if(!ov){ov=document.createElement('div');ov.id='biz204';document.body.appendChild(ov)}draw()}
+  function close(){ov&&ov.remove();ov=null;try{renderCalendar()}catch(e){}}
+  function draw(){
+    const T=[[1,'1 · Компания'],[2,'2 · Дома и комнаты'],[3,'3 · Google'],[4,'4 · Папки на Диске']];
+    ov.innerHTML=`<div class="top"><b>🚀 Мой бизнес</b><button id="bx">✕ Закрыть</button></div>
+      <div class="tabs">${T.map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>${tab===1?t1():tab===2?t2():tab===3?t3():t4()}`;
+    ov.querySelector('#bx').onclick=close;ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
+    (tab===1?w1:tab===2?w2:tab===3?w3:w4)()}
+  /* 1 — компания */
+  const F1=[['name','Имя / название компании (как в фактуре)'],['nif','NIF / NIE / CIF'],['address','Адрес (улица, номер)'],['cp','Почтовый индекс'],['city','Город'],['country','Страна'],['phone','Телефон (WhatsApp)'],['email','Почта для документов'],['iban','IBAN (для оплаты)']];
+  function t1(){const c=comp();return `<div class="card"><h3>Ваши данные</h3><div class="warn">Эти данные попадают в фактуры, ресибо, проформы и договоры.</div>${F1.map(([k,l])=>`<label>${l}</label><input data-c="${k}" value="${E(c[k])}">`).join('')}<button class="bb" id="s1">💾 Сохранить данные</button><button class="bb w" id="n1">Далее → Дома и комнаты</button></div>`}
+  function w1(){ov.querySelector('#s1').onclick=()=>{const v={};ov.querySelectorAll('[data-c]').forEach(i=>v[i.dataset.c]=i.value.trim());
+      ask('Сохранить данные компании?',E(v.name||'')+(v.nif?' · '+E(v.nif):''),'💾 Да, сохранить',()=>{Object.assign(comp(),v);save();toast('✓ Данные сохранены',2500);draw()})};
+    ov.querySelector('#n1').onclick=()=>{tab=2;draw()}}
+  /* 2 — дома и комнаты */
+  function t2(){const H=houses();return `<div class="card"><h3>Ваши дома и комнаты</h3>${H.map(h=>`<div class="house"><b>🏠 ${E(h.name)}</b>${h.sep&&h.sep.address?`<div style="font-size:16px;color:#55606b">${E(h.sep.address)} · ${E(h.sep.cp||'')} ${E(h.sep.city||'')}</div>`:''}
+      ${h.rooms.map(r=>`<div class="rm204"><span><b>${E(code(r))}</b> · ${E(r.price||0)} €</span><button data-del="${E(r.id)}">🗑</button></div>`).join('')||'<div style="color:#55606b">Комнат пока нет</div>'}
+      ${h.sep?`<div class="r204"><div><label>Код комнаты</label><input data-rc="${E(h.id)}" placeholder="H5"></div><div><label>Цена, €</label><input data-rp="${E(h.id)}" inputmode="numeric" placeholder="450"></div></div><button class="bb b2" data-add="${E(h.id)}">➕ Добавить комнату в «${E(h.name)}»</button>`:''}</div>`).join('')}</div>
+      <div class="card"><h3>➕ Новый дом</h3><label>Название дома</label><input id="hn" placeholder="Храм"><label>Адрес (улица, номер)</label><input id="ha"><div class="r204"><div><label>Индекс</label><input id="hc" inputmode="numeric"></div><div><label>Город</label><input id="hy"></div></div><button class="bb" id="hAdd">➕ Добавить дом</button></div>
+      <div class="card"><button class="bb w" id="n2">Далее → Google</button></div>`}
+  function w2(){
+    ov.querySelector('#hAdd').onclick=()=>{const n=ov.querySelector('#hn').value.trim();if(!n){toast('Впишите название дома',3000);return}
+      const h={id:uid(),label:n,sep:true,price:0,address:ov.querySelector('#ha').value.trim(),cp:ov.querySelector('#hc').value.trim(),city:ov.querySelector('#hy').value.trim()};
+      ask('Добавить дом?',E(n)+(h.address?'<br>'+E(h.address):''),'➕ Да, добавить',()=>{rooms().push(h);save();toast('✓ Дом добавлен',2500);draw()})};
+    ov.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const hid=b.dataset.add;const c=(ov.querySelector(`[data-rc="${hid}"]`).value||'').trim().toUpperCase();const p=+(ov.querySelector(`[data-rp="${hid}"]`).value||0);
+      if(!c){toast('Впишите код комнаты, например H5',3000);return}
+      if(rooms().some(r=>!r.sep&&code(r).toUpperCase()===c)){toast('Комната '+c+' уже есть',3500);return}
+      const R=rooms();const hi=R.findIndex(r=>r.id===hid);const hs=R[hi];let at=hi+1;while(at<R.length&&!R[at].sep)at++;
+      const r={id:uid(),label:c+'. '+p+'€',price:p,sep:false,address:hs.address||'',city:hs.city||'',cp:hs.cp||''};
+      ask('Добавить комнату?',`<b>${E(c)}</b> · ${p} € · дом «${E(hs.label)}»`,'➕ Да, добавить',()=>{R.splice(at,0,r);save();toast('✓ Комната '+c+' добавлена',2500);draw()})});
+    ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;const r=rooms().find(x=>x.id===id);if(!r)return;
+      if(busyRoom(id)){toast('В комнате '+code(r)+' есть брони — сначала уберите их',4500);return}
+      ask('Удалить комнату?',`<b>${E(code(r))}</b> — броней нет. Можно будет добавить снова.`,'🗑 Да, удалить',()=>{S.meta.rooms=rooms().filter(x=>x.id!==id);save();toast('Комната удалена',2500);draw()})});
+    ov.querySelector('#n2').onclick=()=>{tab=3;draw()}}
+  /* 3 — Google */
+  function t3(){const br=window.__g2br?window.__g2br():{};const app=!!window.__g2app;const link=window.__g2claudeLink?window.__g2claudeLink():true;
+    return `<div class="card"><h3>Ваш Google: Диск, почта, документы</h3>
+      ${!app?'<div class="ok">✓ Здесь (в Claude) Google Диск и почта подключены через Claude.</div>':br.key?`<div class="ok">✓ Google подключён${link?' (мост владельца, связь с ГЛОБО 2 Claude включена)':' (ваш собственный Google)'}</div><button class="bb w" id="gT">🔎 Проверить связь</button>`:'<div class="warn">Google ещё не подключён: документы не сохранятся на Диск, письма не отправятся.</div>'}
+      ${app?`<h3 style="margin-top:16px">Подключить свой Google</h3>
+      <ol style="font-size:18px;padding-left:22px;margin:6px 0">
+       <li>На компьютере откройте шаблон «Мой Google»${TEMPLATE_URL?` (<a href="${E(TEMPLATE_URL)}" target="_blank">ссылка</a>)`:' (ссылку даёт продавец приложения)'} → вверху «Создать копию».</li>
+       <li>Функция <b>setup</b> → «Выполнить» → «Проверить разрешения» → ваш аккаунт → «Дополнительные настройки» → «Перейти на страницу…» → «Выбрать все» → «Продолжить».</li>
+       <li>«Начать развёртывание» → «Новое развёртывание» → «Веб-приложение» → «Выполнять как: я», «Доступ: все» → «Начать развёртывание».</li>
+       <li>Функция <b>connect</b> → «Выполнить». На вашу почту придёт письмо «ГЛОБО 2 — код подключения».</li>
+       <li>Скопируйте код из письма и вставьте сюда.</li></ol>
+      <label>Код подключения</label><textarea id="gC" placeholder="вставьте код из письма"></textarea>
+      <button class="bb" id="gGo">🔗 Подключить мой Google</button>`:''}
+      <button class="bb w" id="n3">Далее → Папки на Диске</button></div>`}
+  function w3(){const g=ov.querySelector('#gGo');g&&(g.onclick=()=>{const c=ov.querySelector('#gC').value.trim();if(!c){toast('Вставьте код из письма',3000);return}
+      ask('Подключить ваш Google?','Документы и письма этого приложения будут идти через ваш Google. Связь с ГЛОБО 2 Claude отключится.','🔗 Да, подключить',async()=>{wait('Проверяю код…');try{await window.__g2connect(c);wait('');toast('✓ Ваш Google подключён',3500);draw()}catch(e){wait('');toast('⚠ '+(e&&e.message||e),6000)}})});
+    const t=ov.querySelector('#gT');t&&(t.onclick=async()=>{wait('Проверяю связь…');try{const r=await window.__g2mcp.callTool('Google Drive','search_files',{query:"trashed = false",pageSize:1});wait('');toast('✓ Google Диск отвечает',3000)}catch(e){wait('');toast('⚠ '+(e&&e.message||e),6000)}});
+    ov.querySelector('#n3').onclick=()=>{tab=4;draw()}}
+  /* 4 — папки на Диске */
+  function t4(){const d=(S.meta.settings||{}).drive||{};const have=!!(d.root171||(d.folders&&Object.keys(d.folders).length>3));
+    return `<div class="card"><h3>Папки на Google Диске</h3>
+      ${have?'<div class="ok">✓ Папки уже настроены — новые документы ложатся в них.</div>':'<div class="warn">Папок ещё нет.</div>'}
+      <p style="font-size:18px">Приложение создаст: «ГЛОБО — ${E(comp().name||'моя компания')}» → «Клиенты» → папка каждого дома (там папки клиентов «комната · ИМЯ»). Фактуры, ресибо и расходы — по месяцам там же.</p>
+      ${have?'':'<button class="bb" id="fGo">📁 Создать папки на Google Диске</button>'}
+      <button class="bb w" id="fx">✓ Готово</button></div>`}
+  function w4(){const f=ov.querySelector('#fGo');f&&(f.onclick=()=>{if(!MCP){toast('Сначала подключите Google (шаг 3)',4000);return}
+      const H=houses().filter(h=>h.sep);
+      ask('Создать папки на Диске?',`Будет создано: «ГЛОБО — ${E(comp().name||'моя компания')}», «Клиенты» и ${H.length} папк(и) домов.`,'📁 Да, создать',async()=>{
+        wait('Создаю папки на Google Диске…');
+        try{const mk=async(title,parentId)=>{const a={title,contentMimeType:'application/vnd.google-apps.folder'};if(parentId)a.parentId=parentId;const r=await MCP.callTool('Google Drive','create_file',a);const id=r&&r.payload&&r.payload.id;if(!id)throw new Error('папка не создана');return id};
+          const root=await mk('ГЛОБО — '+(comp().name||'моя компания'));const cl=await mk('Клиенты',root);const map={};
+          for(const h of H){const id=await mk(h.name,cl);const k=(h.rooms[0]?code(h.rooms[0]):h.name).charAt(0).toUpperCase();if(k&&!map[k])map[k]=id}
+          const d=S.meta.settings.drive=S.meta.settings.drive||{};d.root171=cl;d.g2root=root;d.house171=Object.assign({},d.house171||{},map);save();wait('');toast('✓ Папки созданы на Google Диске',3500);draw()}
+        catch(e){wait('');toast('⚠ Папки: '+(e&&e.message||e),6000)}})});
+    ov.querySelector('#fx').onclick=close}
+
+  window.g2Business=open;
+  const addMenu=()=>{try{if(typeof MENU!=='undefined'&&!MENU.__biz204){MENU.unshift(['biz','🚀 Мой бизнес — настройка',()=>open(1)]);MENU.__biz204=1;return}}catch(e){}setTimeout(addMenu,1500)};setTimeout(addMenu,2500);
+  /* первый запуск у нового владельца (телефон): нет компании и нет комнат — открыть мастер */
+  setTimeout(()=>{try{if(window.__g2app&&!(comp().name)&&!rooms().filter(r=>!r.sep).length)open(1)}catch(e){}},7000);
+}catch(e){console.warn('v204',e)}})();
 </script></body>
 </html>
