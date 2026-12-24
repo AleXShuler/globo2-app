@@ -10885,6 +10885,9 @@ window.cpOSM174=async function(e){
    Ничего не удаляется. Ключ и адрес моста вписывает владелец (хранятся только в телефоне). */
 (function(){try{
   if(!window.__g2app)return;
+  async function hx(u,o){o=o||{};const C=window.Capacitor;
+    if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise){try{const r=await C.nativePromise('CapacitorHttp','request',{url:u,method:o.method||'GET',headers:{'Content-Type':'text/plain;charset=utf-8'},data:o.body,responseType:'text',connectTimeout:30000,readTimeout:60000});let d=r&&r.data;if(typeof d==='string')d=JSON.parse(d);return d}catch(e){console.warn('native http',e)}}
+    const r=await fetch(u,o.method==='POST'?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:o.body}:{});return await r.json()}
   const BRIDGE='https://script.google.com/macros/s/AKfycbxit5-iRYnLFHmq7lSx9tLpsKfH_tQ_Hmoh40JGkLGytEySaOyjtYWQA4-pz8hpIyjBPA/exec';
   const L={get:k=>{try{return localStorage.getItem('g2sync:'+k)||(k==='url'?BRIDGE:'')}catch(e){return k==='url'?BRIDGE:''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
   const ts=x=>Number(x&&(x.updated||x.created||x.at||x.ts))||0;
@@ -10896,7 +10899,7 @@ window.cpOSM174=async function(e){
     if(busy)return;busy=true;
     try{
       if(manual)toast('🔄 Синхронизация…',2500);
-      const r=await fetch(url+(url.includes('?')?'&':'?')+'op=get&key='+encodeURIComponent(key));const j=await r.json();
+      const j=await hx(url+(url.includes('?')?'&':'?')+'op=get&key='+encodeURIComponent(key));
       if(!j.ok)throw new Error(j.error||'мост не ответил');
       const loc=allLocalDocs();let n=0,kept=0;
       for(const [id,cd] of Object.entries(j.docs||{})){
@@ -10908,7 +10911,7 @@ window.cpOSM174=async function(e){
         applyDoc(id,cd);persist(id,cd);n++;
       }
       /* отдать данные телефона (задача Claude перенесёт то, что здесь новее) */
-      let sent=0;try{const all=allLocalDocs();try{if(window.__g2ui){const u=__g2ui.doc();if(u.updated)all['x-ui']=u}}catch(e){}const r2=await fetch(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});const j2=await r2.json();if(j2.ok)sent=j2.n||0}catch(e){console.warn('sync put',e)}
+      let sent=0;try{const all=allLocalDocs();try{if(window.__g2ui){const u=__g2ui.doc();if(u.updated)all['x-ui']=u}}catch(e){}const j2=await hx(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});if(j2.ok)sent=j2.n||0}catch(e){console.warn('sync put',e)}
       L.set('last',String(Date.now()));L.set('claudeAt',String(j.at||''));L.set('res',`из Claude: ${n} · в Claude отдано: ${sent}${kept?' · в телефоне новее: '+kept:''}`);
       try{refreshUI()}catch(e){}
       if(manual||n)toast(`🔄 Синхронизировано: из Claude обновлено ${n}`,3500);
@@ -10924,7 +10927,7 @@ window.cpOSM174=async function(e){
       <p style="font-size:16px">Последняя: <b>${when(+L.get('last'))}</b><br>${esc(L.get('res')||'')}</p>
       <div class="mbtns" style="flex-wrap:wrap;gap:8px"><button data-close style="font-size:19px">Закрыть</button><button id="sChk" style="font-size:19px">✓ Проверить и сохранить</button><button id="sGo" style="font-size:19px;background:#2e7d32;color:#fff">🔄 Синхронизировать сейчас</button></div>`,{onMount:(el,c)=>{
       const save=()=>{L.set('url',el.querySelector('#sU').value.replace(/\s+/g,''));L.set('key',el.querySelector('#sK').value.replace(/\s+/g,''))};
-      el.querySelector('#sChk').onclick=async()=>{save();try{const u=L.get('url');const r=await fetch(u+(u.includes('?')?'&':'?')+'op=ping&key='+encodeURIComponent(L.get('key')));const j=await r.json();toast(j.ok?'✓ Мост работает — сохранено':'⚠ '+(j.error||'нет ответа'),4000)}catch(e){toast('⚠ Мост не отвечает: проверьте адрес',4000)}};
+      el.querySelector('#sChk').onclick=async()=>{save();try{const u=L.get('url');const j=await hx(u+(u.includes('?')?'&':'?')+'op=ping&key='+encodeURIComponent(L.get('key')));toast(j.ok?'✓ Мост работает — сохранено':'⚠ '+(j.error||'нет ответа'),4000)}catch(e){toast('⚠ Мост не отвечает: '+(e&&e.message||e),6000)}};
       el.querySelector('#sGo').onclick=()=>{save();c();run(true)};
     }});
   }
