@@ -11361,14 +11361,27 @@ try{
     try{Object.values((S.meta.settings.drive||{}).folders||{}).forEach(id=>id&&s.add(id))}catch(e){}
     if(s.size!==n0)localStorage.setItem(CK,JSON.stringify([...s].slice(-8000)))}catch(e){}};
   setTimeout(markOwn,6000);setInterval(markOwn,60000);
+  /* v207: в телефоне Диск и почта — ТОЛЬКО по нажатию. Фоновые задачи (проверка почты, порядок на Диске, поиск файлов) сами не запускаются — это вешало приложение. */
+  let uTap=0,chainEnd=0,chainT0=0,chainN=0,stopUntil=0;
+  const isOv=t=>{try{return !!(t&&t.closest&&t.closest('#bigWait,#rbBusy,#scBusy'))}catch(e){return false}};
+  document.addEventListener('pointerdown',e=>{if(!isOv(e.target)){uTap=Date.now()}},true);
+  window.__g2stopMcp=(min)=>{stopUntil=Date.now()+(min||10)*60000;chainEnd=0;uTap=0};
+  const allow=()=>{const now=Date.now();if(now<stopUntil)return false;
+    if(uTap&&now-uTap<12000&&uTap>chainT0){chainT0=uTap;chainN=0}
+    if(!chainT0||now-chainT0>90000)return false;
+    if(now-uTap<12000||now-chainEnd<5000){if(++chainN>40)return false;return true}
+    return false};
   const shim={callTool:async(server,tool,args)=>{
+    if(!allow()){window.__g2skip=(window.__g2skip||0)+1;throw{code:'tool_error',gated:true,message:'Фоновая работа с Google в телефоне выключена — только по нажатию кнопки'}}
+    try{return await shim.__call(server,tool,args)}finally{chainEnd=Date.now()}},__bridge:1,
+  __call:async(server,tool,args)=>{
     if(server==='Google Drive'&&tool==='create_file'){const k=keyOf(args);const c=SEEN.get(k);if(c&&Date.now()-c.t<15*60000)return{payload:c.p};
       const now=Date.now();burst=burst.filter(x=>now-x<60000);if(burst.length>=15){if(now-warned>60000){warned=now;try{toast('⏸ Слишком много сохранений на Диск подряд — пауза 1 минута',4000)}catch(e){}}throw{code:'tool_error',message:'пауза: много сохранений подряд'}}burst.push(now)}
     const br=window.__g2br&&window.__g2br();if(!br||!br.key)throw{code:'server_not_connected',message:'Мост Google не настроен: Меню → Резервная копия → Синхронизация с Claude'};
     let j;try{j=await window.__g2hx(br.url,{method:'POST',body:JSON.stringify({op:'mcp',key:br.key,server,tool,args:args||{}})})}catch(e){throw{code:'tool_error',message:'Нет связи с мостом Google: '+(e&&e.message||e)}}
     if(!j||!j.ok)throw{code:'tool_error',message:(j&&j.error)||'мост не ответил'};
     if(server==='Google Drive'&&tool==='create_file'&&j.payload&&j.payload.id){SEEN.set(keyOf(args),{t:Date.now(),p:j.payload});try{const CK='g2:created';const s=new Set(JSON.parse(localStorage.getItem(CK)||'[]'));s.add(j.payload.id);localStorage.setItem(CK,JSON.stringify([...s].slice(-8000)))}catch(e){}}
-    return{payload:j.payload}},__bridge:1};
+    return{payload:j.payload}}};
   window.__g2mcp=shim;
   /* копии данных «ГЛОБО2-копия-…» (для архивного ГЛОБО 3) в телефоне сами не выгружаются — это и вешало приложение (20 частей подряд); только по нажатию кнопки */
   let lastTap=0;document.addEventListener('pointerdown',()=>{lastTap=Date.now()},true);
@@ -11580,5 +11593,17 @@ try{
   setTimeout(()=>run(false),20000);
   const addMenu=()=>{try{if(typeof MENU!=='undefined'&&!MENU.__dup206){MENU.push(['dup','🧹 Найти и убрать повторы',()=>run(true)]);MENU.__dup206=1;return}}catch(e){}setTimeout(addMenu,1500)};setTimeout(addMenu,2600);
 }catch(e){console.warn('v206',e)}})();
+</script><script>/* v207: телефон — кнопка «⛔ Остановить» в окне ожидания; без всплывающих сообщений о пропущенной фоновой работе */
+(function(){try{
+  if(!window.__g2app)return;
+  try{const T0=toast;const w=function(m,...r){if(/только по нажатию|пропущен — только/.test(String(m||'')))return;return T0.call(this,m,...r)};window.toast=w;eval('toast=w')}catch(e){}
+  const st=document.createElement('style');st.textContent='#bigWait .bw207{display:block;width:100%;margin-top:12px;min-height:58px;font-size:20px;font-weight:800;border:0;border-radius:14px;background:#c62828;color:#fff}';document.head.appendChild(st);
+  const add=()=>{const b=document.getElementById('bigWait');if(!b||b.querySelector('.bw207'))return;const c=b.querySelector('.bwC')||b;
+    const x=document.createElement('button');x.className='bw207';x.textContent='⛔ Остановить';
+    x.onclick=ev=>{ev.stopPropagation();try{window.__g2stopMcp&&window.__g2stopMcp(10)}catch(e){}try{BUSY.n=0;BUSY.sticky='';clearInterval(BUSY.timer);BUSY.timer=null;const r=document.getElementById('rbBusy');r&&r.remove()}catch(e){}
+      b.remove();document.body.classList.remove('bwOn');try{toast('⛔ Остановлено. Google Диск и почта — на 10 минут на паузе. Данные в телефоне сохранены.',5000)}catch(e){}};
+    c.appendChild(x)};
+  new MutationObserver(add).observe(document.body,{childList:true});
+}catch(e){console.warn('v207',e)}})();
 </script></body>
 </html>
