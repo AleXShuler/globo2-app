@@ -10904,7 +10904,7 @@ window.cpOSM174=async function(e){
   let busy=false;
   async function run(manual){
     const url=L.get('url'),key=L.get('key');if(!url||!key){if(manual)dlg();return}
-    if(busy)return;busy=true;
+    if(busy)return;busy=true;window.__g2syncBusy=1;let perr='';
     try{
       if(manual)toast('🔄 Синхронизация…',2500);
       const j=await hx(url+(url.includes('?')?'&':'?')+'op=get&key='+encodeURIComponent(key));
@@ -10919,12 +10919,12 @@ window.cpOSM174=async function(e){
         applyDoc(id,cd);persist(id,cd);n++;
       }
       /* отдать данные телефона (задача Claude перенесёт то, что здесь новее) */
-      let sent=0;try{const all=allLocalDocs();try{if(window.__g2ui){const u=__g2ui.doc();if(u.updated)all['x-ui']=u}}catch(e){}const j2=await hx(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});if(j2.ok)sent=j2.n||0}catch(e){console.warn('sync put',e)}
-      L.set('last',String(Date.now()));L.set('claudeAt',String(j.at||''));L.set('res',`из Claude: ${n} · в Claude отдано: ${sent}${kept?' · в телефоне новее: '+kept:''}`);
+      let sent=0;try{const all=allLocalDocs();try{if(window.__g2ui){const u=__g2ui.doc();if(u.updated)all['x-ui']=u}}catch(e){}const j2=await hx(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});if(j2.ok)sent=j2.n||0;else perr=j2.error||'не принято'}catch(e){console.warn('sync put',e);perr=e.message||String(e)}
+      L.set('last',String(Date.now()));L.set('claudeAt',String(j.at||''));L.set('res',`из Claude: ${n} · в Claude отдано: ${sent}${kept?' · в телефоне новее: '+kept:''}${perr?' · ⚠ отправка: '+perr:''}`);
       try{refreshUI()}catch(e){}
       if(manual||n)toast(`🔄 Синхронизировано: из Claude обновлено ${n}`,3500);
     }catch(e){L.set('res','⚠ '+(e.message||e));if(manual)toast('⚠ Синхронизация: '+(e.message||e),5000)}
-    finally{busy=false}
+    finally{busy=false;window.__g2syncBusy=0;if(window.__g2uiReload){window.__g2uiReload=0;setTimeout(()=>location.reload(),1500)}}
   }
   function when(ms){if(!ms)return 'ещё не было';const d=new Date(+ms);return d.toLocaleDateString('ru-RU')+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
   function dlg(){
@@ -11051,7 +11051,7 @@ try{
   LS.setItem=function(k,v){const r=rawSet(k,v);try{if(!applying&&KEYS.includes(k)){rawSet(atK(k),String(Date.now()));push()}}catch(e){}return r};
   function apply(d){if(!d||!d.keys)return 0;let n=0,look=0;applying=1;try{for(const k of KEYS){const x=d.keys[k];if(!x||x.v==null)continue;const my=+rawGet(atK(k))||0;
       if((+x.at||0)>my&&rawGet(k)!==x.v){rawSet(k,x.v);rawSet(atK(k),String(x.at));n++;if(k!=='g2:bb95'&&k!=='g2:ana')look++}}}finally{applying=0}
-    if(look){try{if(!sessionStorage.getItem('g2ui:rl')){sessionStorage.setItem('g2ui:rl','1');setTimeout(()=>location.reload(),400)}}catch(e){}}
+    if(look){try{if(!sessionStorage.getItem('g2ui:rl')){sessionStorage.setItem('g2ui:rl','1');if(window.__g2syncBusy){window.__g2uiReload=1}else setTimeout(()=>location.reload(),400)}}catch(e){}}
     else if(n){try{refreshUI()}catch(e){}}
     return n}
   /* Claude — образец: при первом запуске помечаем текущий вид как действующий */
