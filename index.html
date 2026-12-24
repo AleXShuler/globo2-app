@@ -11351,12 +11351,28 @@ try{
 
   /* ---------- (1) Google Диск и Gmail в телефоне через мост ---------- */
   if(!window.__g2app)return;
+  /* защита от повторов: одинаковый файл (имя+папка) за 15 минут не создаётся второй раз; не больше 15 новых файлов в минуту */
+  const SEEN=new Map();let burst=[];let warned=0;
+  const keyOf=a=>String((a&&a.title)||'')+'|'+String((a&&a.parentId)||'')+'|'+String((a&&a.contentMimeType)||'');
+  /* файлы из ГЛОБО 2 Claude — тоже «свои» (иначе защита не даёт ссылки и перемещения, и приложение повторяет попытки) */
+  const markOwn=()=>{try{const CK='g2:created';const s=new Set(JSON.parse(localStorage.getItem(CK)||'[]'));const n0=s.size;
+    const add=o=>{if(!o)return;['drive','drive2'].forEach(k=>{if(o[k]&&o[k].id)s.add(o[k].id)});if(o.lnk&&o.lnk.file)s.add(o.lnk.file)};
+    Object.values(S.docs||{}).forEach(add);Object.values(S.photos||{}).forEach(add);Object.values(S.gastos||{}).forEach(add);
+    try{Object.values((S.meta.settings.drive||{}).folders||{}).forEach(id=>id&&s.add(id))}catch(e){}
+    if(s.size!==n0)localStorage.setItem(CK,JSON.stringify([...s].slice(-8000)))}catch(e){}};
+  setTimeout(markOwn,6000);setInterval(markOwn,60000);
   const shim={callTool:async(server,tool,args)=>{
+    if(server==='Google Drive'&&tool==='create_file'){const k=keyOf(args);const c=SEEN.get(k);if(c&&Date.now()-c.t<15*60000)return{payload:c.p};
+      const now=Date.now();burst=burst.filter(x=>now-x<60000);if(burst.length>=15){if(now-warned>60000){warned=now;try{toast('⏸ Слишком много сохранений на Диск подряд — пауза 1 минута',4000)}catch(e){}}throw{code:'tool_error',message:'пауза: много сохранений подряд'}}burst.push(now)}
     const br=window.__g2br&&window.__g2br();if(!br||!br.key)throw{code:'server_not_connected',message:'Мост Google не настроен: Меню → Резервная копия → Синхронизация с Claude'};
     let j;try{j=await window.__g2hx(br.url,{method:'POST',body:JSON.stringify({op:'mcp',key:br.key,server,tool,args:args||{}})})}catch(e){throw{code:'tool_error',message:'Нет связи с мостом Google: '+(e&&e.message||e)}}
     if(!j||!j.ok)throw{code:'tool_error',message:(j&&j.error)||'мост не ответил'};
+    if(server==='Google Drive'&&tool==='create_file'&&j.payload&&j.payload.id){SEEN.set(keyOf(args),{t:Date.now(),p:j.payload});try{const CK='g2:created';const s=new Set(JSON.parse(localStorage.getItem(CK)||'[]'));s.add(j.payload.id);localStorage.setItem(CK,JSON.stringify([...s].slice(-8000)))}catch(e){}}
     return{payload:j.payload}},__bridge:1};
   window.__g2mcp=shim;
+  /* копии данных «ГЛОБО2-копия-…» (для архивного ГЛОБО 3) в телефоне сами не выгружаются — это и вешало приложение (20 частей подряд); только по нажатию кнопки */
+  let lastTap=0;document.addEventListener('pointerdown',()=>{lastTap=Date.now()},true);
+  try{const DU=driveUpload;const OKS={};const w=async function(name){const m=String(name||'').match(/^ГЛОБО2-копия-(.+?)-часть-(\d+)/);if(m){if(OKS[m[1]]==null)OKS[m[1]]=Date.now()-lastTap<4000;if(!OKS[m[1]])return{id:'',url:'',name,at:Date.now(),skipped:1}}return DU.apply(this,arguments)};window.driveUpload=w;eval('driveUpload=w')}catch(e){console.warn('v202 bak',e)}
   const put=()=>{try{const br=window.__g2br&&window.__g2br();if(!br||!br.key)return;if(!MCP)eval('MCP=window.__g2mcp')}catch(e){}};
   put();let k=0;const iv=setInterval(()=>{put();if(++k>40)clearInterval(iv)},500);
   /* в телефоне не показывать «работает только в Claude», если мост подключён */
