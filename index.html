@@ -10752,11 +10752,11 @@ setTimeout(function tryMeta(){try{if(typeof DB==='undefined'||!DB.coll||!DB.coll
 }catch(e){console.warn('v170',e)}})();
 </script><script>/* v171: «Готово» = сохранено, без окна шагов; папки клиентов на Диске: Клиенты / дом / «комната · ИМЯ» */
 (function(){
- const ROOT171='';
- const HOUSE171={B:'',P:'',H:'',M:''};
+ const ROOT171='17sMvIFSnVYyZrNsQ5eZb0UpYLtfqIpbx';
+ const HOUSE171={B:'1QTaYSPF5dXTf-qBKlg-kt6R-kOL_KW-l',P:'1sljFA_t1ALrvVTPLp7oqFU1Vk16CETF6',H:'1ZSfA7YDLVjsgdxlYUeks8vUNPvpy_fCD',M:'16OuMbEKifQ-bn_ma5KNca_9irwYv_UoY'};
  const room171=b=>{try{return String(roomShort(roomById(b.roomId)||{})||'').trim()}catch(e){return ''}};
  const name171=b=>{const r=room171(b);const n=String(b.name||'').replace(/\s+/g,' ').trim().toUpperCase();return (r?r+' · ':'')+(n||'БЕЗ ИМЕНИ')};
- const house171=b=>{const r=room171(b).toUpperCase();const k=r.charAt(0);return HOUSE171[k]||ROOT171};
+ const house171=b=>{const r=room171(b).toUpperCase();const k=r.charAt(0);let H={},R='';try{const d=S.meta.settings.drive;H=d.house171||{};R=d.root171||''}catch(e){}return HOUSE171[k]||H[k]||ROOT171||R};
 
  /* 1. Окно «Клиент добавлен» с шагами больше не открывается: «Готово» = сохранено */
  window.v6Next=v6Next=function(id,src,prev){
