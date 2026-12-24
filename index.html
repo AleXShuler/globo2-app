@@ -10913,13 +10913,15 @@ window.cpOSM174=async function(e){
       for(const [id,cd] of Object.entries(j.docs||{})){
         if(!cd||/^r-/.test(id))continue;const ld=loc[id];
         if(id==='x-ui'){try{n+=window.__g2ui?__g2ui.apply(cd):0}catch(e){}continue}
+        if(id==='x-del'){try{n+=window.__g2del?__g2del.merge(cd):0}catch(e){}continue}
+        try{if(window.__g2del&&__g2del.dead(id,ts(cd)))continue}catch(e){}
         if(id==='meta'){if(!same(cd,ld)&&ts(cd)>ts(ld)){S.meta=mergeMeta(cd);persist('meta',S.meta);n++}else if(ld&&ts(ld)>ts(cd))kept++;continue}
         if(ld&&same(cd,ld))continue;
         if(ld&&ts(ld)>ts(cd)){kept++;continue}      /* в телефоне новее — оставить, уйдёт в Claude */
         applyDoc(id,cd);persist(id,cd);n++;
       }
       /* отдать данные телефона (задача Claude перенесёт то, что здесь новее) */
-      let sent=0;try{const all=allLocalDocs();try{if(window.__g2ui){const u=__g2ui.doc();if(u.updated)all['x-ui']=u}}catch(e){}const j2=await hx(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});if(j2.ok)sent=j2.n||0;else perr=j2.error||'не принято'}catch(e){console.warn('sync put',e);perr=e.message||String(e)}
+      let sent=0;try{const all=allLocalDocs();try{if(window.__g2ui){const u=__g2ui.doc();if(u.updated)all['x-ui']=u}}catch(e){}try{if(window.__g2del){const x=__g2del.doc();if(x.updated)all['x-del']=x}}catch(e){}const j2=await hx(url,{method:'POST',body:JSON.stringify({op:'put',key,at:Date.now(),docs:all})});if(j2.ok)sent=j2.n||0;else perr=j2.error||'не принято'}catch(e){console.warn('sync put',e);perr=e.message||String(e)}
       L.set('last',String(Date.now()));L.set('claudeAt',String(j.at||''));L.set('res',`из Claude: ${n} · в Claude отдано: ${sent}${kept?' · в телефоне новее: '+kept:''}${perr?' · ⚠ отправка: '+perr:''}`);
       try{refreshUI()}catch(e){}
       if(manual||n)toast(`🔄 Синхронизировано: из Claude обновлено ${n}`,3500);
@@ -10939,7 +10941,7 @@ window.cpOSM174=async function(e){
       el.querySelector('#sGo').onclick=()=>{save();c();run(true)};
     }});
   }
-  window.g2SyncDialog=dlg;window.g2SyncRun=run;
+  window.g2SyncDialog=dlg;window.g2SyncRun=run;window.__g2hx=hx;window.__g2br=()=>({url:L.get('url'),key:L.get('key')});
   setTimeout(()=>run(false),12000);
   setInterval(()=>run(false),60*60*1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(+L.get('last')||0)>60*60*1000)run(false)});
@@ -11317,5 +11319,53 @@ try{
   window.addEventListener('storage',e=>{if(e.key===KEY)draw(true)});
   const _set=localStorage.setItem.bind(localStorage);
 }catch(e){console.warn('v199 trash',e)}})();
+</script><script>/* v202 — (1) Google Диск и Gmail в телефонном приложении через мост Google владельца:
+   те же команды, что у ГЛОБО 2 в Claude → файлы в тех же папках, ссылки на PDF, ссылка на подпись клиенту, письма.
+   (4) Удаления переходят между телефоном и Claude: удалённое не возвращается синхронизацией (документ «x-del»). */
+(function(){try{
+  /* ---------- (4) удаления: x-del = {ids:{"b-…":время удаления}, updated} — в телефоне и в Claude ---------- */
+  const XK='g2:xdel';
+  const tsOf=x=>Number(x&&(x.updated||x.created||x.at||x.ts))||0;
+  let X=(()=>{try{return JSON.parse(localStorage.getItem(XK)||'')}catch(e){return null}})()||{ids:{},updated:0};
+  const keep=()=>{try{const c=Date.now()-120*864e5;for(const k in X.ids)if(X.ids[k]<c)delete X.ids[k];localStorage.setItem(XK,JSON.stringify(X))}catch(e){}};
+  const push=()=>{keep();try{if(typeof cloudWrite==='function')cloudWrite('x-del',JSON.parse(JSON.stringify(X)))}catch(e){}};
+  const localDoc=id=>{try{return allLocalDocs()[id]}catch(e){return null}};
+  function killLocal(id){
+    try{
+      if(id.startsWith('b-')){const b=S.bookings[id.slice(2)];if(!b)return 0;window.__xdelApplying=1;try{delBooking(id.slice(2))}finally{window.__xdelApplying=0}return 1}
+      const map={'d-':'docs','p-':'photos','c-':'clients','m-':'cobros','g-':'gastos'};const k=id.slice(0,2);if(!map[k])return 0;
+      const coll=S[map[k]];if(!coll||!coll[id.slice(2)])return 0;delete coll[id.slice(2)];window.__xdelApplying=1;try{persist(id,null)}finally{window.__xdelApplying=0}return 1}catch(e){console.warn('xdel kill',e);return 0}}
+  function applyAll(){let n=0;for(const id in X.ids){const d=localDoc(id);if(d&&tsOf(d)<=X.ids[id])n+=killLocal(id)}if(n){try{renderCalendar()}catch(e){}}return n}
+  window.__g2del={
+    doc:()=>JSON.parse(JSON.stringify(X)),
+    dead:(id,t)=>!!(X.ids[id]&&t<=X.ids[id]),
+    merge:cd=>{let ch=0;const ids=(cd&&cd.ids)||{};for(const k in ids){if(!X.ids[k]||ids[k]>X.ids[k]){X.ids[k]=ids[k];ch++}}if(ch){X.updated=Math.max(X.updated||0,cd.updated||0,Date.now());keep()}return applyAll()+ch},
+    forget:id=>{if(X.ids[id]){delete X.ids[id];X.updated=Date.now();push()}}
+  };
+  /* любое удаление брони/документа запоминается (кроме удалений, пришедших синхронизацией) */
+  try{const P0=persist;const w=function(k,v){try{if(v==null&&!window.__xdelApplying&&/^(b|d|p|c|m|g)-/.test(String(k))){X.ids[k]=Date.now();X.updated=Date.now();setTimeout(push,800)}else if(v!=null&&X.ids[k]&&tsOf(v)>X.ids[k]){delete X.ids[k];X.updated=Date.now();setTimeout(push,800)}}catch(e){}return P0.apply(this,arguments)};window.persist=w;eval('persist=w')}catch(e){console.warn('xdel persist',e)}
+  /* при открытии: прочитать x-del из базы (туда его кладёт синхронизация) и применить */
+  setTimeout(async()=>{try{if(!DB.coll)return;const g=await DB.coll.doc('x-del').get();const d=g&&(g.data?g.data():g);if(d&&d.ids)window.__g2del.merge(d)}catch(e){console.warn('xdel load',e)}},9000);
+
+  /* ---------- (1) Google Диск и Gmail в телефоне через мост ---------- */
+  if(!window.__g2app)return;
+  const shim={callTool:async(server,tool,args)=>{
+    const br=window.__g2br&&window.__g2br();if(!br||!br.key)throw{code:'server_not_connected',message:'Мост Google не настроен: Меню → Резервная копия → Синхронизация с Claude'};
+    let j;try{j=await window.__g2hx(br.url,{method:'POST',body:JSON.stringify({op:'mcp',key:br.key,server,tool,args:args||{}})})}catch(e){throw{code:'tool_error',message:'Нет связи с мостом Google: '+(e&&e.message||e)}}
+    if(!j||!j.ok)throw{code:'tool_error',message:(j&&j.error)||'мост не ответил'};
+    return{payload:j.payload}},__bridge:1};
+  window.__g2mcp=shim;
+  const put=()=>{try{const br=window.__g2br&&window.__g2br();if(!br||!br.key)return;if(!MCP)eval('MCP=window.__g2mcp')}catch(e){}};
+  put();let k=0;const iv=setInterval(()=>{put();if(++k>40)clearInterval(iv)},500);
+  /* в телефоне не показывать «работает только в Claude», если мост подключён */
+  const phoneMsg=m=>{m=String(m||'');if(!/открыто в Claude|подключение в Claude|работает в Claude или на сайте/.test(m))return m;
+    const has=!!(window.__g2br&&window.__g2br().key);
+    if(/Вопрос|вопрос|Распознавание работает в Claude или/.test(m))return '💡 В телефоне вопросы помощнику — с ключом Claude API: Меню → ☁️ Аккаунт и база → 🔑 Ключ. Чтение документов работает и без ключа.';
+    if(/Распознавание/.test(m))return '📖 Чтение документов в телефоне работает бесплатно (камера → «Скан»).';
+    if(has){put();return '⏳ Подключаю Google Диск и почту… нажмите ещё раз через 2 секунды'}
+    return '🔗 Подключите мост Google: Меню → Резервная копия → «🔄 Синхронизация с Claude» → ключ → «Проверить и сохранить»'};
+  try{const T0=toast;const w=function(m,...r){return T0.call(this,phoneMsg(m),...r)};window.toast=w;eval('toast=w')}catch(e){}
+  new MutationObserver(ms=>{for(const mu of ms)for(const nd of mu.addedNodes){if(nd.nodeType!==1)continue;const w=document.createTreeWalker(nd,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode())){if(/открыто в Claude|работает в Claude или на сайте/.test(x.nodeValue))x.nodeValue=phoneMsg(x.nodeValue)}}}).observe(document.body,{childList:true,subtree:true});
+}catch(e){console.warn('v202',e)}})();
 </script></body>
 </html>
