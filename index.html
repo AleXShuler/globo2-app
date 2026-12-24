@@ -11276,5 +11276,40 @@ try{
   const put=()=>{try{window.idScan=scan196;eval('idScan=scan196')}catch(e){}};
   put();setTimeout(put,3000);setTimeout(put,10000);
 }catch(e){console.warn('v196 scan',e)}})();
+</script><script>/* v199 — «🗑 Удалённые клиенты»: внизу календаря — последние удалённые брони с кнопкой «↩ Восстановить» (с документами и фото).
+   Плюс «🔄 Вернуть из копии Claude» в телефоне — если удалено на другом устройстве. */
+(function(){try{
+  const KEY='rb:trash253',DAYS=30;
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>x&&x.b&&Date.now()-x.at<DAYS*864e5)}catch(e){return[]}};
+  const room=b=>{let r='';try{r=roomShort(b.roomId)||''}catch(e){}if(!r){try{const m=(S.meta.rooms||[]).find(x=>x.id===b.roomId);r=m?String(m.label||'').split(/[.\s]/)[0]:''}catch(e){}}return r||'—'};
+  const d=s=>{try{return dmy(s)}catch(e){return s||''}};
+  const css=document.createElement('style');css.textContent=`
+#tr199{position:sticky;left:8px;width:calc(100vw - 16px);box-sizing:border-box;margin:18px 8px 90px;padding:14px;border:3px solid #e0a39d;border-radius:18px;background:#fff8f7;font-size:18px}
+#tr199 h3{margin:0 0 8px;font-size:22px;color:#8e2a2a}
+#tr199 .it{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#tr199 .it b{font-size:19px}#tr199 .it .s{color:#5b6672;font-size:16px;margin:3px 0 8px}
+#tr199 button{display:block;width:100%;min-height:58px;border:0;border-radius:14px;font-size:19px;font-weight:800;color:#fff;background:#2e7d32;margin-top:6px}
+#tr199 button.w{background:#fff;color:#0C447C;border:3px solid #1a73e8}`;document.head.appendChild(css);
+  function html(){const L=load();
+    return `<h3>🗑 Удалённые клиенты</h3>${L.length?'<div style="font-size:16px;color:#5b6672">Удалили случайно — нажмите «↩ Восстановить». Бронь вернётся с документами и фото. Хранятся '+DAYS+' дней.</div>':'<div style="font-size:16px;color:#5b6672">Удалённых нет.</div>'}
+      ${L.slice(0,3).map(x=>`<div class="it"><b>${E(room(x.b))} · ${E(x.b.name||'без клиента')}</b><div class="s">${E(d(x.b.start))} → ${E(d(x.b.end))} · удалено ${E(new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${x.ph&&x.ph.length?' · документов/фото: '+x.ph.length:''}</div><button data-r199="${E(x.b.id)}">↩ Восстановить</button></div>`).join('')}
+      ${L.length>3?`<button class="w" data-all199>Все удалённые (${L.length})</button>`:''}
+      ${window.__g2app&&window.g2SyncRun?'<button class="w" data-cl199>🔄 Вернуть удалённое из копии Claude</button>':''}`}
+  function hook(box){
+    box.querySelectorAll('[data-r199]').forEach(b=>b.onclick=()=>{const id=b.dataset.r199;const x=load().find(t=>t.b.id===id);if(!x)return;
+      confirmBox('Восстановить клиента?',`<b>${E(room(x.b))} · ${E(x.b.name||'')}</b><br>${E(d(x.b.start))} → ${E(d(x.b.end))}<br>Бронь вернётся в календарь с документами и фото.`,'↩ Да, восстановить',()=>{try{window.trashRestore253&&trashRestore253(id)}catch(e){toast('Не восстановлено: '+(e&&e.message||e),5000)}draw(true)},{cancel:'Нет'})});
+    const a=box.querySelector('[data-all199]');a&&(a.onclick=()=>{try{trashScreen()}catch(e){toast('Меню → 🗑 Корзина броней')}});
+    const c=box.querySelector('[data-cl199]');c&&(c.onclick=()=>confirmBox('Вернуть из копии Claude?','Клиенты и документы, которых нет в телефоне, вернутся из копии ГЛОБО 2 в Claude. Ваши изменения в телефоне не пропадут.','🔄 Да, вернуть',()=>{toast('⏳ Синхронизация… подождите',3000);try{g2SyncRun(true)}catch(e){toast('Не получилось: '+(e&&e.message||e),5000)}},{cancel:'Нет'}))}
+  let last='';
+  function draw(force){const sc=document.getElementById('calScroll');if(!sc)return;let box=document.getElementById('tr199');
+    const h=html();if(box&&box.parentNode===sc&&!force&&h===last)return;
+    if(!box){box=document.createElement('div');box.id='tr199'}
+    if(box.parentNode!==sc)sc.appendChild(box);
+    if(force||h!==last){box.innerHTML=h;last=h;hook(box)}}
+  setInterval(()=>draw(false),3000);setTimeout(()=>draw(true),2500);
+  window.addEventListener('storage',e=>{if(e.key===KEY)draw(true)});
+  const _set=localStorage.setItem.bind(localStorage);
+}catch(e){console.warn('v199 trash',e)}})();
 </script></body>
 </html>
