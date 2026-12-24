@@ -11094,6 +11094,11 @@ try{
 #sc196w i{display:block;font-size:64px;font-style:normal}#sc196w small{display:block;font-size:17px;font-weight:600;color:#55606b;margin-top:8px}`;
   document.head.appendChild(css);
 
+  const ask=(title,text,yes,fn,no)=>{const d=document.createElement('div');d.id='sc196q';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML=`<div style="background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;font:19px/1.4 system-ui"><div style="font-size:24px;font-weight:900;margin-bottom:8px">${E(title)}</div><div style="font-size:19px;margin-bottom:8px">${E(text)}</div>
+      <button id="qy" style="display:block;width:100%;min-height:64px;border:0;border-radius:16px;background:#2e7d32;color:#fff;font-size:21px;font-weight:800;margin-top:10px">${E(yes)}</button>
+      <button id="qn" style="display:block;width:100%;min-height:58px;border:3px solid #9aa5b1;border-radius:16px;background:#fff;color:#333;font-size:20px;font-weight:800;margin-top:10px">${E(no||'Нет')}</button></div>`;
+    document.body.appendChild(d);d.querySelector('#qy').onclick=()=>{d.remove();fn()};d.querySelector('#qn').onclick=()=>d.remove()};
   let wT=null;
   const waitOn=t=>{let w=document.getElementById('sc196w');if(!w){w=document.createElement('div');w.id='sc196w';w.innerHTML='<div><i>⏳</i><span></span><small></small></div>';document.body.appendChild(w)}
     w.querySelector('span').textContent=t;const t0=Date.now();clearInterval(wT);const s=w.querySelector('small');s.textContent='Прошло: 0 с · не закрывайте приложение';
@@ -11128,6 +11133,14 @@ try{
   const NATC={ESP:'ESPAÑA',MAR:'MARRUECOS',ITA:'ITALIA',FRA:'FRANCIA',PRT:'PORTUGAL',POL:'POLONIA',ROU:'RUMANÍA',UKR:'UCRANIA',COL:'COLOMBIA',VEN:'VENEZUELA',CUB:'CUBA',ECU:'ECUADOR',ARG:'ARGENTINA',DEU:'ALEMANIA',D:'ALEMANIA',GBR:'REINO UNIDO',IRL:'IRLANDA',RUS:'RUSIA',BLR:'BIELORRUSIA',ALB:'ALBANIA',LVA:'LETONIA',LTU:'LITUANIA',EST:'ESTONIA',BRA:'BRASIL',PER:'PERÚ',BOL:'BOLIVIA',DOM:'REP. DOMINICANA',SEN:'SENEGAL',DZA:'ARGELIA',TUN:'TÚNEZ',EGY:'EGIPTO',CHN:'CHINA',IND:'INDIA',PAK:'PAKISTÁN',BGD:'BANGLADÉS',NLD:'PAÍSES BAJOS',BEL:'BÉLGICA',CHE:'SUIZA',AUT:'AUSTRIA',BGR:'BULGARIA',GEO:'GEORGIA',ARM:'ARMENIA',MDA:'MOLDAVIA',NGA:'NIGERIA',GMB:'GAMBIA',GHA:'GHANA',MLI:'MALÍ',GIN:'GUINEA',CMR:'CAMERÚN',CRI:'COSTA RICA',URY:'URUGUAY',CHL:'CHILE',MEX:'MÉXICO',HND:'HONDURAS',NIC:'NICARAGUA',SLV:'EL SALVADOR',GTM:'GUATEMALA',PRY:'PARAGUAY',SWE:'SUECIA',NOR:'NORUEGA',DNK:'DINAMARCA',FIN:'FINLANDIA',CZE:'CHEQUIA',SVK:'ESLOVAQUIA',HUN:'HUNGRÍA',GRC:'GRECIA',TUR:'TURQUÍA',SRB:'SERBIA',HRV:'CROACIA',KAZ:'KAZAJISTÁN',USA:'EE. UU.',CAN:'CANADÁ',PHL:'FILIPINAS'};
   const fx=s=>s.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2');
   const yy=(s,fut)=>{const y=+s.slice(0,2),n=new Date().getFullYear()%100;return (fut?2000+y:(y>n?1900+y:2000+y))+'-'+s.slice(2,4)+'-'+s.slice(4,6)};
+  /* населённые пункты Тенерифе и Канар: индекс, муниципалитет — для исправления ошибок чтения и поиска индекса без интернета */
+  const TOWNS=[['ADEJE','38670','ADEJE'],['ARMEÑIME','38679','ADEJE'],['LA CALETA','38679','ADEJE'],['FAÑABE','38670','ADEJE'],['COSTA ADEJE','__G2P54__','ADEJE'],['PLAYA DE LAS AMERICAS','__G2P54__','ARONA'],['CALLAO SALVAJE','__G2P53__','ADEJE'],['TIJOCO','38677','ADEJE'],['LOS CRISTIANOS','38650','ARONA'],['ARONA','38640','ARONA'],['CHAYOFA','38652','ARONA'],['VALLE SAN LORENZO','38627','ARONA'],['LAS GALLETAS','38631','ARONA'],['EL FRAILE','38632','ARONA'],['GUAZA','38632','ARONA'],['PALM-MAR','38632','ARONA'],['CABO BLANCO','38626','ARONA'],['BUZANADA','38627','ARONA'],['SAN ISIDRO','38611','GRANADILLA DE ABONA'],['EL MEDANO','38612','GRANADILLA DE ABONA'],['GRANADILLA DE ABONA','38600','GRANADILLA DE ABONA'],['SAN MIGUEL DE ABONA','38620','SAN MIGUEL DE ABONA'],['LAS CHAFIRAS','38639','SAN MIGUEL DE ABONA'],['GUIA DE ISORA','38680','GUIA DE ISORA'],['PLAYA SAN JUAN','38687','GUIA DE ISORA'],['ALCALA','38686','GUIA DE ISORA'],['PUERTO DE SANTIAGO','38683','SANTIAGO DEL TEIDE'],['LOS GIGANTES','38683','SANTIAGO DEL TEIDE'],['SANTIAGO DEL TEIDE','38690','SANTIAGO DEL TEIDE'],['VILAFLOR','38613','VILAFLOR'],['ARICO','38580','ARICO'],['FASNIA','38570','FASNIA'],['GUIMAR','38500','GUIMAR'],['ARAFO','38550','ARAFO'],['CANDELARIA','38530','CANDELARIA'],['EL ROSARIO','38290','EL ROSARIO'],['SANTA CRUZ DE TENERIFE','38001','SANTA CRUZ DE TENERIFE'],['LA LAGUNA','38200','SAN CRISTOBAL DE LA LAGUNA'],['TEGUESTE','38280','TEGUESTE'],['TACORONTE','38350','TACORONTE'],['EL SAUZAL','38360','EL SAUZAL'],['LA MATANZA','38370','LA MATANZA DE ACENTEJO'],['LA VICTORIA','38380','LA VICTORIA DE ACENTEJO'],['SANTA URSULA','38390','SANTA URSULA'],['LA OROTAVA','38300','LA OROTAVA'],['PUERTO DE LA CRUZ','38400','PUERTO DE LA CRUZ'],['LOS REALEJOS','38410','LOS REALEJOS'],['SAN JUAN DE LA RAMBLA','38420','SAN JUAN DE LA RAMBLA'],['ICOD DE LOS VINOS','38430','ICOD DE LOS VINOS'],['GARACHICO','38450','GARACHICO'],['BUENAVISTA DEL NORTE','38480','BUENAVISTA DEL NORTE'],['LOS SILOS','38470','LOS SILOS'],['EL TANQUE','38435','EL TANQUE'],['LA GUANCHA','38440','LA GUANCHA'],['LAS PALMAS DE GRAN CANARIA','35001','LAS PALMAS DE GRAN CANARIA']];
+  const nz=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z]/g,'');
+  const lev=(a,b)=>{const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+  function townOf(s){const q=nz(s);if(q.length<3)return null;let best=null;
+    for(const tw of TOWNS){for(const name of [tw[0],tw[0]+tw[2]]){const nm=nz(name);let d=lev(q,nm)/Math.max(nm.length,q.length);if(q.includes(nm)&&nm.length>=5)d=Math.min(d,.05);if(!best||d<best.d)best={d,tw}}}
+    return best&&best.d<=.34?best.tw:null}
+
   function parse196(text){
     const T=String(text||''),U=T.toUpperCase(),o={};
     const L=U.split(/\n/).map(l=>l.replace(/\s+/g,'').replace(/[«‹(\[{]/g,'<').replace(/K(?=<)/g,'<'));
@@ -11146,11 +11159,19 @@ try{
     if(!o.apellidos){const a=after(/APELLIDOS?|SURNAME/i);if(a&&!/NOMBRE|NAME/i.test(a))o.apellidos=a}
     if(!o.nombre){const a=after(/^NOMBRE|\bNOMBRE\b|GIVEN NAME/i);if(a&&!/APELLIDO|SEXO|NACIONAL/i.test(a))o.nombre=a}
     if(!o.nat){const a=after(/NACIONALIDAD|NATIONALITY/i);if(a&&/^[A-ZÁÉÍÓÚÑ .]{3,}$/i.test(a))o.nat=NATC[a.toUpperCase()]||a.toUpperCase()}
-    const di=lines.findIndex(l=>/DOMICILIO|DIRECCI[OÓ]N|ADDRESS/i.test(l));
-    if(di>=0){const same=lines[di].replace(/.*(DOMICILIO|DIRECCI[OÓ]N|ADDRESS)[\s:]*/i,'').trim();const nx=(same.length>3?[same]:[]).concat(lines.slice(di+1,di+5)).filter(l=>!/LUGAR|NACIMIENTO|HIJ[OA]|EQUIPO|EXPEDI|<</i.test(l));
-      if(nx[0])o.street=nx[0];const cpl=nx.find(l=>/\b\d{5}\b/.test(l));if(cpl){o.cp=cpl.match(/\b(\d{5})\b/)[1];const rest=cpl.replace(o.cp,'').replace(/^[\s,\-]+/,'').trim();if(rest&&cpl!==nx[0])o.city=rest}
-      const rest=nx.slice(1).filter(l=>l!==cpl&&!/^\d+$/.test(l));if(!o.city&&rest[0])o.city=rest[0];const pv=rest.find(l=>/\(.+\)/.test(l)||/TENERIFE|PALMAS|MADRID|BARCELONA|M[AÁ]LAGA|SEVILLA|VALENCIA|ALICANTE|MURCIA/i.test(l));
-      if(pv){const mm=pv.match(/\(([^)]+)\)/);o.prov=(mm?mm[1]:pv).trim();if(o.city===pv&&mm)o.city=pv.replace(/\(.*\)/,'').trim()}}
+    const LBL=/OBSERVACION|REMARK|FECHA|DATE|LUGAR|PLACE|ADDRESS|DOMICILIO|EMISI|ISSUE|NACIMIENTO|BIRTH|NOMBRE|APELLIDO|SURNAME|NACIONALIDAD|NATIONALITY|SEXO|VALIDEZ|EXPIRY|PERMISO|PERMIT|RESIDENCIA|TRABAJAR|PERSONAL|EQUIPO|HIJO|<</i;
+    const ST=/\b(C\/|CL\.?|CALLE|CLLE|AVDA\.?|AVENIDA|AV\.|PLAZA|PZA\.?|CTRA\.?|CARRETERA|CAMINO|URB\.?|URBANIZACI[OÓ]N|PASEO|P[ºO]\.?|TRAVES[IÍ]A|RAMBLA|RONDA|GLORIETA|POL[IÍ]GONO|BARRIO|EDIF\.?|RESIDENCIAL)\b/i;
+    const si=lines.findIndex(l=>ST.test(l)&&!LBL.test(l)&&/[A-Z]{3,}/i.test(l));
+    if(si>=0){let st=lines[si].replace(/^.*?\b(CALLE|C\/|AVENIDA|AVDA\.?|PLAZA|CTRA\.?|CARRETERA|CAMINO|URB\.?|PASEO|TRAVES[IÍ]A|RAMBLA|RONDA)/i,'$1').replace(/\bCL\.?J?A?\s+(?=CALLE)/i,'').trim();o.street=st;
+      const nx=lines.slice(si+1,si+6).filter(l=>!LBL.test(l)&&/[A-ZÁÉÍÓÚÑ]{3,}/i.test(l));
+      const cpl=lines.slice(si,si+6).find(l=>/\b(0[1-9]|[1-4]\d|5[0-2])\d{3}\b/.test(l));if(cpl)o.cp=cpl.match(/\b(\d{5})\b/)[1];
+      const prov=nx.find(l=>/SANTA\s*CRUZ|CRUZ|TENER|PALMAS|MADRID|BARCELONA|M[AÁ]LAGA|SEVILLA|VALENCIA|ALICANTE|MURCIA|\(.+\)/i.test(l));
+      const city=nx.find(l=>l!==prov);
+      let tw=null;for(const l of nx){if(l===prov)continue;tw=townOf(l);if(tw)break}
+      if(tw){o.city=tw[0]+(tw[2]!==tw[0]?', '+tw[2]:'');o.cp=o.cp||tw[1];o.muni=tw[2];if(!prov)o.prov=/^35/.test(tw[1])?'LAS PALMAS':'SANTA CRUZ DE TENERIFE'}
+      else if(city){let c=city.replace(/[^A-ZÁÉÍÓÚÑ ,\-]/gi,' ').replace(/\s+/g,' ').trim();if(/,/.test(c))c=c.split(',').map(x=>x.trim()).filter(Boolean).pop();o.city=c}
+      if(prov){const mm=prov.match(/\(([^)]+)\)/);o.prov=mm?mm[1].trim():(/CRUZ|TENER/i.test(prov)?'SANTA CRUZ DE TENERIFE':/PALMAS/i.test(prov)?'LAS PALMAS':prov.replace(/[^A-ZÁÉÍÓÚÑ ]/gi,' ').replace(/\s+/g,' ').trim())}
+      o._addrSure=1}
     if(!o.birth||!o.expiry){const ds=[...T.matchAll(/\b(\d{2})[\s.\/\-](\d{2})[\s.\/\-](\d{4})\b/g)].map(m=>m[3]+'-'+m[2]+'-'+m[1]).filter(d=>+d.slice(5,7)<=12);
       const now=new Date().toISOString().slice(0,10);if(!o.birth){const b=ds.filter(d=>d<now&&+d.slice(0,4)<new Date().getFullYear()-15).sort()[0];if(b)o.birth=b}if(!o.expiry){const e=ds.filter(d=>d>now).sort().pop();if(e)o.expiry=e}}
     return o}
@@ -11169,10 +11190,14 @@ try{
       const d=r&&r.data;return typeof d==='string'?JSON.parse(d):d}
     const r=await fetch(url,{headers:{'Accept':'application/json'}});return r.json()}
   async function findCp(street,city,prov){
+    const tw=townOf(city);if(tw&&!street)return{cp:tw[1],city:tw[0],prov:/^35/.test(tw[1])?'LAS PALMAS':'SANTA CRUZ DE TENERIFE',exact:false};
+    let lastErr='';
     const clean=s=>String(s||'').replace(/\b(C\/|CL\.?|CALLE)\s*/i,'Calle ').replace(/\b(AV\.?|AVDA\.?)\s+/i,'Avenida ').replace(/\s+/g,' ').trim();
     const qs=[[clean(street),city,prov,'España'],[clean(street).replace(/[,\s]+\d+.*$/,''),city,'España'],[city,prov,'España']].map(a=>a.filter(Boolean).join(', ')).filter(q=>q.length>3);
     for(const q of qs){try{const j=await httpJson('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=3&countrycodes=es&accept-language=es&q='+encodeURIComponent(q));
-      const h=(j||[]).find(x=>x.address&&x.address.postcode);if(h){const a=h.address;return{cp:String(a.postcode).slice(0,5),city:a.city||a.town||a.village||a.municipality||'',prov:a.province||a.state||'',exact:q===qs[0]}}}catch(e){console.warn('cp',e)}}
+      const h=(j||[]).find(x=>x.address&&x.address.postcode);if(h){const a=h.address;return{cp:String(a.postcode).slice(0,5),city:a.city||a.town||a.village||a.municipality||'',prov:a.province||a.state||'',exact:q===qs[0]}}}catch(e){console.warn('cp',e);lastErr=e&&e.message||String(e)}}
+    if(tw)return{cp:tw[1],city:tw[0],prov:/^35/.test(tw[1])?'LAS PALMAS':'SANTA CRUZ DE TENERIFE',exact:false};
+    if(lastErr)toast('Интернет-поиск индекса: '+lastErr,4000);
     return null}
 
   const PROMPT=`На фото — документ, удостоверяющий личность (DNI, NIE, TIE, паспорт), 1 или 2 стороны. Прочитай всё, включая строки <<< и адрес (DOMICILIO).
@@ -11185,6 +11210,8 @@ try{
       let d;try{d=await s.json(PROMPT,{images:imgs})}catch(e){const r=await s(PROMPT,{images:imgs});const m=String(r.text||'').match(/\{[\s\S]*\}/);d=m?JSON.parse(m[0]):{}}
       for(const k in o)if(d&&d[k]!=null&&String(d[k]).trim())o[k]=String(d[k]).trim()}}catch(e){console.warn('sample',e)}
     const all=(texts||[]).join('\n')+'\n'+(window.__g2lastOcr||'');const p=parse196(all);
+    if(p._addrSure){['street','city','prov'].forEach(k=>{if(p[k])o[k]=p[k]});if(p.cp)o.cp=p.cp}
+    ['street','city','prov'].forEach(k=>{if(o[k]&&(/OBSERVACION|REMARK|FECHA|DATE|LUGAR|PLACE|ADDRESS/i.test(o[k])))o[k]='';o[k]=String(o[k]||'').replace(/^\d{1,2}\s+\d{1,2}\s+\d{4}\s*/,'').trim()});
     for(const k in o)if(!o[k]&&p[k])o[k]=p[k];
     if(o.docType==='Otro'&&p.docType)o.docType=p.docType;
     o._text=all;return o}
@@ -11193,8 +11220,8 @@ try{
     let files=[],texts=[],data=null,ocr='';
     const ov=document.createElement('div');ov.id='sc196';document.body.appendChild(ov);
     const close=()=>{waitOff();ov.remove()};
-    const thumbs=(rot)=>`<div class="ph">${files.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}" style="width:150px;height:auto;max-height:150px"><span>${i===0?'Сторона 1':'Сторона 2'}</span>${rot?`<button class="w" data-rot="${i}" style="min-height:50px;font-size:17px;margin-top:6px">⟳ Повернуть</button>`:''}</div>`).join('')}</div>`;
-    const rotHook=()=>ov.querySelectorAll('[data-rot]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.rot;waitOn('⟳ Поворачиваю…');try{const im=await loadImg(files[i]);const c=canvasOf(im,90);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));files[i]=new File([bl],'doc-r.jpg',{type:'image/jpeg'});try{texts[i]=native()?(await ocrB64(cB64(c,.8))).text||'':''}catch(e){}}catch(e){}waitOff();step1()});
+    const thumbs=(rot)=>`<div class="ph">${files.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}" style="width:150px;height:auto;max-height:150px"><span>${i===0?'Сторона 1':'Сторона 2'}</span>${rot?`<div style="display:flex;gap:8px;margin-top:6px"><button class="w" data-rot="${i}" data-d="270" style="min-height:60px;font-size:30px;margin:0;flex:1" aria-label="Повернуть влево">↶</button><button class="w" data-rot="${i}" data-d="90" style="min-height:60px;font-size:30px;margin:0;flex:1" aria-label="Повернуть вправо">↷</button></div><div style="display:flex;font-size:14px;font-weight:700;color:#0C447C"><span style="flex:1">влево</span><span style="flex:1;text-align:right">вправо</span></div>`:''}</div>`).join('')}</div>`;
+    const rotHook=()=>ov.querySelectorAll('[data-rot]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.rot;waitOn('⟳ Поворачиваю…');try{const im=await loadImg(files[i]);const c=canvasOf(im,+b.dataset.d||90);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));files[i]=new File([bl],'doc-r.jpg',{type:'image/jpeg'});try{texts[i]=native()?(await ocrB64(cB64(c,.8))).text||'':''}catch(e){}}catch(e){}waitOff();step1()});
     async function add(src){
       try{let got=[];
         if(src==='cam'&&native()){try{got=await camScan(files.length?1:2)}catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return;got=await pickGallery()}}
@@ -11206,7 +11233,7 @@ try{
         <div class="tip">Сфотографируйте документ или выберите фото из галереи.<br><b>Одной стороны достаточно.</b> Вторую сторону (оборот с адресом) можно добавить — по желанию.</div>
         <button id="c1">📷 Камера — сканировать документ</button><button class="w" id="g1">🖼 Выбрать фото из галереи</button><button class="x" id="x1">✕ Закрыть</button>`;
         ov.querySelector('#c1').onclick=()=>add('cam');ov.querySelector('#g1').onclick=()=>add('gal');ov.querySelector('#x1').onclick=close;return}
-      ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>${thumbs(1)}<div class="hint">Документ повёрнут и обрезан автоматически. Если криво — «⟳ Повернуть».</div>
+      ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>${thumbs(1)}<div class="hint">Документ повёрнут и обрезан автоматически. Если криво — кнопки ↶ влево / ↷ вправо под фото.</div>
         ${files.length<2?`<div class="tip">Есть <b>вторая сторона</b> (оборот, адрес)? Добавьте её — или читайте сразу.</div>
         <button class="g" id="rd">📖 Читать документ (${files.length} фото)</button>
         <button class="w" id="c2">📷 Добавить вторую сторону — камера</button><button class="w" id="g2">🖼 Добавить вторую сторону — галерея</button>`:
@@ -11234,10 +11261,10 @@ try{
         let r=null;try{r=await findCp(data.street,data.city,data.prov)}catch(e){}waitOff();
         if(r){data.cp=r.cp;if(!data.city)data.city=r.city;if(!data.prov)data.prov=r.prov;data._cpFound=r.exact?'по адресу':'по городу — проверьте';review()}else toast('Индекс не найден — впишите вручную',4500)};
       const ad=ov.querySelector('#ad');ad&&(ad.onclick=async()=>{val();const n=files.length;await add('cam');if(files.length>n)read()});
-      ov.querySelector('#x1').onclick=()=>{const go=()=>close();if(typeof confirmBox==='function')confirmBox('Закрыть без сохранения?','Данные скана пропадут.','Да, закрыть',go,{cancel:'Нет'});else go()};
+      ov.querySelector('#x1').onclick=()=>{ask('Закрыть без сохранения?','Данные скана пропадут.','Да, закрыть',close,'Нет, остаться')};
       ov.querySelector('#sv').onclick=()=>{val();if(!data.nombre&&!data.apellidos){toast('Впишите имя или фамилию',4000);return}
         const nm=[data.nombre,data.apellidos].filter(Boolean).join(' ');
-        if(typeof confirmBox==='function')confirmBox('Сохранить клиенту?',`${nm}${data.docNumber?' · '+data.docNumber:''}${data.cp?' · '+data.cp:''}`,'💾 Да, сохранить',save,{cancel:'Нет, проверить ещё'});else save()}}
+        ask('Сохранить клиенту?',`${nm}${data.docNumber?' · '+data.docNumber:''}${data.cp?' · '+data.cp:''}`,'💾 Да, сохранить',save,'Нет, проверить ещё')}}
     function save(){
       waitOn('💾 Сохраняю клиента…');
       const d=Object.assign({},data);delete d._cpFound;
