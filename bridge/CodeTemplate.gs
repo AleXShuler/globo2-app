@@ -54,6 +54,7 @@ function doPost(e) {
     if (f) f.setContent(body); else folder_().createFile(FROM_PHONE, body, 'application/json');
     return out_({ ok: true, n: Object.keys(q.docs).length });
   }
+  if (q.op === 'dedupe') { try { return out_(dedupe_(q)); } catch (x) { return out_({ ok: false, error: String(x && x.message || x) }); } }
   if (q.op === 'mcp') {
     try { return out_({ ok: true, payload: mcp_(String(q.server || ''), String(q.tool || ''), q.args || {}) }); }
     catch (x) { return out_({ ok: false, error: String(x && x.message || x) }); }
@@ -144,4 +145,23 @@ function msg_(m, full) {
     snippet: m.getPlainBody().replace(/\s+/g, ' ').slice(0, 300), viewUrl: 'https://mail.google.com/mail/u/0/#all/' + m.getThread().getId() };
   if (full) { o.body = m.getPlainBody().slice(0, 20000); o.attachments = m.getAttachments().map(function (x) { return { filename: x.getName(), mimeType: x.getContentType(), size: x.getSize() }; }); }
   return o;
+}
+
+/* ---------- повторы на Диске: в одной папке одинаковые файлы (то же имя и размер, или то же содержимое) — лишние в корзину ---------- */
+function dedupe_(q) {
+  var t0 = Date.now(), budget = Math.min(+q.budgetMs || 240000, 300000), queue = (q.queue || []).slice(), out = { ok: true, trashed: 0, folders: 0, names: [] };
+  if (!queue.length) (q.roots || []).forEach(function (r) { try { queue.push(DriveApp.getFolderById(r).getId()); } catch (e) { var it = DriveApp.getFoldersByName(r); while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) queue.push(f.getId()); } } });
+  while (queue.length && Date.now() - t0 < budget) {
+    var fo; try { fo = DriveApp.getFolderById(queue.shift()); } catch (e) { continue; }
+    out.folders++;
+    var sub = fo.getFolders(); while (sub.hasNext()) { var s = sub.next(); if (!s.isTrashed()) queue.push(s.getId()); }
+    var files = [], it2 = fo.getFiles(); while (it2.hasNext()) { var x = it2.next(); if (!x.isTrashed() && !/google-apps/.test(x.getMimeType())) files.push(x); }
+    files.sort(function (a, b) { return a.getDateCreated() - b.getDateCreated(); });
+    var byName = {}, bySize = {};
+    files.forEach(function (f) { var k = f.getName() + '|' + f.getSize(); if (byName[k]) { f.setTrashed(true); out.trashed++; if (out.names.length < 200) out.names.push(fo.getName() + ' / ' + f.getName()); } else { byName[k] = 1; (bySize[f.getSize()] = bySize[f.getSize()] || []).push(f); } });
+    for (var sz in bySize) { var L = bySize[sz]; if (L.length < 2 || +sz > 15000000) continue; var seen = {};
+      L.forEach(function (f) { var h; try { h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, f.getBlob().getBytes())); } catch (e) { return; }
+        if (seen[h]) { f.setTrashed(true); out.trashed++; if (out.names.length < 200) out.names.push(fo.getName() + ' / ' + f.getName() + ' (= ' + seen[h] + ')'); } else seen[h] = f.getName(); }); }
+  }
+  out.queue = queue; out.done = !queue.length; return out;
 }
