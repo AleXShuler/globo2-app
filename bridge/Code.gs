@@ -6,6 +6,7 @@
 var FOLDER = 'ГЛОБО 2 синхронизация', FROM_CLAUDE = 'globo2-sync-claude.json', FROM_PHONE = 'globo2-sync-phone.json';
 var PHONE_ID = '1CWi2YKPEeD-VpENc2oP-jsj6BCaS8W3X';
 
+function authGmail() { Logger.log('Почта: ' + GmailApp.getInboxUnreadCount() + ' непрочитанных — доступ есть'); }
 function setup() {
   var p = PropertiesService.getScriptProperties(), k = p.getProperty('KEY');
   if (!k) { k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8); p.setProperty('KEY', k); }
