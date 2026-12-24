@@ -11105,6 +11105,56 @@ try{
       c.toBlob(b=>res(b?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f),'image/jpeg',.88)}catch(e){res(f)}};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u}catch(e){res(f)}});
   const toData=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(f)});
 
+  /* ---- поворот и обрезка по тексту (ML Kit), чтение всех полей ---- */
+  const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{res(im)};im.onerror=rej;im.src=u});
+  const canvasOf=(im,deg)=>{const r=deg%180!==0;const c=document.createElement('canvas');c.width=r?im.height:im.width;c.height=r?im.width:im.height;const x=c.getContext('2d');
+    x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(im,-im.width/2,-im.height/2);return c};
+  const cB64=(c,q)=>c.toDataURL('image/jpeg',q||.85).split(',')[1];
+  async function ocrB64(b){const r=await C().nativePromise('CapacitorPluginMlKitTextRecognition','detectText',{base64Image:b,rotation:0});return r||{text:'',blocks:[]}}
+  const score=t=>{t=String(t||'');const words=(t.match(/[A-Za-zÁÉÍÓÚÑ]{3,}/g)||[]).length;const mrz=(t.match(/[A-Z0-9]{2,}<{2,}/g)||[]).length;const id=/\b[XYZ]\s?\d{7}\s?[A-Z]\b|\b\d{8}\s?[A-Z]\b/.test(t.toUpperCase())?30:0;
+    const kw=(t.match(/NOMBRE|APELLIDO|NACIONALIDAD|DOMICILIO|FECHA|ESPA[ÑN]A|PERMISO|RESIDENCIA|PASAPORTE|PASSPORT|DOCUMENTO/gi)||[]).length*8;return words+mrz*15+id+kw};
+  async function prep(f,deg0){
+    if(!native())return{file:f,text:''};
+    const im=await loadImg(f);const tries=deg0!=null?[deg0]:[0,90,270,180];let best=null;
+    for(const d of tries){const c=canvasOf(im,d);let r;try{r=await ocrB64(cB64(c,.8))}catch(e){continue}const s=score(r.text);if(!best||s>best.s)best={d,c,r,s};if(s>140)break}
+    if(!best)return{file:f,text:''};
+    let c=best.c;const bl=(best.r.blocks||[]).map(b=>b.boundingBox).filter(Boolean);
+    if(bl.length>=3){let L=1e9,T=1e9,R=0,B=0;bl.forEach(b=>{L=Math.min(L,b.left);T=Math.min(T,b.top);R=Math.max(R,b.right);B=Math.max(B,b.bottom)});
+      const mx=(R-L)*.07,my=(B-T)*.09;L=Math.max(0,L-mx);T=Math.max(0,T-my);R=Math.min(c.width,R+mx);B=Math.min(c.height,B+my);
+      if((R-L)*(B-T)<c.width*c.height*.92&&(R-L)>c.width*.3&&(B-T)>c.height*.2){const k=document.createElement('canvas');k.width=Math.round(R-L);k.height=Math.round(B-T);k.getContext('2d').drawImage(c,L,T,R-L,B-T,0,0,k.width,k.height);c=k}}
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+    return{file:new File([b],f.name.replace(/\.\w+$/,'')+'-ok.jpg',{type:'image/jpeg'}),text:best.r.text||'',deg:best.d}}
+
+  const NATC={ESP:'ESPAÑA',MAR:'MARRUECOS',ITA:'ITALIA',FRA:'FRANCIA',PRT:'PORTUGAL',POL:'POLONIA',ROU:'RUMANÍA',UKR:'UCRANIA',COL:'COLOMBIA',VEN:'VENEZUELA',CUB:'CUBA',ECU:'ECUADOR',ARG:'ARGENTINA',DEU:'ALEMANIA',D:'ALEMANIA',GBR:'REINO UNIDO',IRL:'IRLANDA',RUS:'RUSIA',BLR:'BIELORRUSIA',ALB:'ALBANIA',LVA:'LETONIA',LTU:'LITUANIA',EST:'ESTONIA',BRA:'BRASIL',PER:'PERÚ',BOL:'BOLIVIA',DOM:'REP. DOMINICANA',SEN:'SENEGAL',DZA:'ARGELIA',TUN:'TÚNEZ',EGY:'EGIPTO',CHN:'CHINA',IND:'INDIA',PAK:'PAKISTÁN',BGD:'BANGLADÉS',NLD:'PAÍSES BAJOS',BEL:'BÉLGICA',CHE:'SUIZA',AUT:'AUSTRIA',BGR:'BULGARIA',GEO:'GEORGIA',ARM:'ARMENIA',MDA:'MOLDAVIA',NGA:'NIGERIA',GMB:'GAMBIA',GHA:'GHANA',MLI:'MALÍ',GIN:'GUINEA',CMR:'CAMERÚN',CRI:'COSTA RICA',URY:'URUGUAY',CHL:'CHILE',MEX:'MÉXICO',HND:'HONDURAS',NIC:'NICARAGUA',SLV:'EL SALVADOR',GTM:'GUATEMALA',PRY:'PARAGUAY',SWE:'SUECIA',NOR:'NORUEGA',DNK:'DINAMARCA',FIN:'FINLANDIA',CZE:'CHEQUIA',SVK:'ESLOVAQUIA',HUN:'HUNGRÍA',GRC:'GRECIA',TUR:'TURQUÍA',SRB:'SERBIA',HRV:'CROACIA',KAZ:'KAZAJISTÁN',USA:'EE. UU.',CAN:'CANADÁ',PHL:'FILIPINAS'};
+  const fx=s=>s.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2');
+  const yy=(s,fut)=>{const y=+s.slice(0,2),n=new Date().getFullYear()%100;return (fut?2000+y:(y>n?1900+y:2000+y))+'-'+s.slice(2,4)+'-'+s.slice(4,6)};
+  function parse196(text){
+    const T=String(text||''),U=T.toUpperCase(),o={};
+    const L=U.split(/\n/).map(l=>l.replace(/\s+/g,'').replace(/[«‹(\[{]/g,'<').replace(/K(?=<)/g,'<'));
+    for(const l of L){
+      let m;
+      if(!o.apellidos&&(m=l.match(/^([A-Z]{2,}(?:<[A-Z]+)*)<<([A-Z]+(?:<[A-Z]+)*)<*$/))&&l.length>=15){o.apellidos=m[1].replace(/</g,' ');o.nombre=m[2].replace(/</g,' ')}
+      if(!o.apellidos&&(m=l.match(/^P[A-Z<]([A-Z<]{3})([A-Z]+(?:<[A-Z]+)*)<<([A-Z]+(?:<[A-Z]+)*)/))){o.apellidos=m[2].replace(/</g,' ');o.nombre=m[3].replace(/</g,' ');o.docType='Pasaporte'}
+      if(!o.birth&&(m=fx(l.slice(0,15)).match(/^(\d{6})\d([MF<])(\d{6})/))&&/^[0-9OISBZL]{7}[MF<]/.test(l)){o.birth=yy(m[1]);o.sex=m[2]==='<'?'':m[2];o.expiry=yy(m[3],true);const n=l.slice(15,18).replace(/</g,'');if(NATC[n])o.nat=NATC[n]}
+      if((m=l.match(/^[0-9A-Z]{9}\d([A-Z<]{3})(\d{6})\d([MF<])(\d{6})/))){o.nat=o.nat||NATC[m[1].replace(/</g,'')]||'';if(o.docType==='Pasaporte'&&!o.docNumber)o.docNumber=l.slice(0,9).replace(/</g,'');o.birth=o.birth||yy(fx(m[2]));o.expiry=o.expiry||yy(fx(m[4]),true)}
+      if(!o.docNumber&&(m=l.match(/^I[DR<]ESP[A-Z0-9<]{9,10}([XYZ]\d{7}[A-Z]|\d{8}[A-Z])/))){o.docNumber=m[1];o.docType=/^[XYZ]/.test(m[1])?'NIE':'DNI'}
+    }
+    let m=U.match(/\b([XYZ])[\s.\-]?(\d{7})[\s.\-]?([A-Z])\b/);if(!o.docNumber&&m){o.docNumber=m[1]+m[2]+m[3];o.docType='NIE'}
+    m=U.match(/\b(\d{8})[\s.\-]?([A-Z])\b/);if(!o.docNumber&&m){o.docNumber=m[1]+m[2];o.docType='DNI'}
+    const lines=T.split(/\n/).map(l=>l.trim()).filter(Boolean);
+    const after=re=>{const i=lines.findIndex(l=>re.test(l));if(i<0)return'';const same=lines[i].replace(re,'').replace(/^[\s:\/.\-]+/,'').trim();return same.length>2?same:(lines[i+1]||'')};
+    if(!o.apellidos){const a=after(/APELLIDOS?|SURNAME/i);if(a&&!/NOMBRE|NAME/i.test(a))o.apellidos=a}
+    if(!o.nombre){const a=after(/^NOMBRE|\bNOMBRE\b|GIVEN NAME/i);if(a&&!/APELLIDO|SEXO|NACIONAL/i.test(a))o.nombre=a}
+    if(!o.nat){const a=after(/NACIONALIDAD|NATIONALITY/i);if(a&&/^[A-ZÁÉÍÓÚÑ .]{3,}$/i.test(a))o.nat=NATC[a.toUpperCase()]||a.toUpperCase()}
+    const di=lines.findIndex(l=>/DOMICILIO|DIRECCI[OÓ]N|ADDRESS/i.test(l));
+    if(di>=0){const same=lines[di].replace(/.*(DOMICILIO|DIRECCI[OÓ]N|ADDRESS)[\s:]*/i,'').trim();const nx=(same.length>3?[same]:[]).concat(lines.slice(di+1,di+5)).filter(l=>!/LUGAR|NACIMIENTO|HIJ[OA]|EQUIPO|EXPEDI|<</i.test(l));
+      if(nx[0])o.street=nx[0];const cpl=nx.find(l=>/\b\d{5}\b/.test(l));if(cpl){o.cp=cpl.match(/\b(\d{5})\b/)[1];const rest=cpl.replace(o.cp,'').replace(/^[\s,\-]+/,'').trim();if(rest&&cpl!==nx[0])o.city=rest}
+      const rest=nx.slice(1).filter(l=>l!==cpl&&!/^\d+$/.test(l));if(!o.city&&rest[0])o.city=rest[0];const pv=rest.find(l=>/\(.+\)/.test(l)||/TENERIFE|PALMAS|MADRID|BARCELONA|M[AÁ]LAGA|SEVILLA|VALENCIA|ALICANTE|MURCIA/i.test(l));
+      if(pv){const mm=pv.match(/\(([^)]+)\)/);o.prov=(mm?mm[1]:pv).trim();if(o.city===pv&&mm)o.city=pv.replace(/\(.*\)/,'').trim()}}
+    if(!o.birth||!o.expiry){const ds=[...T.matchAll(/\b(\d{2})[\s.\/\-](\d{2})[\s.\/\-](\d{4})\b/g)].map(m=>m[3]+'-'+m[2]+'-'+m[1]).filter(d=>+d.slice(5,7)<=12);
+      const now=new Date().toISOString().slice(0,10);if(!o.birth){const b=ds.filter(d=>d<now&&+d.slice(0,4)<new Date().getFullYear()-15).sort()[0];if(b)o.birth=b}if(!o.expiry){const e=ds.filter(d=>d>now).sort().pop();if(e)o.expiry=e}}
+    return o}
+
   async function camScan(max){
     const r=await C().nativePromise('DocumentScanner','scanDocument',{galleryImportAllowed:true,pageLimit:max,resultFormats:'JPEG',scannerMode:'FULL'});
     const uris=(r&&r.scannedImages)||[];const out=[];let k=0;
@@ -11129,40 +11179,44 @@ try{
 Ответ — только JSON: {"docType":"DNI|NIE|Pasaporte|Otro","docNumber":"","nombre":"","apellidos":"","birth":"ГГГГ-ММ-ДД","nat":"","expiry":"ГГГГ-ММ-ДД","street":"улица и номер","cp":"5 цифр","city":"","prov":"","country":""}. Если поля нет — пустая строка.`;
   const EMPTY=()=>({docType:'',docNumber:'',nombre:'',apellidos:'',birth:'',nat:'',expiry:'',street:'',cp:'',city:'',prov:'',country:''});
 
-  async function readDoc(files){
-    const s=await window.claude.use('sample');if(!s)throw new Error('чтение недоступно');
-    const imgs=[];for(const f of files)imgs.push(await toData(f));
-    let d;try{d=await s.json(PROMPT,{images:imgs})}catch(e){const r=await s(PROMPT,{images:imgs});const m=String(r.text||'').match(/\{[\s\S]*\}/);d=m?JSON.parse(m[0]):{}}
-    const o=EMPTY();for(const k in o)if(d&&d[k]!=null)o[k]=String(d[k]);return o}
-
+  async function readDoc(files,texts){
+    const o=EMPTY();
+    try{const s=await window.claude.use('sample');if(s){const imgs=[];for(const f of files)imgs.push(await toData(f));
+      let d;try{d=await s.json(PROMPT,{images:imgs})}catch(e){const r=await s(PROMPT,{images:imgs});const m=String(r.text||'').match(/\{[\s\S]*\}/);d=m?JSON.parse(m[0]):{}}
+      for(const k in o)if(d&&d[k]!=null&&String(d[k]).trim())o[k]=String(d[k]).trim()}}catch(e){console.warn('sample',e)}
+    const all=(texts||[]).join('\n')+'\n'+(window.__g2lastOcr||'');const p=parse196(all);
+    for(const k in o)if(!o[k]&&p[k])o[k]=p[k];
+    if(o.docType==='Otro'&&p.docType)o.docType=p.docType;
+    o._text=all;return o}
   function scan196(bk,cb){
     if(typeof cb!=='function'){try{cb=window.__scanNoCb(bk)}catch(e){cb=null}}
-    let files=[],data=null,ocr='';
+    let files=[],texts=[],data=null,ocr='';
     const ov=document.createElement('div');ov.id='sc196';document.body.appendChild(ov);
     const close=()=>{waitOff();ov.remove()};
-    const thumbs=()=>`<div class="ph">${files.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}"><span>${i===0?'Сторона 1':'Сторона 2'}</span></div>`).join('')}</div>`;
+    const thumbs=(rot)=>`<div class="ph">${files.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}" style="width:150px;height:auto;max-height:150px"><span>${i===0?'Сторона 1':'Сторона 2'}</span>${rot?`<button class="w" data-rot="${i}" style="min-height:50px;font-size:17px;margin-top:6px">⟳ Повернуть</button>`:''}</div>`).join('')}</div>`;
+    const rotHook=()=>ov.querySelectorAll('[data-rot]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.rot;waitOn('⟳ Поворачиваю…');try{const im=await loadImg(files[i]);const c=canvasOf(im,90);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));files[i]=new File([bl],'doc-r.jpg',{type:'image/jpeg'});try{texts[i]=native()?(await ocrB64(cB64(c,.8))).text||'':''}catch(e){}}catch(e){}waitOff();step1()});
     async function add(src){
       try{let got=[];
         if(src==='cam'&&native()){try{got=await camScan(files.length?1:2)}catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return;got=await pickGallery()}}
         else got=await pickGallery();
         if(!got.length)return;waitOn('Готовлю фото…');
-        for(const f of got.slice(0,2-files.length))files.push(await shrink(f));waitOff();step1()}catch(e){waitOff();toast('⚠ Фото не получено: '+(e&&e.message||e),5000)}}
+        for(const f of got.slice(0,2-files.length)){const s=await shrink(f);waitOn('🔄 Поворачиваю и обрезаю документ…');let r={file:s,text:''};try{r=await prep(s)}catch(e){console.warn('prep',e)}files.push(r.file);texts.push(r.text)}waitOff();step1()}catch(e){waitOff();toast('⚠ Фото не получено: '+(e&&e.message||e),5000)}}
     function step1(){
       if(!files.length){ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>
         <div class="tip">Сфотографируйте документ или выберите фото из галереи.<br><b>Одной стороны достаточно.</b> Вторую сторону (оборот с адресом) можно добавить — по желанию.</div>
         <button id="c1">📷 Камера — сканировать документ</button><button class="w" id="g1">🖼 Выбрать фото из галереи</button><button class="x" id="x1">✕ Закрыть</button>`;
         ov.querySelector('#c1').onclick=()=>add('cam');ov.querySelector('#g1').onclick=()=>add('gal');ov.querySelector('#x1').onclick=close;return}
-      ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>${thumbs()}
+      ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>${thumbs(1)}<div class="hint">Документ повёрнут и обрезан автоматически. Если криво — «⟳ Повернуть».</div>
         ${files.length<2?`<div class="tip">Есть <b>вторая сторона</b> (оборот, адрес)? Добавьте её — или читайте сразу.</div>
         <button class="g" id="rd">📖 Читать документ (${files.length} фото)</button>
         <button class="w" id="c2">📷 Добавить вторую сторону — камера</button><button class="w" id="g2">🖼 Добавить вторую сторону — галерея</button>`:
         `<button class="g" id="rd">📖 Читать документ (2 стороны)</button>`}
         <button class="x" id="cl">🗑 Начать заново</button><button class="x" id="x1">✕ Закрыть</button>`;
-      ov.querySelector('#rd').onclick=read;const c2=ov.querySelector('#c2');c2&&(c2.onclick=()=>add('cam'));const g2=ov.querySelector('#g2');g2&&(g2.onclick=()=>add('gal'));
-      ov.querySelector('#cl').onclick=()=>{files=[];step1()};ov.querySelector('#x1').onclick=close}
+      rotHook();ov.querySelector('#rd').onclick=read;const c2=ov.querySelector('#c2');c2&&(c2.onclick=()=>add('cam'));const g2=ov.querySelector('#g2');g2&&(g2.onclick=()=>add('gal'));
+      ov.querySelector('#cl').onclick=()=>{files=[];texts=[];step1()};ov.querySelector('#x1').onclick=close}
     async function read(){
       waitOn('📖 Читаю документ…');
-      try{data=await readDoc(files);ocr=window.__g2lastOcr||''}catch(e){waitOff();toast('⚠ Не прочитано: '+(e&&e.message||e)+' — впишите вручную',5000);data=EMPTY()}
+      try{data=await readDoc(files,texts);ocr=data._text||'';delete data._text}catch(e){waitOff();toast('⚠ Не прочитано: '+(e&&e.message||e)+' — впишите вручную',5000);data=EMPTY()}
       if(data.street&&!/^\d{5}$/.test(String(data.cp||''))){waitOn('📮 Ищу почтовый индекс по адресу…');try{const r=await findCp(data.street,data.city,data.prov);if(r){data.cp=r.cp;data.city=data.city||r.city;data.prov=data.prov||r.prov;data._cpFound=r.exact?'по адресу':'по городу — проверьте'}}catch(e){}}
       if(!data.country&&(data.street||data.cp))data.country='ESPAÑA';
       waitOff();review()}
