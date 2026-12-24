@@ -8134,7 +8134,7 @@ document.addEventListener('click',ev=>{const bt=ev.target.closest&&ev.target.clo
 #calInner .bar .tnB.tn-model{background:#fff!important;border:3px solid #B07800!important;border-radius:12px!important;opacity:1!important;filter:none!important;font-size:22px!important;line-height:1!important;padding:3px 7px!important;margin:0 6px 0 0!important;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.45)!important;text-shadow:0 0 1px #7a4b00,0 0 1px #7a4b00,0 0 2px #7a4b00;color:#FFC800!important;vertical-align:middle}
 </style>
 <style>
-#calInner .bar .ct67{display:inline-block;background:#fff;border:3px solid #1f7a3f;border-radius:12px;font-size:18px;line-height:1;padding:3px 6px;margin:0 6px 0 0;vertical-align:middle;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.4);font-weight:800;color:#1f7a3f}
+#calInner .bar .ct67{position:relative;z-index:3;display:inline-block;background:#fff;border:3px solid #1f7a3f;border-radius:12px;font-size:18px;line-height:1;padding:3px 6px;margin:0 6px 0 0;vertical-align:middle;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.4);font-weight:800;color:#1f7a3f}
 #calInner .bar .ct67.half{border-color:#B07800;color:#8a5a00}
 #calInner .bar .ct67.none{border-color:#C62828;color:#C62828}
 </style><script>(function(){try{
@@ -8142,7 +8142,7 @@ function deco(){document.querySelectorAll('#calInner .bar[data-b]').forEach(e=>{
   let k='',t='';if(b&&!b.block&&b.end>=todayStr()){if(b.contractSigned){const V=window.g2CtDoc68?g2CtDoc68(b):{ok:[1]};if(V.ok.length){k=''}else{k='half';t='Отмечен «подписан», но подписанного документа нет или подписи не проверены'}}else if(b.sigPend&&b.sigPend.side==='owner'){k='half';t='Договор: подписали вы, ждём подпись клиента'}else if(b.sigPend){k='half';t='Договор: подписал клиент, подпишите вы'}}
   if(!k){old&&old.remove();return}if(old&&old.dataset.k===k)return;old&&old.remove();
   const i=document.createElement('i');i.className='ct67'+(k==='half'?' half':k==='none'?' none':'');i.dataset.k=k;i.title=t;i.textContent=k==='none'?'📝✖':(b.contractSigned?'✍️❓':'✍️½');
-  const ref=sp.querySelector('.idIco');ref?ref.after(i):sp.prepend(i)})}
+  sp.prepend(i)})}
 const R=renderCalendar;const w=function(){const r=R.apply(this,arguments);try{deco()}catch(x){}return r};try{renderCalendar=w}catch(x){}window.renderCalendar=w;
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{deco()}catch(x){}})}).observe(document.body,{childList:true,subtree:true});
 try{deco()}catch(x){}
@@ -11300,17 +11300,44 @@ try{
 #tr199 .it{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #tr199 .it b{font-size:19px}#tr199 .it .s{color:#5b6672;font-size:16px;margin:3px 0 8px}
 #tr199 button{display:block;width:100%;min-height:58px;border:0;border-radius:14px;font-size:19px;font-weight:800;color:#fff;background:#2e7d32;margin-top:6px}
-#tr199 button.w{background:#fff;color:#0C447C;border:3px solid #1a73e8}`;document.head.appendChild(css);
+#tr199 button.w{background:#fff;color:#0C447C;border:3px solid #1a73e8}
+.it .two,#op199 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tr199 button.op,#op199 button.op{background:#1a73e8}#tr199 button.dl,#op199 button.dl{background:#c62828}
+#op199,#ask199{position:fixed;inset:0;z-index:75;background:rgba(10,20,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+#ask199{z-index:77;align-items:center}#ask199 .c,#op199 .c{background:#fff;border-radius:18px;padding:16px;max-width:520px;width:100%;font-size:18px;margin:auto 0}
+#op199 h3{font-size:22px;margin:0 0 8px;color:#8e2a2a}
+#op199 .it{background:#fff8f7;border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.15)}#op199 .it b{font-size:19px}#op199 .it .s{color:#5b6672;font-size:16px;margin:3px 0 8px}
+#ask199 h3{font-size:22px;margin:0 0 8px;color:#8e2a2a}#ask199 button,#op199 button{display:block;width:100%;min-height:58px;border:0;border-radius:14px;font-size:19px;font-weight:800;color:#fff;margin-top:8px}
+#ask199 button.rs,#op199 button.rs{background:#2e7d32}#ask199 button.dl{background:#c62828}#ask199 button.cl,#op199 button.cl{background:#eceff1;color:#1f2933}`;document.head.appendChild(css);
+  const when=at=>new Date(at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const save=L=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
+  const item=x=>`<div class="it"><b>${E(room(x.b))} · ${E(x.b.name||'без клиента')}</b><div class="s">${E(d(x.b.start))} → ${E(d(x.b.end))} · удалено ${E(when(x.at))}${x.ph&&x.ph.length?' · документов/фото: '+x.ph.length:''}</div><div class="two"><button class="op" data-o199="${E(x.b.id)}">👁 Открыть</button><button class="dl" data-d199="${E(x.b.id)}">🗑 Удалить</button></div></div>`;
   function html(){const L=load();
-    return `<h3>🗑 Удалённые клиенты</h3>${L.length?'<div style="font-size:16px;color:#5b6672">Удалили случайно — нажмите «↩ Восстановить». Бронь вернётся с документами и фото. Хранятся '+DAYS+' дней.</div>':'<div style="font-size:16px;color:#5b6672">Удалённых нет.</div>'}
-      ${L.slice(0,3).map(x=>`<div class="it"><b>${E(room(x.b))} · ${E(x.b.name||'без клиента')}</b><div class="s">${E(d(x.b.start))} → ${E(d(x.b.end))} · удалено ${E(new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${x.ph&&x.ph.length?' · документов/фото: '+x.ph.length:''}</div><button data-r199="${E(x.b.id)}">↩ Восстановить</button></div>`).join('')}
-      ${L.length>3?`<button class="w" data-all199>Все удалённые (${L.length})</button>`:''}
-      ${window.__g2app&&window.g2SyncRun?'<button class="w" data-cl199>🔄 Вернуть удалённое из копии Claude</button>':''}`}
-  function hook(box){
-    box.querySelectorAll('[data-r199]').forEach(b=>b.onclick=()=>{const id=b.dataset.r199;const x=load().find(t=>t.b.id===id);if(!x)return;
-      confirmBox('Восстановить клиента?',`<b>${E(room(x.b))} · ${E(x.b.name||'')}</b><br>${E(d(x.b.start))} → ${E(d(x.b.end))}<br>Бронь вернётся в календарь с документами и фото.`,'↩ Да, восстановить',()=>{try{window.trashRestore253&&trashRestore253(id)}catch(e){toast('Не восстановлено: '+(e&&e.message||e),5000)}draw(true)},{cancel:'Нет'})});
-    const a=box.querySelector('[data-all199]');a&&(a.onclick=()=>{try{trashScreen()}catch(e){toast('Меню → 🗑 Корзина броней')}});
-    const c=box.querySelector('[data-cl199]');c&&(c.onclick=()=>confirmBox('Вернуть из копии Claude?','Клиенты и документы, которых нет в телефоне, вернутся из копии ГЛОБО 2 в Claude. Ваши изменения в телефоне не пропадут.','🔄 Да, вернуть',()=>{toast('⏳ Синхронизация… подождите',3000);try{g2SyncRun(true)}catch(e){toast('Не получилось: '+(e&&e.message||e),5000)}},{cancel:'Нет'}))}
+    return `<h3>🗑 Удалённые клиенты</h3>${L.length?'<div style="font-size:16px;color:#5b6672">Хранятся '+DAYS+' дней. «👁 Открыть» — посмотреть. «🗑 Удалить» — убрать навсегда.</div>':'<div style="font-size:16px;color:#5b6672">Удалённых нет.</div>'}
+      ${L.slice(0,3).map(item).join('')}
+      ${L.length?`<button class="w" data-all199>Все удалённые (${L.length})</button>`:''}`}
+  const ask=(title,body,okT,fn,danger)=>{const a=document.createElement('div');a.id='ask199';a.innerHTML=`<div class="c"><h3>${title}</h3><div style="font-size:18px;line-height:1.45">${body}</div><button class="${danger?'dl':'rs'}" data-y>${okT}</button><button class="cl" data-n>Нет</button></div>`;document.body.appendChild(a);a.querySelector('[data-n]').onclick=()=>a.remove();a.querySelector('[data-y]').onclick=()=>{a.remove();fn()}};
+  function killForever(id,after){const x=load().find(t=>t.b.id===id);if(!x)return;
+    ask('🗑 Удалить навсегда?',`<b>${E(room(x.b))} · ${E(x.b.name||'без клиента')}</b><br>${E(d(x.b.start))} → ${E(d(x.b.end))}<br>Запись уйдёт из «Удалённых клиентов». Вернуть будет нельзя.`,'🗑 Да, удалить навсегда',()=>{
+      save(load().filter(t=>t.b.id!==id));try{addLog(x.b.roomId,'','Удалённая бронь убрана навсегда ('+d(x.b.start)+' → '+d(x.b.end)+')')}catch(e){}toast('🗑 Удалено навсегда',2500);draw(true);after&&after()},true)}
+  function openOne(id){const x=load().find(t=>t.b.id===id);if(!x){toast('Уже удалено');return}const b=x.b;
+    const row=(k,v)=>v?`<div style="padding:7px 0;border-bottom:1px solid #eee;font-size:18px"><span style="color:#5b6672">${k}:</span> <b>${E(v)}</b></div>`:'';
+    const ph=(x.ph||[]).map(p=>{const src=p.data||p.thumb||p.url||'';const nm=E(p.cat||p.name||'документ');return src&&/^data:image|^https?:/.test(src)?`<div style="margin:8px 0"><div style="font-size:16px">${nm}</div><img src="${E(src)}" style="max-width:100%;border-radius:10px;border:1px solid #ddd"></div>`:`<div style="font-size:16px;margin:6px 0">📄 ${nm}</div>`}).join('');
+    const o=document.createElement('div');o.id='op199';
+    o.innerHTML=`<div class="c"><h3>${E(room(b))} · ${E(b.name||'без клиента')}</h3>
+      ${row('Даты',d(b.start)+' → '+d(b.end))}${row('Цена',b.pay?b.pay+' €':'')}${row('Телефон',b.phone||b.tel||'')}${row('NIE / паспорт',b.nif||b.nie||b.doc||'')}${row('Комментарий',b.comment||'')}${row('Удалено',when(x.at))}
+      ${ph?'<div style="margin-top:10px;font-weight:800;font-size:18px">Документы и фото</div>'+ph:(x.phLost?'<div style="font-size:16px;margin-top:8px">Фото не сохранились: '+x.phLost+'</div>':'')}
+      <button class="dl" data-k>🗑 Удалить навсегда</button><button class="rs" data-r>↩ Вернуть в календарь</button><button class="cl" data-c>Закрыть</button></div>`;
+    document.body.appendChild(o);const cl=()=>o.remove();
+    o.querySelector('[data-c]').onclick=cl;o.onclick=e=>{if(e.target===o)cl()};
+    o.querySelector('[data-k]').onclick=()=>killForever(id,cl);
+    o.querySelector('[data-r]').onclick=()=>ask('Вернуть клиента в календарь?',`<b>${E(room(b))} · ${E(b.name||'')}</b><br>${E(d(b.start))} → ${E(d(b.end))}`,'↩ Да, вернуть',()=>{try{window.trashRestore253&&trashRestore253(id)}catch(e){}cl();draw(true)})}
+  function allList(){const o=document.createElement('div');o.id='op199';const r=()=>{const L=load();o.innerHTML=`<div class="c"><h3>🗑 Все удалённые (${L.length})</h3>${L.length?'':'<div class="s">Удалённых нет.</div>'}<div id="tr199" style="all:unset;display:block">${L.map(item).join('')}</div><button class="cl" data-c>Закрыть</button></div>`;
+      o.querySelector('[data-c]').onclick=()=>o.remove();hook(o,r)};r();o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
+  function hook(box,re){
+    box.querySelectorAll('[data-o199]').forEach(b=>b.onclick=()=>openOne(b.dataset.o199));
+    box.querySelectorAll('[data-d199]').forEach(b=>b.onclick=()=>killForever(b.dataset.d199,re));
+    const a=box.querySelector('[data-all199]');a&&(a.onclick=allList)}
   let last='';
   function draw(force){const sc=document.getElementById('calScroll');if(!sc)return;let box=document.getElementById('tr199');
     const h=html();if(box&&box.parentNode===sc&&!force&&h===last)return;
