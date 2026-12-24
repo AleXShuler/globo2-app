@@ -11118,11 +11118,17 @@ try{
   async function ocrB64(b){const r=await C().nativePromise('CapacitorPluginMlKitTextRecognition','detectText',{base64Image:b,rotation:0});return r||{text:'',blocks:[]}}
   const score=t=>{t=String(t||'');const words=(t.match(/[A-Za-zÁÉÍÓÚÑ]{3,}/g)||[]).length;const mrz=(t.match(/[A-Z0-9]{2,}<{2,}/g)||[]).length;const id=/\b[XYZ]\s?\d{7}\s?[A-Z]\b|\b\d{8}\s?[A-Z]\b/.test(t.toUpperCase())?30:0;
     const kw=(t.match(/NOMBRE|APELLIDO|NACIONALIDAD|DOMICILIO|FECHA|ESPA[ÑN]A|PERMISO|RESIDENCIA|PASAPORTE|PASSPORT|DOCUMENTO/gi)||[]).length*8;return words+mrz*15+id+kw};
-  async function prep(f,deg0){
+  async function prep(f,mode){
     if(!native())return{file:f,text:''};
-    const im=await loadImg(f);const tries=deg0!=null?[deg0]:[0,90,270,180];let best=null;
-    for(const d of tries){const c=canvasOf(im,d);let r;try{r=await ocrB64(cB64(c,.8))}catch(e){continue}const s=score(r.text);if(!best||s>best.s)best={d,c,r,s};if(s>140)break}
-    if(!best)return{file:f,text:''};
+    const im=await loadImg(f);
+    /* фото с камеры (сканер Google уже выровнял и обрезал) — ничего не крутить и не резать, только прочитать */
+    const c0=canvasOf(im,0);let r0={text:''};try{r0=await ocrB64(cB64(c0,.8))}catch(e){}const s0=score(r0.text);
+    if(mode==='cam'||s0>=60)return{file:f,text:r0.text||'',deg:0};
+    /* из галереи и читается плохо — проверить другие положения; повернуть только если явно лучше */
+    let best={d:0,c:c0,r:r0,s:s0};
+    for(const d of [90,270,180]){const c=canvasOf(im,d);let r;try{r=await ocrB64(cB64(c,.8))}catch(e){continue}const s=score(r.text);if(s>best.s)best={d,c,r,s};if(s>140)break}
+    if(best.d!==0&&best.s<s0*1.5+20)return{file:f,text:r0.text||'',deg:0};
+    if(best.d===0)return{file:f,text:r0.text||'',deg:0};
     let c=best.c;const bl=(best.r.blocks||[]).map(b=>b.boundingBox).filter(Boolean);
     if(bl.length>=3){let L=1e9,T=1e9,R=0,B=0;bl.forEach(b=>{L=Math.min(L,b.left);T=Math.min(T,b.top);R=Math.max(R,b.right);B=Math.max(B,b.bottom)});
       const mx=(R-L)*.07,my=(B-T)*.09;L=Math.max(0,L-mx);T=Math.max(0,T-my);R=Math.min(c.width,R+mx);B=Math.min(c.height,B+my);
@@ -11217,30 +11223,30 @@ try{
     o._text=all;return o}
   function scan196(bk,cb){
     if(typeof cb!=='function'){try{cb=window.__scanNoCb(bk)}catch(e){cb=null}}
-    let files=[],texts=[],data=null,ocr='';
+    let files=[],texts=[],srcs=[],data=null,ocr='';
     const ov=document.createElement('div');ov.id='sc196';document.body.appendChild(ov);
     const close=()=>{waitOff();ov.remove()};
-    const thumbs=(rot)=>`<div class="ph">${files.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}" style="width:150px;height:auto;max-height:150px"><span>${i===0?'Сторона 1':'Сторона 2'}</span>${rot?`<div style="display:flex;gap:8px;margin-top:6px"><button class="w" data-rot="${i}" data-d="270" style="min-height:60px;font-size:30px;margin:0;flex:1" aria-label="Повернуть влево">↶</button><button class="w" data-rot="${i}" data-d="90" style="min-height:60px;font-size:30px;margin:0;flex:1" aria-label="Повернуть вправо">↷</button></div><div style="display:flex;font-size:14px;font-weight:700;color:#0C447C"><span style="flex:1">влево</span><span style="flex:1;text-align:right">вправо</span></div>`:''}</div>`).join('')}</div>`;
+    const thumbs=(rot)=>`<div class="ph">${files.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}" style="width:150px;height:auto;max-height:150px"><span>${i===0?'Сторона 1':'Сторона 2'}</span>${rot&&srcs[i]==='gal'?`<div style="display:flex;gap:8px;margin-top:6px"><button class="w" data-rot="${i}" data-d="270" style="min-height:60px;font-size:30px;margin:0;flex:1" aria-label="Повернуть влево">↶</button><button class="w" data-rot="${i}" data-d="90" style="min-height:60px;font-size:30px;margin:0;flex:1" aria-label="Повернуть вправо">↷</button></div><div style="display:flex;font-size:14px;font-weight:700;color:#0C447C"><span style="flex:1">влево</span><span style="flex:1;text-align:right">вправо</span></div>`:''}</div>`).join('')}</div>`;
     const rotHook=()=>ov.querySelectorAll('[data-rot]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.rot;waitOn('⟳ Поворачиваю…');try{const im=await loadImg(files[i]);const c=canvasOf(im,+b.dataset.d||90);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));files[i]=new File([bl],'doc-r.jpg',{type:'image/jpeg'});try{texts[i]=native()?(await ocrB64(cB64(c,.8))).text||'':''}catch(e){}}catch(e){}waitOff();step1()});
     async function add(src){
-      try{let got=[];
-        if(src==='cam'&&native()){try{got=await camScan(files.length?1:2)}catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return;got=await pickGallery()}}
+      try{let got=[],fromCam=false;
+        if(src==='cam'&&native()){try{got=await camScan(files.length?1:2);fromCam=true}catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return;got=await pickGallery()}}
         else got=await pickGallery();
         if(!got.length)return;waitOn('Готовлю фото…');
-        for(const f of got.slice(0,2-files.length)){const s=await shrink(f);waitOn('🔄 Поворачиваю и обрезаю документ…');let r={file:s,text:''};try{r=await prep(s)}catch(e){console.warn('prep',e)}files.push(r.file);texts.push(r.text)}waitOff();step1()}catch(e){waitOff();toast('⚠ Фото не получено: '+(e&&e.message||e),5000)}}
+        for(const f of got.slice(0,2-files.length)){const s=await shrink(f);waitOn(fromCam?'📖 Готовлю документ…':'🔄 Проверяю положение фото…');let r={file:s,text:''};try{r=await prep(s,fromCam?'cam':'gal')}catch(e){console.warn('prep',e)}files.push(r.file);texts.push(r.text);srcs.push(fromCam?'cam':'gal')}waitOff();step1()}catch(e){waitOff();toast('⚠ Фото не получено: '+(e&&e.message||e),5000)}}
     function step1(){
       if(!files.length){ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>
         <div class="tip">Сфотографируйте документ или выберите фото из галереи.<br><b>Одной стороны достаточно.</b> Вторую сторону (оборот с адресом) можно добавить — по желанию.</div>
         <button id="c1">📷 Камера — сканировать документ</button><button class="w" id="g1">🖼 Выбрать фото из галереи</button><button class="x" id="x1">✕ Закрыть</button>`;
         ov.querySelector('#c1').onclick=()=>add('cam');ov.querySelector('#g1').onclick=()=>add('gal');ov.querySelector('#x1').onclick=close;return}
-      ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>${thumbs(1)}<div class="hint">Документ повёрнут и обрезан автоматически. Если криво — кнопки ↶ влево / ↷ вправо под фото.</div>
+      ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>${thumbs(1)}${srcs.includes('gal')?'<div class="hint">Фото из галереи: если стоит криво — кнопки ↶ влево / ↷ вправо под ним.</div>':''}
         ${files.length<2?`<div class="tip">Есть <b>вторая сторона</b> (оборот, адрес)? Добавьте её — или читайте сразу.</div>
         <button class="g" id="rd">📖 Читать документ (${files.length} фото)</button>
         <button class="w" id="c2">📷 Добавить вторую сторону — камера</button><button class="w" id="g2">🖼 Добавить вторую сторону — галерея</button>`:
         `<button class="g" id="rd">📖 Читать документ (2 стороны)</button>`}
         <button class="x" id="cl">🗑 Начать заново</button><button class="x" id="x1">✕ Закрыть</button>`;
       rotHook();ov.querySelector('#rd').onclick=read;const c2=ov.querySelector('#c2');c2&&(c2.onclick=()=>add('cam'));const g2=ov.querySelector('#g2');g2&&(g2.onclick=()=>add('gal'));
-      ov.querySelector('#cl').onclick=()=>{files=[];texts=[];step1()};ov.querySelector('#x1').onclick=close}
+      ov.querySelector('#cl').onclick=()=>{files=[];texts=[];srcs=[];step1()};ov.querySelector('#x1').onclick=close}
     async function read(){
       waitOn('📖 Читаю документ…');
       try{data=await readDoc(files,texts);ocr=data._text||'';delete data._text}catch(e){waitOff();toast('⚠ Не прочитано: '+(e&&e.message||e)+' — впишите вручную',5000);data=EMPTY()}
