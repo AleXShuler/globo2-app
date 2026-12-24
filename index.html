@@ -10885,7 +10885,8 @@ window.cpOSM174=async function(e){
    Ничего не удаляется. Ключ и адрес моста вписывает владелец (хранятся только в телефоне). */
 (function(){try{
   if(!window.__g2app)return;
-  const L={get:k=>{try{return localStorage.getItem('g2sync:'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
+  const BRIDGE='https://script.google.com/macros/s/AKfycbxit5-iRYnLFHmq7lSx9tLpsKfH_tQ_Hmoh40JGkLGytEySaOyjtYWQA4-pz8hpIyjBPA/exec';
+  const L={get:k=>{try{return localStorage.getItem('g2sync:'+k)||(k==='url'?BRIDGE:'')}catch(e){return k==='url'?BRIDGE:''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
   const ts=x=>Number(x&&(x.updated||x.created||x.at||x.ts))||0;
   const same=(a,b)=>{try{return JSON.stringify(a)===JSON.stringify(b)}catch(e){return false}};
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
