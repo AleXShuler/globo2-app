@@ -10885,7 +10885,7 @@ window.cpOSM174=async function(e){
    Ничего не удаляется. Ключ и адрес моста вписывает владелец (хранятся только в телефоне). */
 (function(){try{
   if(!window.__g2app)return;
-  async function nx(C,u,m,body,depth,trail){trail=trail||[];const q={url:u,method:m,responseType:'text',connectTimeout:30000,readTimeout:60000,disableRedirects:true,headers:{'Cookie':''}};if(m==='POST'){q.headers['Content-Type']='text/plain;charset=utf-8';q.data=body}
+  async function nx(C,u,m,body,depth,trail){trail=trail||[];const q={url:u,method:m,responseType:'text',connectTimeout:30000,readTimeout:60000,disableRedirects:true,headers:{'Cookie':'','User-Agent':(navigator.userAgent||'Mozilla/5.0').replace(/; wv\)/,')')}};if(m==='POST'){q.headers['Content-Type']='text/plain;charset=utf-8';q.data=body}
     const r=await C.nativePromise('CapacitorHttp','request',q);let d=r&&r.data;const h=(r&&r.headers)||{};trail.push((r&&r.status)+' '+u.replace(/^https:\/\//,'').slice(0,28));
     if(d&&typeof d==='object')return d;d=String(d==null?'':d);
     try{return JSON.parse(d)}catch(e){}
@@ -10897,7 +10897,7 @@ window.cpOSM174=async function(e){
     if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise){try{return await nx(C,u,o.method||'GET',o.body,0)}catch(e){console.warn('native http',e);window.__g2hxErr='телефон: '+((e&&(e.message||e.code))||e)}}else{window.__g2hxErr=''}
     let r;try{r=await fetch(u,o.method==='POST'?{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:o.body}:{credentials:'omit',redirect:'follow'})}catch(e){throw new Error((window.__g2hxErr?window.__g2hxErr+' | ':'')+'браузер: '+(e&&e.message||e))}return await r.json()}
   const BRIDGE='https://script.google.com/macros/s/AKfycbxit5-iRYnLFHmq7lSx9tLpsKfH_tQ_Hmoh40JGkLGytEySaOyjtYWQA4-pz8hpIyjBPA/exec';
-  const L={get:k=>{try{return localStorage.getItem('g2sync:'+k)||(k==='url'?BRIDGE:'')}catch(e){return k==='url'?BRIDGE:''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
+  const L={get:k=>{if(k==='url')return BRIDGE;try{return localStorage.getItem('g2sync:'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
   const ts=x=>Number(x&&(x.updated||x.created||x.at||x.ts))||0;
   const same=(a,b)=>{try{return JSON.stringify(a)===JSON.stringify(b)}catch(e){return false}};
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10934,8 +10934,8 @@ window.cpOSM174=async function(e){
       <label class="mf"><span style="font-size:17px">Ключ моста</span><input id="sK" value="${esc(L.get('key'))}" placeholder="из журнала скрипта (setup)"></label>
       <p style="font-size:16px">Последняя: <b>${when(+L.get('last'))}</b><br>${esc(L.get('res')||'')}</p>
       <div class="mbtns" style="flex-wrap:wrap;gap:8px"><button data-close style="font-size:19px">Закрыть</button><button id="sChk" style="font-size:19px">✓ Проверить и сохранить</button><button id="sGo" style="font-size:19px;background:#2e7d32;color:#fff">🔄 Синхронизировать сейчас</button></div>`,{onMount:(el,c)=>{
-      const save=()=>{L.set('url',el.querySelector('#sU').value.replace(/\s+/g,''));L.set('key',el.querySelector('#sK').value.replace(/\s+/g,''))};
-      el.querySelector('#sChk').onclick=async()=>{save();try{const u=L.get('url');const j=await hx(u+(u.includes('?')?'&':'?')+'op=ping&key='+encodeURIComponent(L.get('key')));toast(j.ok?'✓ Мост работает — сохранено':'⚠ '+(j.error||'нет ответа'),4000)}catch(e){toast('⚠ Мост не отвечает: '+(e&&e.message||e),6000)}};
+      const save=()=>{try{const ou=(localStorage.getItem('g2sync:url')||'');if(ou&&ou!==BRIDGE)console.warn('old url',ou)}catch(e){}L.set('url',BRIDGE);L.set('key',el.querySelector('#sK').value.replace(/\s+/g,''))};
+      el.querySelector('#sChk').onclick=async()=>{let fx='';try{const ou=localStorage.getItem('g2sync:url')||'';if(ou&&ou!==BRIDGE)fx=' (адрес был другой — исправлен)'}catch(e){}save();try{const u=L.get('url');const j=await hx(u+(u.includes('?')?'&':'?')+'op=ping&key='+encodeURIComponent(L.get('key')));toast(j.ok?'✓ Мост работает — сохранено'+fx:'⚠ '+(j.error||'нет ответа'),4000)}catch(e){toast('⚠ Мост не отвечает: '+(e&&e.message||e),6000)}};
       el.querySelector('#sGo').onclick=()=>{save();c();run(true)};
     }});
   }
