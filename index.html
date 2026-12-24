@@ -9925,7 +9925,7 @@ function scan(){let t='';try{t=find()}catch(e){}
   const now=Date.now();
   if(t&&hid&&key(t)===hid){seen=0;return}
   if(t){cur=t;gone=0;if(!seen)seen=now;if(B||now-seen>=350)draw(t)}
-  else{seen=0;if(!B){hid='';return}if(!gone)gone=now;if(now-gone>=300&&now-shown>=900)off();}}
+  else{seen=0;if(!B){hid='';return}if(!gone)gone=now;if(now-gone>=1500&&now-shown>=900)off();}}
 let q=null;const later=()=>{if(q)return;q=setTimeout(()=>{q=null;scan()},120)};
 new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 setInterval(()=>{if(B||seen||hid)scan()},500);
@@ -11605,5 +11605,36 @@ try{
     c.appendChild(x)};
   new MutationObserver(add).observe(document.body,{childList:true});
 }catch(e){console.warn('v207',e)}})();
+/* v207: телефон — «Порядок на Google Диске» одним заданием на мосту (Google сам ищет одинаковые файлы во всех папках). Без сотен отдельных запросов и без мигания окон. */
+(function(){try{
+  if(!window.__g2app)return;
+  const CLOCK='<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="56" fill="#FFF8E1" stroke="#F2A900" stroke-width="6"/><line x1="60" y1="60" x2="60" y2="32" stroke="#1f2933" stroke-width="7" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="12s" repeatCount="indefinite"/></line><line x1="60" y1="60" x2="60" y2="16" stroke="#c62828" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="2s" repeatCount="indefinite"/></line><circle cx="60" cy="60" r="6" fill="#1f2933"/></svg>';
+  const css=document.createElement('style');css.textContent=`#dt207{position:fixed;inset:0;z-index:2147483100;background:rgba(10,20,30,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+  #dt207 .c{background:#fff;border:4px solid #F2A900;border-radius:20px;padding:18px;max-width:440px;width:100%;text-align:center;font-size:19px;line-height:1.35}
+  #dt207 h3{font-size:24px;margin:6px 0}#dt207 .m{font-size:19px;margin:6px 0}#dt207 .s{font-size:16px;color:#555;max-height:34vh;overflow:auto;text-align:left;margin:8px 0}
+  #dt207 button{display:block;width:100%;min-height:58px;font-size:20px;font-weight:800;border:0;border-radius:14px;margin-top:10px}
+  #dt207 .go{background:#2e7d32;color:#fff}#dt207 .st{background:#c62828;color:#fff}#dt207 .cl{background:#eceff1;color:#1f2933}`;document.head.appendChild(css);
+  const roots=()=>{const d=((S.meta||{}).settings||{}).drive||{};const r=[d.root171,d.g2root,d.house171].filter(x=>typeof x==='string'&&x);
+    try{Object.entries(d.folders||{}).forEach(([k,v])=>{if(v&&/клиенты|арендаторы|facturas|фактурас/i.test(k))r.push(v)})}catch(e){}
+    if(!r.length)r.push('ГЛОБО 2','112233.es Арендаторы ГЛОБО 2','112233.es Арендаторы','17sMvIFSnVYyZrNsQ5eZb0UpYLtfqIpbx','__G2P14__');return [...new Set(r)]};
+  window.driveTidy=function(){
+    const br=window.__g2br&&window.__g2br();
+    let o=document.getElementById('dt207');o&&o.remove();o=document.createElement('div');o.id='dt207';document.body.appendChild(o);
+    const close=()=>o.remove();
+    if(!br||!br.key){o.innerHTML='<div class="c"><h3>🧹 Порядок на Google Диске</h3><div class="m">Сначала подключите Google: Меню → «🚀 Мой бизнес» → Google.</div><button class="cl">Закрыть</button></div>';o.querySelector('.cl').onclick=close;return}
+    o.innerHTML=`<div class="c"><h3>🧹 Порядок на Google Диске</h3><div class="m">Найти во всех папках клиентов и фактур <b>одинаковые файлы</b> (то же имя и размер или то же содержимое) и оставить по одному — самый ранний.</div><div class="m" style="font-size:16px">Лишние уходят в корзину Google Диска (30 дней можно вернуть). Файлы в приложении не меняются.</div><button class="go">✅ Да, навести порядок</button><button class="cl">Отмена</button></div>`;
+    o.querySelector('.cl').onclick=close;
+    o.querySelector('.go').onclick=async()=>{let stop=false,q=null,tr=0,fo=0,names=[];
+      const draw=t=>{o.innerHTML=`<div class="c">${CLOCK}<h3>⏳ Подождите…</h3><div class="m">${t}</div><div class="m" style="font-size:16px">Работа идёт на Google, обычно до 1 минуты.</div><button class="st">⛔ Остановить</button></div>`;o.querySelector('.st').onclick=()=>{stop=true;draw('Останавливаю…')}};
+      draw('Проверяю папки на Google Диске…');
+      try{for(let i=0;i<20&&!stop;i++){const body={op:'dedupe',key:br.key,budgetMs:25000};if(q)body.queue=q;else body.roots=roots();
+          const r=await window.__g2hx(br.url,{method:'POST',body:JSON.stringify(body)});if(!r||!r.ok)throw new Error((r&&r.error)||'мост не ответил');
+          tr+=r.trashed||0;fo+=r.folders||0;names.push(...(r.names||[]));q=r.queue;if(r.done||!q||!q.length)break;
+          if(!stop)draw(`Проверено папок: <b>${fo}</b><br>Убрано одинаковых файлов: <b>${tr}</b>`)}
+        try{addLog('','','Порядок на Google Диске (телефон): проверено папок '+fo+', в корзину '+tr)}catch(e){}
+        const E=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+        o.innerHTML=`<div class="c"><h3>${stop?'⛔ Остановлено':'✅ Готово'}</h3><div class="m">Проверено папок: <b>${fo}</b><br>Убрано одинаковых файлов: <b>${tr}</b></div>${names.length?'<div class="s">'+names.slice(0,40).map(n=>'• '+E(n)).join('<br>')+'</div>':''}<button class="cl">Закрыть</button></div>`;o.querySelector('.cl').onclick=close}
+      catch(e){o.innerHTML=`<div class="c"><h3>⚠️ Не получилось</h3><div class="m">${String(e&&e.message||e)}</div><button class="cl">Закрыть</button></div>`;o.querySelector('.cl').onclick=close}}};
+}catch(e){console.warn('v207 tidy',e)}})();
 </script></body>
 </html>
