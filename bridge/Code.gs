@@ -72,9 +72,11 @@ function mcp_(server, tool, a) {
     if (tool === 'create_file') {
       var parent = a.parentId ? DriveApp.getFolderById(a.parentId) : DriveApp.getRootFolder();
       var mt = a.contentMimeType || a.mimeType || 'application/octet-stream';
-      if (mt === 'application/vnd.google-apps.folder') return fileObj_(parent.createFolder(a.title), true);
+      if (mt === 'application/vnd.google-apps.folder') { var ex = parent.getFoldersByName(a.title); while (ex.hasNext()) { var fo = ex.next(); if (!fo.isTrashed()) return fileObj_(fo, true); } return fileObj_(parent.createFolder(a.title), true); }
       var blob = a.base64Content || a.content ? Utilities.newBlob(Utilities.base64Decode(a.base64Content || a.content), mt, a.title)
         : Utilities.newBlob(String(a.textContent || ''), mt, a.title);
+      var same = parent.getFilesByName(a.title), sz = blob.getBytes().length;   // тот же файл уже есть — не создавать второй
+      while (same.hasNext()) { var sf = same.next(); if (!sf.isTrashed() && sf.getSize() === sz) return fileObj_(sf, false); }
       return fileObj_(parent.createFile(blob), false);
     }
     if (tool === 'update_file') {
