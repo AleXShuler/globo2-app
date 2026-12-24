@@ -11501,5 +11501,84 @@ try{
   /* первый запуск у нового владельца (телефон): нет компании и нет комнат — открыть мастер */
   setTimeout(()=>{try{if(window.__g2app&&!(comp().name)&&!rooms().filter(r=>!r.sep).length)open(1)}catch(e){}},7000);
 }catch(e){console.warn('v204',e)}})();
+</script><script>/* v206 — «🧹 Повторы»: сам убирает дубли документов, фото/сканов (паспорт, NIE, договоры) и клиентов.
+   - Одинаковые документы (тот же вид, клиент, сумма, период, строки) — лишний убирается сам (копия в архиве).
+     Фактура с другим номером не удаляется, а аннулируется (нумерация фактур в Испании должна идти подряд).
+   - Ресибо и фактура на одну и ту же сумму и период — спрашивает, какой оставить.
+   - Одинаковые фото/сканы у одного клиента — остаётся одно. Одинаковые клиенты (тот же NIE) — объединяются в одного.
+   Проверка: при открытии, после каждого нового документа/фото и кнопкой в меню. */
+(function(){try{
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const N=x=>Math.round((Number(x)||0)*100)/100;
+  const isPf=d=>{try{return !!(window.docIsPf?docIsPf(d):(d&&d.pf))}catch(e){return !!(d&&d.pf)}};
+  const tot=d=>{try{return N(docTotal(d))}catch(e){return 0}};
+  const perKey=d=>{const r=d.rec||{};return JSON.stringify([d.period||'',r.checkIn||'',r.checkOut||'',r.from||'',r.to||''])};
+  const linesKey=d=>JSON.stringify((d.lines||[]).map(l=>[String(l.desc||l.concept||l.name||'').trim(),N(l.qty||1),N(l.price||l.amount||0)]));
+  const recKey=d=>{const r=Object.assign({},d.rec||{});['total','paid','at','updated'].forEach(k=>delete r[k]);return JSON.stringify(r)};
+  const nif=d=>String((d.client&&d.client.nif)||'').toUpperCase().replace(/[\s.\-]/g,'');
+  const sig=d=>[d.kind,isPf(d)?'pf':'',d.bookingId||'',tot(d),perKey(d),linesKey(d),d.kind==='recibo'?recKey(d):'',nif(d)].join('|');
+  const score=d=>(d.paid?8:0)+((d.sent&&d.sent.length)?4:0)+((d.drive&&d.drive.id)?2:0)+(d.lnk?1:0);
+  const better=(a,b)=>score(b)-score(a)||((a.created||0)-(b.created||0));
+  const room=d=>{try{const b=S.bookings[d.bookingId];return b?String(roomShort(roomById(b.roomId)||{})||''):''}catch(e){return ''}};
+  const label=d=>{try{return docLabel(d)}catch(e){return (d.kind==='factura'?'Фактура ':'Ресибо ')+(d.number||'')}};
+  const dmy2=s=>{try{return dmy(s)}catch(e){return s||''}};
+
+  function archiveDoc(d){try{const ar=JSON.parse(localStorage.getItem('g2:arch')||'[]');ar.push({at:Date.now(),doc:clone(d),cobros:[],why:'повтор'});localStorage.setItem('g2:arch',JSON.stringify(ar.slice(-300)))}catch(e){}}
+  function relinkPays(fromId,toId){try{Object.values(S.cobros||{}).filter(c=>c&&c.docId===fromId).forEach(c=>{const hasTo=Object.values(S.cobros).some(x=>x&&x.docId===toId);const o=clone(c);if(hasTo)delete o.docId;else o.docId=toId;o.updated=Date.now();saveCobro(o)})}catch(e){}}
+  function removeDoc(d,keep){archiveDoc(d);relinkPays(d.id,keep&&keep.id);delete S.docs[d.id];persist('d-'+d.id,null);try{const b=S.bookings[d.bookingId]||{};addLog(b.roomId,b.name,'Убран повтор документа '+label(d)+' (оставлен '+(keep?label(keep):'другой')+')')}catch(e){}}
+  function annul(d,keep){const o=clone(d);o.anulada=true;o.anuladaWhy='повтор '+(keep?label(keep):'');o.updated=Date.now();S.docs[o.id]=o;persist('d-'+o.id,o);try{const b=S.bookings[d.bookingId]||{};addLog(b.roomId,b.name,'Фактура '+(d.number||'')+' аннулирована как повтор (оставлена '+(keep?label(keep):'')+')')}catch(e){}}
+
+  /* A. одинаковые документы */
+  function dupDocs(){let n=0,an=0;const G={};Object.values(S.docs||{}).forEach(d=>{if(!d||d.anulada||!d.kind)return;(G[sig(d)]=G[sig(d)]||[]).push(d)});
+    for(const k in G){const L=G[k];if(L.length<2)continue;L.sort(better);const keep=L[0];
+      for(const d of L.slice(1)){if(d.kind==='factura'&&!isPf(d)&&d.number&&keep.number&&d.number!==keep.number){annul(d,keep);an++}else{removeDoc(d,keep);n++}}}
+    return {n,an}}
+  /* B. ресибо + фактура на те же деньги и период — спросить */
+  function pairs(){const P=[];const skip=(()=>{try{return JSON.parse(localStorage.getItem('g2:dupAsk')||'{}')}catch(e){return {}}})();
+    const R=Object.values(S.docs||{}).filter(d=>d&&!d.anulada&&d.kind==='recibo');const F=Object.values(S.docs||{}).filter(d=>d&&!d.anulada&&d.kind==='factura'&&!isPf(d));
+    for(const r of R)for(const f of F){if(r.bookingId&&r.bookingId===f.bookingId&&tot(r)>0&&tot(r)===tot(f)){const pr=r.rec||{};const sameP=(pr.checkIn&&f.period&&String(pr.checkIn).slice(0,7)===String(f.period).slice(0,7))||Math.abs(new Date(r.date)-new Date(f.date))<20*864e5;if(sameP&&!skip[r.id+'|'+f.id])P.push([r,f])}}
+    return P}
+  /* C. одинаковые фото/сканы у одного клиента */
+  function dupPhotos(){let n=0;const G={};Object.values(S.photos||{}).forEach(p=>{if(!p||!p.bookingId)return;const h=p.data&&p.data.length>200?('d'+p.data.length+':'+p.data.slice(-120)):(p.drive&&p.drive.id?'g'+p.drive.id:'');if(!h)return;const k=p.bookingId+'|'+h;(G[k]=G[k]||[]).push(p)});
+    for(const k in G){const L=G[k];if(L.length<2)continue;L.sort((a,b)=>((b.drive&&b.drive.id)?1:0)-((a.drive&&a.drive.id)?1:0)||((a.created||0)-(b.created||0)));for(const p of L.slice(1)){delete S.photos[p.id];persist('p-'+p.id,null);n++}}
+    return n}
+  /* D. одинаковые клиенты (тот же NIE/DNI/паспорт) — объединить */
+  function dupClients(){let n=0;const G={};Object.values(S.clients||{}).forEach(c=>{if(!c)return;const k=String(c.nif||'').toUpperCase().replace(/[\s.\-]/g,'');if(k.length<6)return;(G[k]=G[k]||[]).push(c)});
+    const W=c=>new Set(String(c.name||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).filter(w=>w.length>1));
+    for(const k in G){let L=G[k];if(L.length<2)continue;L.sort((a,b)=>(b.updated||0)-(a.updated||0));const w0=W(L[0]);
+      L=[L[0]].concat(L.slice(1).filter(c=>{const w=W(c);if(!w.size||!w0.size)return true;for(const x of w)if(w0.has(x))return true;return false}));if(L.length<2)continue;const keep=clone(L[0]);
+      for(const c of L.slice(1))for(const f in c){if(f==='id')continue;const v=c[f];if((keep[f]==null||keep[f]===''||(typeof keep[f]==='object'&&keep[f]&&!Object.values(keep[f]).some(Boolean)))&&v!=null&&v!=='')keep[f]=v}
+      keep.updated=Date.now();S.clients[keep.id]=keep;persist('c-'+keep.id,keep);for(const c of L.slice(1)){delete S.clients[c.id];persist('c-'+c.id,null);n++}}
+    return n}
+
+  let running=false;
+  function run(manual){if(running)return null;running=true;let r={docs:0,annul:0,photos:0,clients:0,pairs:[]};
+    try{const a=dupDocs();r.docs=a.n;r.annul=a.an;r.photos=dupPhotos();r.clients=dupClients();r.pairs=pairs()}catch(e){console.warn('dup206',e)}finally{running=false}
+    const tot2=r.docs+r.annul+r.photos+r.clients;if(tot2){try{renderCalendar()}catch(e){}toast('🧹 Убраны повторы: '+[r.docs?'документов '+r.docs:'',r.annul?'фактур аннулировано '+r.annul:'',r.photos?'фото '+r.photos:'',r.clients?'клиентов объединено '+r.clients:''].filter(Boolean).join(', '),5000)}
+    else if(manual)toast('✓ Повторов не найдено',3000);
+    if(r.pairs.length)askPairs(r.pairs);return r}
+  function askPairs(P){if(document.getElementById('dup206'))return;const [r,f]=P[0];
+    const d=document.createElement('div');d.id='dup206';d.style.cssText='position:fixed;inset:0;z-index:2147483400;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;padding:14px';
+    const card=(x,lab)=>`<div style="border:3px solid #c6d3e0;border-radius:14px;padding:10px;margin:8px 0"><b style="font-size:20px">${lab}</b><div style="font-size:18px">${E(label(x))} · ${E(dmy2(x.date))} · <b>${E(tot(x))} €</b>${x.paid?' · оплачено':''}</div></div>`;
+    d.innerHTML=`<div style="background:#fff;border-radius:20px;padding:18px;max-width:440px;width:100%;font:19px/1.4 system-ui;max-height:92vh;overflow:auto">
+      <div style="font-size:23px;font-weight:900">🧹 Ресибо и фактура на одни и те же деньги</div>
+      <div style="margin:6px 0">${E(room(r))} · ${E((S.bookings[r.bookingId]||{}).name||'')}. Какой документ оставить? Другой уйдёт в архив${f.number?' (фактура будет аннулирована — номер сохранится)':''}.</div>
+      ${card(r,'🧾 Ресибо (наличные)')}${card(f,'📄 Фактура (банк)')}
+      <button id="kR" style="display:block;width:100%;min-height:62px;border:0;border-radius:16px;background:#2e7d32;color:#fff;font-size:20px;font-weight:800;margin-top:8px">Оставить РЕСИБО</button>
+      <button id="kF" style="display:block;width:100%;min-height:62px;border:0;border-radius:16px;background:#1a73e8;color:#fff;font-size:20px;font-weight:800;margin-top:8px">Оставить ФАКТУРУ</button>
+      <button id="kB" style="display:block;width:100%;min-height:56px;border:3px solid #9aa5b1;border-radius:16px;background:#fff;font-size:19px;font-weight:800;margin-top:8px">Оставить оба (это разные оплаты)</button>
+      ${P.length>1?`<div style="font-size:16px;color:#55606b;margin-top:8px">Ещё таких пар: ${P.length-1}</div>`:''}</div>`;
+    document.body.appendChild(d);const next=()=>{d.remove();const rest=pairs();if(rest.length)setTimeout(()=>askPairs(rest),400);try{renderCalendar()}catch(e){}};
+    d.querySelector('#kR').onclick=()=>{if(f.number&&!isPf(f))annul(f,r);else removeDoc(f,r);toast('✓ Оставлен ресибо',2500);next()};
+    d.querySelector('#kF').onclick=()=>{removeDoc(r,f);toast('✓ Оставлена фактура',2500);next()};
+    d.querySelector('#kB').onclick=()=>{try{const s=JSON.parse(localStorage.getItem('g2:dupAsk')||'{}');s[r.id+'|'+f.id]=Date.now();localStorage.setItem('g2:dupAsk',JSON.stringify(s))}catch(e){}next()}}
+
+  window.g2Dedupe=run;
+  /* сам: при открытии и через 5 с после нового документа/фото/клиента */
+  let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>run(false),5000)};
+  try{const P0=persist;const w=function(k,v){const r=P0.apply(this,arguments);try{if(v!=null&&!running&&/^(d|p|c)-/.test(String(k)))later()}catch(e){}return r};window.persist=w;eval('persist=w')}catch(e){}
+  setTimeout(()=>run(false),20000);
+  const addMenu=()=>{try{if(typeof MENU!=='undefined'&&!MENU.__dup206){MENU.push(['dup','🧹 Найти и убрать повторы',()=>run(true)]);MENU.__dup206=1;return}}catch(e){}setTimeout(addMenu,1500)};setTimeout(addMenu,2600);
+}catch(e){console.warn('v206',e)}})();
 </script></body>
 </html>
