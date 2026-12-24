@@ -10885,9 +10885,17 @@ window.cpOSM174=async function(e){
    Ничего не удаляется. Ключ и адрес моста вписывает владелец (хранятся только в телефоне). */
 (function(){try{
   if(!window.__g2app)return;
+  async function nx(C,u,m,body,depth){const q={url:u,method:m,responseType:'text',connectTimeout:30000,readTimeout:60000};if(m==='POST'){q.headers={'Content-Type':'text/plain;charset=utf-8'};q.data=body}
+    const r=await C.nativePromise('CapacitorHttp','request',q);let d=r&&r.data;const h=(r&&r.headers)||{};
+    if(d&&typeof d==='object')return d;d=String(d==null?'':d);
+    try{return JSON.parse(d)}catch(e){}
+    let loc=h.Location||h.location||'';if(!loc){const mm=d.match(/https:\/\/script\.googleusercontent\.com\/[^"'<>\s]+/);if(mm)loc=mm[0].replace(/&amp;/g,'&').replace(/\\u0026/g,'&')}
+    if(loc&&depth<4)return nx(C,loc,'GET',null,depth+1);
+    const ti=(d.match(/<title>([^<]*)/i)||[])[1]||d.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,120);
+    throw new Error('ответ '+(r&&r.status)+': '+ti)}
   async function hx(u,o){o=o||{};const C=window.Capacitor;
-    if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise){try{const r=await C.nativePromise('CapacitorHttp','request',{url:u,method:o.method||'GET',headers:{'Content-Type':'text/plain;charset=utf-8'},data:o.body,responseType:'text',connectTimeout:30000,readTimeout:60000});let d=r&&r.data;if(typeof d==='string')d=JSON.parse(d);return d}catch(e){console.warn('native http',e);window.__g2hxErr='телефон: '+((e&&(e.message||e.code))||e)}}else{window.__g2hxErr='телефон: нет встроенной связи ('+(C?('native='+(C.isNativePlatform&&C.isNativePlatform())+', np='+!!C.nativePromise):'нет Capacitor')+')'}
-    let r;try{r=await fetch(u,o.method==='POST'?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:o.body}:{})}catch(e){throw new Error((window.__g2hxErr||'')+' | браузер: '+(e&&e.message||e))}return await r.json()}
+    if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise){try{return await nx(C,u,o.method||'GET',o.body,0)}catch(e){console.warn('native http',e);window.__g2hxErr='телефон: '+((e&&(e.message||e.code))||e)}}else{window.__g2hxErr=''}
+    let r;try{r=await fetch(u,o.method==='POST'?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:o.body}:{})}catch(e){throw new Error((window.__g2hxErr?window.__g2hxErr+' | ':'')+'браузер: '+(e&&e.message||e))}return await r.json()}
   const BRIDGE='https://script.google.com/macros/s/AKfycbxit5-iRYnLFHmq7lSx9tLpsKfH_tQ_Hmoh40JGkLGytEySaOyjtYWQA4-pz8hpIyjBPA/exec';
   const L={get:k=>{try{return localStorage.getItem('g2sync:'+k)||(k==='url'?BRIDGE:'')}catch(e){return k==='url'?BRIDGE:''}},set:(k,v)=>{try{localStorage.setItem('g2sync:'+k,v)}catch(e){}}};
   const ts=x=>Number(x&&(x.updated||x.created||x.at||x.ts))||0;
