@@ -11061,5 +11061,139 @@ try{
   setTimeout(async()=>{try{const DBx=(typeof DB!=='undefined')?DB:null;if(!DBx||!DBx.coll)return;const s=await DBx.coll.doc('x-ui').get();const d=s&&(typeof s.data==='function'?s.data():s);
       if(d&&d.keys)apply(d);const mine=doc();if(mine.updated&&(!d||!d.updated||mine.updated>d.updated))cloudWrite('x-ui',mine)}catch(e){console.warn('x-ui',e)}},6000);
 }catch(e){console.warn('v187 ui',e)}})();
+</script><script>/* v196 — телефонное приложение ГЛОБО 2: новый скан документа клиента.
+   1 или 2 стороны (вторая — по желанию), камера-сканер или галерея, чтение, поиск индекса по адресу,
+   проверка и правка всех полей, сохранение клиенту только после просмотра. В Claude не меняется. */
+(function(){try{
+  if(!window.__g2app)return;
+  /* в приложении камера и галерея работают — окно «Камера не открылась» не нужно */
+  try{window.openInBrowserHelp=function(){};eval('openInBrowserHelp=window.openInBrowserHelp')}catch(e){}
+  try{localStorage.removeItem('rb:noFile')}catch(e){}
+
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const C=()=>window.Capacitor;
+  const native=()=>{const c=C();return !!(c&&c.isNativePlatform&&c.isNativePlatform()&&c.nativePromise)};
+
+  const css=document.createElement('style');css.textContent=`
+#sc196{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#111;overflow:auto;font:19px/1.4 system-ui,sans-serif;padding:14px 14px 40px}
+#sc196 h2{font-size:26px;margin:4px 0 10px}
+#sc196 .tip{background:#eef6ff;border-radius:14px;padding:12px;font-size:18px;margin:8px 0}
+#sc196 button{display:block;width:100%;min-height:66px;margin:10px 0 0;border:0;border-radius:16px;font-size:21px;font-weight:800;color:#fff;background:#1D9E75}
+#sc196 button.b2{background:#1a73e8}#sc196 button.w{background:#fff;color:#0C447C;border:3px solid #1a73e8}
+#sc196 button.g{background:#2e7d32}#sc196 button.x{background:#fff;color:#a3231a;border:3px solid #e0a39d;min-height:56px;font-size:19px}
+#sc196 .ph{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+#sc196 .ph img{width:140px;height:100px;object-fit:cover;border-radius:12px;border:3px solid #1D9E75}
+#sc196 .ph span{display:block;text-align:center;font-size:16px;font-weight:700}
+#sc196 label{display:block;font-weight:800;margin:14px 0 4px;font-size:18px}
+#sc196 input{display:block;width:100%;box-sizing:border-box;font-size:21px;padding:12px;border:2px solid #9aa5b1;border-radius:12px}
+#sc196 input.no{border-color:#e24b4a;background:#fff5f4}
+#sc196 .hint{font-size:16px;color:#55606b;margin-top:4px}
+#sc196 details{margin-top:14px;font-size:16px}#sc196 pre{white-space:pre-wrap;font-size:14px;background:#f4f4f4;padding:8px;border-radius:8px}
+#sc196w{position:fixed;inset:0;z-index:2147483600;background:rgba(10,20,30,.6);display:flex;align-items:center;justify-content:center}
+#sc196w div{background:#fff;border:4px solid #f0b400;border-radius:22px;padding:26px 28px;text-align:center;font-size:24px;font-weight:900;max-width:320px}
+#sc196w i{display:block;font-size:64px;font-style:normal}#sc196w small{display:block;font-size:17px;font-weight:600;color:#55606b;margin-top:8px}`;
+  document.head.appendChild(css);
+
+  let wT=null;
+  const waitOn=t=>{let w=document.getElementById('sc196w');if(!w){w=document.createElement('div');w.id='sc196w';w.innerHTML='<div><i>⏳</i><span></span><small></small></div>';document.body.appendChild(w)}
+    w.querySelector('span').textContent=t;const t0=Date.now();clearInterval(wT);const s=w.querySelector('small');s.textContent='Прошло: 0 с · не закрывайте приложение';
+    wT=setInterval(()=>{s.textContent='Прошло: '+Math.round((Date.now()-t0)/1000)+' с · не закрывайте приложение'},1000)};
+  const waitOff=()=>{clearInterval(wT);const w=document.getElementById('sc196w');w&&w.remove()};
+
+  const shrink=f=>new Promise(res=>{try{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{try{const k=Math.min(1,2000/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      c.toBlob(b=>res(b?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f),'image/jpeg',.88)}catch(e){res(f)}};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u}catch(e){res(f)}});
+  const toData=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(f)});
+
+  async function camScan(max){
+    const r=await C().nativePromise('DocumentScanner','scanDocument',{galleryImportAllowed:true,pageLimit:max,resultFormats:'JPEG',scannerMode:'FULL'});
+    const uris=(r&&r.scannedImages)||[];const out=[];let k=0;
+    for(const u of uris){const b=await (await fetch(C().convertFileSrc(u))).blob();out.push(new File([b],'doc-'+Date.now()+'-'+(++k)+'.jpg',{type:'image/jpeg'}))}
+    return out}
+  function pickGallery(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.style.display='none';i.__g2pass=1;
+    let done=false;i.onchange=()=>{done=true;res([...(i.files||[])]);i.remove()};document.body.appendChild(i);i.click();
+    const back=()=>{setTimeout(()=>{if(!done){done=true;res([]);i.remove()}},1500);window.removeEventListener('focus',back)};setTimeout(()=>window.addEventListener('focus',back),800)})}
+
+  async function httpJson(url){
+    if(native()){const r=await C().nativePromise('CapacitorHttp','request',{url,method:'GET',responseType:'text',headers:{'Accept':'application/json','User-Agent':'GLOBO2-app/1.0'},connectTimeout:15000,readTimeout:20000});
+      const d=r&&r.data;return typeof d==='string'?JSON.parse(d):d}
+    const r=await fetch(url,{headers:{'Accept':'application/json'}});return r.json()}
+  async function findCp(street,city,prov){
+    const clean=s=>String(s||'').replace(/\b(C\/|CL\.?|CALLE)\s*/i,'Calle ').replace(/\b(AV\.?|AVDA\.?)\s+/i,'Avenida ').replace(/\s+/g,' ').trim();
+    const qs=[[clean(street),city,prov,'España'],[clean(street).replace(/[,\s]+\d+.*$/,''),city,'España'],[city,prov,'España']].map(a=>a.filter(Boolean).join(', ')).filter(q=>q.length>3);
+    for(const q of qs){try{const j=await httpJson('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=3&countrycodes=es&accept-language=es&q='+encodeURIComponent(q));
+      const h=(j||[]).find(x=>x.address&&x.address.postcode);if(h){const a=h.address;return{cp:String(a.postcode).slice(0,5),city:a.city||a.town||a.village||a.municipality||'',prov:a.province||a.state||'',exact:q===qs[0]}}}catch(e){console.warn('cp',e)}}
+    return null}
+
+  const PROMPT=`На фото — документ, удостоверяющий личность (DNI, NIE, TIE, паспорт), 1 или 2 стороны. Прочитай всё, включая строки <<< и адрес (DOMICILIO).
+Ответ — только JSON: {"docType":"DNI|NIE|Pasaporte|Otro","docNumber":"","nombre":"","apellidos":"","birth":"ГГГГ-ММ-ДД","nat":"","expiry":"ГГГГ-ММ-ДД","street":"улица и номер","cp":"5 цифр","city":"","prov":"","country":""}. Если поля нет — пустая строка.`;
+  const EMPTY=()=>({docType:'',docNumber:'',nombre:'',apellidos:'',birth:'',nat:'',expiry:'',street:'',cp:'',city:'',prov:'',country:''});
+
+  async function readDoc(files){
+    const s=await window.claude.use('sample');if(!s)throw new Error('чтение недоступно');
+    const imgs=[];for(const f of files)imgs.push(await toData(f));
+    let d;try{d=await s.json(PROMPT,{images:imgs})}catch(e){const r=await s(PROMPT,{images:imgs});const m=String(r.text||'').match(/\{[\s\S]*\}/);d=m?JSON.parse(m[0]):{}}
+    const o=EMPTY();for(const k in o)if(d&&d[k]!=null)o[k]=String(d[k]);return o}
+
+  function scan196(bk,cb){
+    if(typeof cb!=='function'){try{cb=window.__scanNoCb(bk)}catch(e){cb=null}}
+    let files=[],data=null,ocr='';
+    const ov=document.createElement('div');ov.id='sc196';document.body.appendChild(ov);
+    const close=()=>{waitOff();ov.remove()};
+    const thumbs=()=>`<div class="ph">${files.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}"><span>${i===0?'Сторона 1':'Сторона 2'}</span></div>`).join('')}</div>`;
+    async function add(src){
+      try{let got=[];
+        if(src==='cam'&&native()){try{got=await camScan(files.length?1:2)}catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return;got=await pickGallery()}}
+        else got=await pickGallery();
+        if(!got.length)return;waitOn('Готовлю фото…');
+        for(const f of got.slice(0,2-files.length))files.push(await shrink(f));waitOff();step1()}catch(e){waitOff();toast('⚠ Фото не получено: '+(e&&e.message||e),5000)}}
+    function step1(){
+      if(!files.length){ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>
+        <div class="tip">Сфотографируйте документ или выберите фото из галереи.<br><b>Одной стороны достаточно.</b> Вторую сторону (оборот с адресом) можно добавить — по желанию.</div>
+        <button id="c1">📷 Камера — сканировать документ</button><button class="w" id="g1">🖼 Выбрать фото из галереи</button><button class="x" id="x1">✕ Закрыть</button>`;
+        ov.querySelector('#c1').onclick=()=>add('cam');ov.querySelector('#g1').onclick=()=>add('gal');ov.querySelector('#x1').onclick=close;return}
+      ov.innerHTML=`<h2>🪪 Скан документа клиента</h2>${thumbs()}
+        ${files.length<2?`<div class="tip">Есть <b>вторая сторона</b> (оборот, адрес)? Добавьте её — или читайте сразу.</div>
+        <button class="g" id="rd">📖 Читать документ (${files.length} фото)</button>
+        <button class="w" id="c2">📷 Добавить вторую сторону — камера</button><button class="w" id="g2">🖼 Добавить вторую сторону — галерея</button>`:
+        `<button class="g" id="rd">📖 Читать документ (2 стороны)</button>`}
+        <button class="x" id="cl">🗑 Начать заново</button><button class="x" id="x1">✕ Закрыть</button>`;
+      ov.querySelector('#rd').onclick=read;const c2=ov.querySelector('#c2');c2&&(c2.onclick=()=>add('cam'));const g2=ov.querySelector('#g2');g2&&(g2.onclick=()=>add('gal'));
+      ov.querySelector('#cl').onclick=()=>{files=[];step1()};ov.querySelector('#x1').onclick=close}
+    async function read(){
+      waitOn('📖 Читаю документ…');
+      try{data=await readDoc(files);ocr=window.__g2lastOcr||''}catch(e){waitOff();toast('⚠ Не прочитано: '+(e&&e.message||e)+' — впишите вручную',5000);data=EMPTY()}
+      if(data.street&&!/^\d{5}$/.test(String(data.cp||''))){waitOn('📮 Ищу почтовый индекс по адресу…');try{const r=await findCp(data.street,data.city,data.prov);if(r){data.cp=r.cp;data.city=data.city||r.city;data.prov=data.prov||r.prov;data._cpFound=r.exact?'по адресу':'по городу — проверьте'}}catch(e){}}
+      if(!data.country&&(data.street||data.cp))data.country='ESPAÑA';
+      waitOff();review()}
+    const F=[['nombre','Имя'],['apellidos','Фамилия'],['docType','Документ (DNI / NIE / Pasaporte)'],['docNumber','Номер документа (NIE / DNI / паспорт)'],['birth','Дата рождения (ГГГГ-ММ-ДД)'],['nat','Гражданство'],['expiry','Действует до (ГГГГ-ММ-ДД)'],['street','Адрес: улица и номер'],['cp','Почтовый индекс'],['city','Город'],['prov','Провинция'],['country','Страна']];
+    function review(){
+      ov.innerHTML=`<h2>✅ Проверьте данные</h2>${thumbs()}<div class="tip">Проверьте каждое поле. Пустое или неверное — впишите вручную. Красные — не найдены.</div>
+        ${F.map(([k,l])=>`<label>${l}</label><input data-k="${k}" value="${E(data[k])}" class="${data[k]?'':'no'}" ${k==='cp'?'inputmode="numeric" maxlength="5"':''}>${k==='cp'?`<div class="hint">${data._cpFound?'📮 Индекс найден '+data._cpFound:''}</div><button class="b2" id="fc">📮 Найти индекс по адресу</button>`:''}`).join('')}
+        <button class="g" id="sv">💾 Сохранить клиенту</button>
+        ${files.length<2?'<button class="w" id="ad">📷 Добавить вторую сторону и прочитать снова</button>':''}
+        <button class="x" id="x1">✕ Закрыть без сохранения</button>
+        ${ocr?`<details><summary>Распознанный текст (для проверки)</summary><pre>${E(ocr)}</pre></details>`:''}`;
+      const val=()=>{ov.querySelectorAll('input[data-k]').forEach(i=>{data[i.dataset.k]=i.value.trim();i.classList.toggle('no',!i.value.trim())})};
+      ov.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>i.classList.toggle('no',!i.value.trim()));
+      ov.querySelector('#fc').onclick=async()=>{val();if(!data.street&&!data.city){toast('Сначала впишите адрес или город',4000);return}waitOn('📮 Ищу почтовый индекс…');
+        let r=null;try{r=await findCp(data.street,data.city,data.prov)}catch(e){}waitOff();
+        if(r){data.cp=r.cp;if(!data.city)data.city=r.city;if(!data.prov)data.prov=r.prov;data._cpFound=r.exact?'по адресу':'по городу — проверьте';review()}else toast('Индекс не найден — впишите вручную',4500)};
+      const ad=ov.querySelector('#ad');ad&&(ad.onclick=async()=>{val();const n=files.length;await add('cam');if(files.length>n)read()});
+      ov.querySelector('#x1').onclick=()=>{const go=()=>close();if(typeof confirmBox==='function')confirmBox('Закрыть без сохранения?','Данные скана пропадут.','Да, закрыть',go,{cancel:'Нет'});else go()};
+      ov.querySelector('#sv').onclick=()=>{val();if(!data.nombre&&!data.apellidos){toast('Впишите имя или фамилию',4000);return}
+        const nm=[data.nombre,data.apellidos].filter(Boolean).join(' ');
+        if(typeof confirmBox==='function')confirmBox('Сохранить клиенту?',`${nm}${data.docNumber?' · '+data.docNumber:''}${data.cp?' · '+data.cp:''}`,'💾 Да, сохранить',save,{cancel:'Нет, проверить ещё'});else save()}}
+    function save(){
+      waitOn('💾 Сохраняю клиента…');
+      const d=Object.assign({},data);delete d._cpFound;
+      try{if(cb)cb(d,{files:files.slice()});else toast('Откройте бронь и нажмите «Скан» ещё раз',4000)}catch(e){waitOff();toast('⚠ Не сохранено: '+(e&&e.message||e),5000);return}
+      setTimeout(()=>{waitOff();ov.remove();toast('✓ Клиент сохранён: '+[d.nombre,d.apellidos].filter(Boolean).join(' '),4000)},600)}
+    step1()}
+
+  window.g2Scan196=scan196;
+  const put=()=>{try{window.idScan=scan196;eval('idScan=scan196')}catch(e){}};
+  put();setTimeout(put,3000);setTimeout(put,10000);
+}catch(e){console.warn('v196 scan',e)}})();
 </script></body>
 </html>
