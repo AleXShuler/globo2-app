@@ -7829,7 +7829,7 @@ function dlg(id){const b=S.bookings[id];if(!b)return;const r=R(b);const I=window
     const up=()=>{const a=N(q('#rvA').value);if(q('#rvPa').checked)q('#rvP').value=P(Math.max(0,Math.round((N(q('#rvR').value)+N(q('#rvZ').value)-a)*100)/100));const p=N(q('#rvP').value);q('#rvI').innerHTML=a?`Резерв ${money(a)} · останется заплатить <span style="color:#c62828">${money(p)}</span>`:''};
     const eR={};const fr6=()=>{const t=todayStr();return b.start&&b.start>t?b.start:t};const rb6=()=>{const B=window.g2Base106;if(!B)return null;const nv={from:fr6(),pay:eR.R?N(q('#rvR').value):null,dep:eR.Z?N(q('#rvZ').value):null};const ch=B.diff(S.bookings[id],nv);q('#rvBB').style.display=ch.length?'flex':'none';if(ch.length)q('#rvBt').innerHTML='📌 Сделать новой основой клиента с <b>'+dmy(nv.from)+'</b>: '+ch.join(', ');return ch.length?nv:null};
     ['#rvA','#rvR','#rvZ'].forEach(x=>q(x).oninput=()=>{if(x!=='#rvA')eR[x.slice(-1)]=1;up();rb6()});q('#rvP').oninput=()=>{q('#rvPa').checked=false;up()};q('#rvPa').onchange=up;up();
-    el.querySelector('[data-rok]').onclick=()=>{const a=N(el.querySelector('#rvA').value);if(a<=0)return toast('Впишите сумму резерва');
+    el.querySelector('[data-rok]').onclick=()=>{const a=N(el.querySelector('#rvA').value);if(a<=0){const dl=el.querySelector('[data-rdel]');if(dl){dl.click();return}cl();return toast('Резерв 0 € — резерва нет, ничего не записано',3500)}
       save(id,{amount:a,date:el.querySelector('#rvD').value||todayStr(),method:meth,due:el.querySelector('#rvU').value||b.start,noRefund:el.querySelector('#rvN').checked,rent:N(q('#rvR').value),dep:N(q('#rvZ').value),restMan:q('#rvPa').checked?null:N(q('#rvP').value)});const nb=q('#rvB').checked?rb6():null;if(nb){try{g2Base106.add(id,nb,'из резерва')}catch(e){console.warn(e)}}cl()};
     const dl=el.querySelector('[data-rdel]');dl&&(dl.onclick=()=>{cl();confirmBox('Отменить резерв?','Оплата резерва и его ресибо удалятся (ресибо — в архив). Проформа пересчитается.','Да, отменить',()=>cancel(id),{cancel:'Нет'})})}})}
 window.g2RsvDialog=dlg;
@@ -9909,20 +9909,21 @@ function find(){
   let n;while(n=tw.nextNode()){const el=n.parentElement;if(!el||el.closest('#bigWait,script,style,textarea,input,select,[contenteditable],title'))continue;
     let t=clean(el.textContent);if(t.length>200)t=clean(n.nodeValue);if(t.length>200||!VERB.test(t)||!DOTS.test(t))continue;if(vis(el))return t}
   return ''}
-let B=null,cur='',seen=0,shown=0,gone=0,t0=0,iv=null,hid='';
+let B=null,cur='',seen=0,shown=0,gone=0,t0=0,iv=null,hid='',hidAll=0;
 const key=t=>t.replace(/\d+\s*с\b.*$/,'').replace(/[\d\s]+/g,'').slice(0,40);
-function draw(t){if(!B){B=document.createElement('div');B.id='bigWait';B.innerHTML=`<div class="bwC">${CLOCK}<div class="bwT">⏳ Подождите…</div><div class="bwM"></div><div class="bwS"></div><div class="bwN">Не закрывайте приложение</div><button class="bwH">Скрыть окно (работа продолжается)</button></div>`;
-   B.querySelector('.bwH').onclick=()=>{hid=key(cur);off(true)};document.body.appendChild(B);document.body.classList.add('bwOn');t0=Date.now();shown=Date.now()}
+function draw(t){if(!B){B=document.createElement('div');B.id='bigWait';B.innerHTML=`<div class="bwC">${CLOCK}<div class="bwT">⏳ Подождите…</div><div class="bwM"></div><div class="bwS"></div><div class="bwN">Работа идёт…</div><button class="bwH">Скрыть окно — приложение само всё доделает</button></div>`;
+   B.querySelector('.bwH').onclick=()=>{hid=key(cur);hidAll=Date.now();off(true)};document.body.appendChild(B);document.body.classList.add('bwOn');t0=Date.now();shown=Date.now()}
   B.classList.remove('ok');B.querySelector('.bwT').textContent='⏳ Подождите…';
   const m=B.querySelector('.bwM');const tx=t.replace(/^[⏳⌛\s]+/,'');if(m.textContent!==tx)m.textContent=tx;
   const s=Math.round((Date.now()-t0)/1e3);B.querySelector('.bwS').textContent='Прошло: '+s+' с';
-  B.querySelector('.bwH').style.display=s>=8?'block':'none'}
+  B.querySelector('.bwH').style.display=s>=4?'block':'none';const nn=B.querySelector('.bwN'),nt=s>=4?'Можно скрыть окно и работать дальше — приложение само всё доделает.':'Работа идёт…';if(nn.textContent!==nt)nn.textContent=nt}
 function off(now){if(!B)return;const b=B;B=null;document.body.classList.remove('bwOn');
   if(now||Date.now()-shown<1500){b.remove();return}
   b.classList.add('ok');b.querySelector('.bwT').textContent='✅ Готово';b.querySelector('.bwS').textContent='';b.querySelector('.bwM').textContent='';b.querySelector('.bwN').textContent='';b.querySelector('.bwH').style.display='none';
   b.style.pointerEvents='none';setTimeout(()=>b.remove(),700)}
 function scan(){let t='';try{t=find()}catch(e){}
   const now=Date.now();
+  if(t&&hidAll){hidAll=now;seen=0;return}if(hidAll&&now-hidAll>5000)hidAll=0;
   if(t&&hid&&key(t)===hid){seen=0;return}
   if(t){cur=t;gone=0;if(!seen)seen=now;if(B||now-seen>=350)draw(t)}
   else{seen=0;if(!B){hid='';return}if(!gone)gone=now;if(now-gone>=1500&&now-shown>=900)off();}}
@@ -11620,17 +11621,11 @@ try{
   setTimeout(()=>run(false),20000);
   const addMenu=()=>{try{if(typeof MENU!=='undefined'&&!MENU.__dup206){MENU.push(['dup','🧹 Найти и убрать повторы',()=>run(true)]);MENU.__dup206=1;return}}catch(e){}setTimeout(addMenu,1500)};setTimeout(addMenu,2600);
 }catch(e){console.warn('v206',e)}})();
-</script><script>/* v207: телефон — кнопка «⛔ Остановить» в окне ожидания; без всплывающих сообщений о пропущенной фоновой работе */
+</script><script>/* v207: телефон — без всплывающих сообщений о пропущенной фоновой работе (кнопка «Остановить» убрана в v211 по просьбе владельца) */
 (function(){try{
   if(!window.__g2app)return;
   try{const T0=toast;const w=function(m,...r){if(/только по нажатию|пропущен — только/.test(String(m||'')))return;return T0.call(this,m,...r)};window.toast=w;eval('toast=w')}catch(e){}
-  const st=document.createElement('style');st.textContent='#bigWait .bw207{display:block;width:100%;margin-top:12px;min-height:58px;font-size:20px;font-weight:800;border:0;border-radius:14px;background:#c62828;color:#fff}';document.head.appendChild(st);
-  const add=()=>{const b=document.getElementById('bigWait');if(!b||b.querySelector('.bw207'))return;const c=b.querySelector('.bwC')||b;
-    const x=document.createElement('button');x.className='bw207';x.textContent='⛔ Остановить';
-    x.onclick=ev=>{ev.stopPropagation();try{window.__g2stopMcp&&window.__g2stopMcp(10)}catch(e){}try{BUSY.n=0;BUSY.sticky='';clearInterval(BUSY.timer);BUSY.timer=null;const r=document.getElementById('rbBusy');r&&r.remove()}catch(e){}
-      b.remove();document.body.classList.remove('bwOn');try{toast('⛔ Остановлено. Google Диск и почта — на 10 минут на паузе. Данные в телефоне сохранены.',5000)}catch(e){}};
-    c.appendChild(x)};
-  new MutationObserver(add).observe(document.body,{childList:true});
+
 }catch(e){console.warn('v207',e)}})();
 /* v207: телефон — «Порядок на Google Диске» одним заданием на мосту (Google сам ищет одинаковые файлы во всех папках). Без сотен отдельных запросов и без мигания окон. */
 (function(){try{
@@ -11651,14 +11646,15 @@ try{
     if(!br||!br.key){o.innerHTML='<div class="c"><h3>🧹 Порядок на Google Диске</h3><div class="m">Сначала подключите Google: Меню → «🚀 Мой бизнес» → Google.</div><button class="cl">Закрыть</button></div>';o.querySelector('.cl').onclick=close;return}
     o.innerHTML=`<div class="c"><h3>🧹 Порядок на Google Диске</h3><div class="m">Найти во всех папках клиентов и фактур <b>одинаковые файлы</b> (то же имя и размер или то же содержимое) и оставить по одному — самый ранний.</div><div class="m" style="font-size:16px">Лишние уходят в корзину Google Диска (30 дней можно вернуть). Файлы в приложении не меняются.</div><button class="go">✅ Да, навести порядок</button><button class="cl">Отмена</button></div>`;
     o.querySelector('.cl').onclick=close;
-    o.querySelector('.go').onclick=async()=>{let stop=false,q=null,tr=0,fo=0,names=[];
-      const draw=t=>{o.innerHTML=`<div class="c">${CLOCK}<h3>⏳ Подождите…</h3><div class="m">${t}</div><div class="m" style="font-size:16px">Работа идёт на Google, обычно до 1 минуты.</div><button class="st">⛔ Остановить</button></div>`;o.querySelector('.st').onclick=()=>{stop=true;draw('Останавливаю…')}};
+    o.querySelector('.go').onclick=async()=>{let stop=false,hidden=false,q=null,tr=0,fo=0,names=[];
+      const draw=t=>{o.innerHTML=`<div class="c">${CLOCK}<h3>⏳ Подождите…</h3><div class="m">${t}</div><div class="m" style="font-size:16px">Работа идёт на Google, обычно до 1 минуты.</div><button class="cl st">Скрыть окно — приложение само всё доделает</button></div>`;o.querySelector('.st').onclick=()=>{hidden=true;o.style.display='none'}};
       draw('Проверяю папки на Google Диске…');
       try{for(let i=0;i<20&&!stop;i++){const body={op:'dedupe',key:br.key,budgetMs:25000};if(q)body.queue=q;else body.roots=roots();
           const r=await window.__g2hx(br.url,{method:'POST',body:JSON.stringify(body)});if(!r||!r.ok)throw new Error((r&&r.error)||'мост не ответил');
           tr+=r.trashed||0;fo+=r.folders||0;names.push(...(r.names||[]));q=r.queue;if(r.done||!q||!q.length)break;
-          if(!stop)draw(`Проверено папок: <b>${fo}</b><br>Убрано одинаковых файлов: <b>${tr}</b>`)}
+          if(!stop&&!hidden)draw(`Проверено папок: <b>${fo}</b><br>Убрано одинаковых файлов: <b>${tr}</b>`)}
         try{addLog('','','Порядок на Google Диске (телефон): проверено папок '+fo+', в корзину '+tr)}catch(e){}
+        if(hidden){o.remove();try{toast('🧹 Порядок на Диске готов: проверено папок '+fo+', убрано одинаковых файлов '+tr,6000)}catch(e){}return}
         const E=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
         o.innerHTML=`<div class="c"><h3>${stop?'⛔ Остановлено':'✅ Готово'}</h3><div class="m">Проверено папок: <b>${fo}</b><br>Убрано одинаковых файлов: <b>${tr}</b></div>${names.length?'<div class="s">'+names.slice(0,40).map(n=>'• '+E(n)).join('<br>')+'</div>':''}<button class="cl">Закрыть</button></div>`;o.querySelector('.cl').onclick=close}
       catch(e){o.innerHTML=`<div class="c"><h3>⚠️ Не получилось</h3><div class="m">${String(e&&e.message||e)}</div><button class="cl">Закрыть</button></div>`;o.querySelector('.cl').onclick=close}}};
