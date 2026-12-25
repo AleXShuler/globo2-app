@@ -1,0 +1,44 @@
+<!-- v12.3 (15.12.2026): договор на подпись в цветном виде, подпись вверху -->
+<style>
+.sgTop{border:3px solid #2b9a4b;background:#f1faf3}.sgTop h2{color:#1e6b33}
+.pgs img{width:100%;display:block;border:1px solid #d7dde3;border-radius:0.4rem;margin:0 0 0.6rem;background:#fff}
+.upBtn{position:fixed;left:0.8rem;right:0.8rem;bottom:calc(0.8rem + env(safe-area-inset-bottom));z-index:30;box-shadow:0 4px 14px #0004}
+.zm{position:fixed;inset:0;z-index:60;background:#333;overflow:auto;-webkit-overflow-scrolling:touch}.zm img{width:220%;display:block}.zm button{position:fixed;top:0.6rem;right:0.6rem;z-index:61;font-size:1.1rem;padding:0.7rem 1rem;border:0;border-radius:0.7rem;background:#fff;font-weight:700}
+</style>
+<script>
+(function(){
+var X={es:{sgH:'✍️ Firme aquí',sgHint:'1) Escriba su nombre · 2) Firme con el dedo · 3) Pulse «Firmar y guardar». El contrato está abajo ↓',sgSave:'✓ Firmar y guardar',read:'📄 Su contrato (toque una página para ampliarla)',up:'↑ Ir a firmar',zoomClose:'✕ Cerrar'},
+ ru:{sgH:'✍️ Подпишите здесь',sgHint:'1) Впишите имя · 2) Распишитесь пальцем · 3) Нажмите «Подписать и сохранить». Договор — ниже ↓',sgSave:'✓ Подписать и сохранить',read:'📄 Ваш договор (нажмите на страницу, чтобы увеличить)',up:'↑ Перейти к подписи',zoomClose:'✕ Закрыть'},
+ en:{sgH:'✍️ Sign here',sgHint:'1) Write your name · 2) Sign with your finger · 3) Tap «Sign and save». The contract is below ↓',sgSave:'✓ Sign and save',read:'📄 Your contract (tap a page to zoom)',up:'↑ Go to signature',zoomClose:'✕ Close'}};
+for(var k in X)for(var j in X[k])L[k][j]=X[k][j];
+function placeSig(p,boxes,sigCv,done){
+  var x0=1e9,y0=1e9,x1=0,y1=0,w=sigCv.width,h=sigCv.height,px=sigCv.getContext('2d').getImageData(0,0,w,h).data;
+  for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2)if(px[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<=x0||y1<=y0){done(null);return}
+  var sw=x1-x0+1,sh=y1-y0+1,out=p.slice(),left=p.length,bad=false;
+  p.forEach(function(b64,n){var mine=boxes.filter(function(b){return b.p===n});if(!mine.length){if(!--left)done(out);return}
+    var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var g=c.getContext('2d');g.drawImage(im,0,0);
+      mine.forEach(function(b){var bx=b.x*c.width,by=b.y*c.height,bw=b.w*c.width,bh=b.h*c.height,k=Math.min(bw/sw,bh/sh);g.drawImage(sigCv,x0,y0,sw,sh,bx+(bw-sw*k)/2,by+(bh-sh*k)/2,sw*k,sh*k)});
+      out[n]=c.toDataURL('image/jpeg',.82).split(',')[1];if(!--left&&!bad)done(out)};
+    im.onerror=function(){bad=true;done(null)};im.src='data:image/jpeg;base64,'+b64})}
+var oldPage=window.signPage,oldWire=window.wireSign;
+function pgs(){var i=st.inv||{};if(i.pages===undefined&&!st.pgReq){st.pgReq=1;call('getInvite2',P.i).then(function(o){st.inv.pages=(o&&o.pages)||[];st.inv.sigBoxes=(o&&o.sigBoxes)||[];draw()}).catch(function(){st.inv.pages=[];draw()})}return i.pages}
+window.signPage=function(){var t=T(),i=st.inv||{},p=pgs();
+  if(p===undefined)return '<div class="card wait"><div class="spin"></div></div>';
+  if(!p.length)return oldPage();
+  return '<div class="card sgTop" id="sgTop"><h2>'+t.sgH+'</h2><p class="small" style="font-weight:700">'+t.sgHint+'</p>'+
+   '<div class="kv"><span>'+t.yourRoom+'</span><b>'+esc(i.room)+(i.house?' · '+esc(i.house):'')+'</b></div>'+
+   '<label class="f" style="margin-top:10px"><span>'+t.name+'</span><input id="sN" value="'+esc(st.name)+'"></label>'+
+   '<canvas class="sig" id="sg"></canvas><button class="btn sec" id="sgC" style="padding:8px">'+t.clear+'</button>'+
+   '<label class="chk"><input type="checkbox" id="tK"'+(st.consent?' checked':'')+'><span>'+t.consent+'</span></label>'+
+   (st.err?'<div class="err">'+esc(st.err)+'</div>':'')+'<button class="btn ok" id="sgGo" style="font-size:1.35rem;padding:1.1rem">'+t.sgSave+'</button></div>'+
+   '<div class="card"><h3>'+t.read+'</h3><div class="pgs">'+p.map(function(x,n){return '<img data-zm="'+n+'" src="data:image/jpeg;base64,'+x+'">'}).join('')+'</div></div><div style="height:5rem"></div>'+
+   '<button class="btn upBtn" id="upGo">'+t.up+'</button>'};
+window.wireSign=function(){var p=(st.inv||{}).pages;if(p===undefined||!$('#sg'))return;oldWire();if(!p.length)return;var t=T();
+  var go=$('#sgGo');if(go){var h=go.onclick;go.onclick=function(){var nm=($('#sN')||{}).value||'';if(nm.trim().split(/\s+/).filter(Boolean).length<2||!(st.sig&&st.sig.used)||!$('#tK').checked){h();return}
+    st.name=nm.trim();st.consent=true;var scv=st.sig.cv,sig=scv.toDataURL('image/png').split(',')[1];st.err='';st.sending=true;st.t0=Date.now();draw();
+    var send=function(signed){call('submitSign2',P.i,{name:st.name,sig:sig,lang:st.lang,signed:signed}).then(function(r){st.sending=false;st.inv.signed=r.contract||{};if(r.cabinet)st.inv.cabinet=r.cabinet;st.mode='signed';draw();window.scrollTo(0,0)}).catch(function(e){st.sending=false;st.err=(e&&e.message)||String(e);draw()})};var bx=(st.inv||{}).sigBoxes||[];if(bx.length)placeSig(p,bx,scv,send);else send(null)}}
+  var up=$('#upGo');if(up){up.onclick=function(){var s=$('#sgTop');s&&s.scrollIntoView({behavior:'smooth',block:'start'})};var chk=function(){var s=$('#sgTop');if(!s||!document.body.contains(up))return removeEventListener('scroll',chk);up.style.display=s.getBoundingClientRect().bottom<0?'block':'none'};addEventListener('scroll',chk);chk()}
+  $$('[data-zm]').forEach(function(im){im.onclick=function(){var o=document.createElement('div');o.className='zm';o.innerHTML='<button>'+t.zoomClose+'</button><img src="'+im.src+'">';document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove()}}})};
+})();
+</script>
