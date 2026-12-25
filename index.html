@@ -11723,5 +11723,74 @@ window.__g2signCheck=check;
 setTimeout(check,7000);setInterval(check,120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,1500)});
 }catch(e){console.warn('v212',e)}})();
+</script><script>/* v213 — помощник в приложении на телефоне: слышит голос и отвечает голосом (модуль G2Voice из APK 3.2).
+   В Claude ничего не меняется. */
+(function(){try{
+  if(!window.__g2app||typeof micAI!=='function')return;
+  const C=()=>window.Capacitor;
+  const has=()=>{try{return (C().PluginHeaders||[]).some(h=>h.name==='G2Voice')}catch(e){return false}};
+  const call=(m,o)=>C().nativePromise('G2Voice',m,o||{});
+  const raw=k=>{try{return Storage.prototype.getItem.call(localStorage,k)}catch(e){return null}};
+  const hasKey=()=>!!(raw('rb:apiKey')||raw('G2|rb:apiKey'));
+  /* язык: русский, если в настройках помощника не выбран другой */
+  aiLang=function(){const l=(S.meta.settings.ai||{}).lang;return l&&l!=='auto'&&AI_LANGS[l]?AI_LANGS[l][0]:'ru-RU'};
+  if(has()){
+    /* голос телефона вместо отсутствующего в приложении голоса браузера (пауза и стоп работают как раньше) */
+    let gen=0,busy=false;
+    const synth={get speaking(){return busy},pending:false,paused:false,onvoiceschanged:null,getVoices:()=>[],resume(){},pause(){},
+      cancel(){gen++;busy=false;call('stop').catch(()=>{})},
+      speak(u){const n=++gen;busy=true;call('speak',{text:String(u.text||''),lang:u.lang||'ru-RU',rate:u.rate||1})
+        .then(()=>{if(n!==gen)return;busy=false;u.onend&&u.onend()})
+        .catch(()=>{if(n!==gen)return;busy=false;u.onerror&&u.onerror({error:'synthesis-failed'});toast('Голос телефона не включился — проверьте звук',4000)})}};
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,get:()=>synth});
+    window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang='';this.rate=1;this.voice=null;this.onend=null;this.onerror=null};
+    let listening=false;
+    micAI=async function(){
+      if(listening)return;listening=true;
+      try{micDone();typeof vStop==='function'&&vStop();
+        const r=await call('listen',{lang:aiLang(),prompt:'Говорите, я слушаю'});
+        const t=String(r&&r.text||'').trim();
+        if(t)sendAI(t);else toast('Не расслышал — нажмите 🎤 и скажите ещё раз',3500);
+      }catch(e){console.warn('voice',e);toast('На телефоне не включено распознавание голоса (приложение Google)',5000)}
+      finally{listening=false}
+    };
+  }else{
+    micHintText=()=>'🎤 Чтобы я слышал вас сам, установите новый файл <b>ГЛОБО 2 версии 3.2</b>. Пока говорите через микрофон клавиатуры.';
+    micAI=function(){keyboardVoice()};
+  }
+  const answer=(html,say)=>addBub('ai',html,say,true);
+  /* «кто в Б4», «комната пэ три» — отвечает сам, без ключа */
+  const LAT={'б':'B','в':'B','п':'P','м':'M','х':'H','н':'H','аш':'H','бэ':'B','пэ':'P','эм':'M'};
+  const roomOf=q=>{const s=q.toLowerCase().replace(/ё/g,'е');const m=s.match(/(^|[^a-zа-я])(аш|бэ|пэ|эм|[бвпмхн]|[bpmh])[\s\-.]*(\d{1,2})(?![\d€])/);
+    if(!m)return null;const code=((LAT[m[2]]||m[2].toUpperCase())+m[3]);
+    return aiData().rooms.find(r=>String(r.room).toUpperCase().replace(/\s/g,'')===code)||{missing:code}};
+  const roomAnswer=r=>{
+    if(r.missing)return answer(`Комнаты <b>${esc(r.missing)}</b> у меня нет.`,'Комнаты '+r.missing+' у меня нет.');
+    const late=(todayData().late||[]).filter(x=>roomShort({label:x.room})===r.room||x.room===r.room);
+    const debt=late.reduce((a,x)=>a+(+x.amount||0),0);
+    const who=r.client?`живёт <b>${esc(r.client)}</b>${r.until?', до '+dmy(r.until):''}`:'сейчас свободна';
+    answer(`Комната <b>${esc(r.room)}</b>, ${money(r.price)}: ${who}.${debt?`\n<b style="color:#c62828">Долг ${money(debt)}</b>`:''}`,
+      `Комната ${r.room}, ${money(r.price)}. ${r.client?'Живёт '+r.client+(r.until?', до '+dmy(r.until):''):'Сейчас свободна'}.${debt?' Долг '+money(debt)+'.':''}`)};
+  const prev=sendAI;
+  sendAI=function(e){
+    const q=$('#aiQ');const text=String(e!=null?e:q?q.value:'').trim();
+    if(text&&AI.mode!=='reply'){
+      const room=text.length<70?roomOf(text):null;
+      if(room||(!hasKey()&&!matchIntent(text))){
+        if(typeof vStop==='function')vStop();micDone();if(q){q.value='';q.style.height='auto'}AI.mode='';addBub('me',esc(text));
+        if(room)return roomAnswer(room);
+        return answer('Я вас услышал. Без ключа Claude я отвечаю только на такие вопросы:\n• «сводка дня»\n• «платежи сегодня»\n• «кто должен»\n• «кто выезжает»\n• «свободные комнаты»\n• «кто в комнате Б4»\n\nЧтобы отвечать на любой вопрос: ☰ Меню → «☁️ Аккаунт и база» → «🔑 Ключ Claude API» (это платно).',
+          'Я вас услышал. Спросите: кто должен, платежи сегодня, свободные комнаты, или кто в комнате.');
+      }
+    }else if(text&&AI.mode==='reply'&&!hasKey()){
+      if(q){q.value='';q.style.height='auto'}AI.mode='';addBub('me',esc(text));
+      return answer('Готовить ответ клиенту в телефоне можно только с ключом Claude API.','Для ответа клиенту нужен ключ Клод.');
+    }
+    return prev(e);
+  };
+  const st=document.createElement('style');
+  st.textContent='.aiSheet .aiIn [data-mic]{width:68px!important;height:68px!important;min-width:68px!important;font-size:34px!important;border-radius:50%!important;flex:0 0 68px!important}';
+  document.head.appendChild(st);
+}catch(e){console.warn('v213 voice',e)}})();
 </script></body>
 </html>
