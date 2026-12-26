@@ -8835,14 +8835,15 @@ const css94=document.createElement('style');css94.textContent='#v6Nav{justify-co
 const eu=v=>{try{return money(Math.round(v*100)/100)}catch(e){return (Math.round(v*100)/100).toFixed(2)+' €'}};
 const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const dm=d=>String(d||'').slice(8,10)+'.'+String(d||'').slice(5,7)+'.'+String(d||'').slice(0,4);
-let J=null,busy=0,err='',lastTry=0;try{const c=JSON.parse(localStorage.getItem('g2:bb95')||'null');if(c&&c.J)J=c.J}catch(e){}
+window.g2Fix215=function(J){try{const N='Электричество локаль __G2P40__ (через AhorroEspaña)',C='Коммунальные (свет, вода, газ)';Object.values(J&&J.months||{}).forEach(m=>['items','nt','ask'].forEach(f=>(m[f]||[]).forEach(i=>{if(!/ahorro/i.test([i.what,i.who,i.con].join(' ')))return;i.what=N;if(i.cat==='Страховка'){i.cat=C;if(f==='items'&&!i.dup&&m.cat){const r=v=>Math.round(v*100)/100;m.cat['Страховка']=r((m.cat['Страховка']||0)-i.amt);m.cat[C]=r((m.cat[C]||0)+i.amt);if(m.cat['Страховка']<=0.001)delete m.cat['Страховка']}}})))}catch(e){}return J};
+let J=null,busy=0,err='',lastTry=0;try{const c=JSON.parse(localStorage.getItem('g2:bb95')||'null');if(c&&c.J){const was=JSON.stringify(c.J);J=window.g2Fix215(c.J);if(JSON.stringify(J)!==was)localStorage.setItem('g2:bb95',JSON.stringify(c))}}catch(e){}
 async function load(force){if(busy)return;let t0=0;try{t0=(JSON.parse(localStorage.getItem('g2:bb95')||'null')||{}).t||0}catch(e){}
  if(!force&&J&&Date.now()-t0<30*60e3)return;if(!force&&Date.now()-lastTry<90e3)return;lastTry=Date.now();busy=1;err='';
  try{if(!(await mcpWait(15000)))throw new Error('Google Диск не подключён — откройте ГЛОБО 2 внутри приложения Claude');
   const r=await MCP.callTool('Google Drive','search_files',{query:"title = 'globo2-bbva-rashody.json' and trashed = false",excludeContentSnippets:true,pageSize:5});
   const f=(r.payload&&r.payload.files||[]).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))[0];if(!f)throw new Error('файл расходов банка ещё не готов');
   const d=await MCP.callTool('Google Drive','download_file_content',{fileId:f.id});const p=d.payload||{};let t=p.content||p.base64Content||p.data||p.text||'';
-  if(!/^\s*\{/.test(t)){t=new TextDecoder().decode(b64ToU8('x,'+t))}J=JSON.parse(t);try{localStorage.setItem('g2:bb95',JSON.stringify({t:Date.now(),J}))}catch(e){}}
+  if(!/^\s*\{/.test(t)){t=new TextDecoder().decode(b64ToU8('x,'+t))}J=window.g2Fix215(JSON.parse(t));try{localStorage.setItem('g2:bb95',JSON.stringify({t:Date.now(),J}))}catch(e){}}
  catch(e){err=String(e&&e.message||e)}finally{busy=0;document.querySelectorAll('#bb95').forEach(x=>x.remove());put()}}
 function html(){let A=null;try{A=JSON.parse(localStorage.getItem('g2:ana')||'null')}catch(e){}const V=A&&A.S78;const mk=(V&&V.ms||todayStr()).slice(0,7);
  const head='<div style="font-size:19px;font-weight:800">5️⃣ Расходы из банка BBVA <span style="font-weight:600;font-size:16px">(почта Фактурас)</span></div>';
