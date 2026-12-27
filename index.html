@@ -11812,5 +11812,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
   st.textContent='.aiSheet .aiIn [data-mic]{width:68px!important;height:68px!important;min-width:68px!important;font-size:34px!important;border-radius:50%!important;flex:0 0 68px!important}';
   document.head.appendChild(st);
 }catch(e){console.warn('v213 voice',e)}})();
-</script></body>
+</script><script>/* v217: настройки в ГЛОБО 3 одной кнопкой */
+(function(){try{if(!(window.__g2app&&window.__g2app.native))return;
+const g=k=>{try{return Storage.prototype.getItem.call(localStorage,k)||''}catch(e){return''}};
+window.g2ToG3=function(){if(document.getElementById('g3set'))return;const d=document.createElement('div');d.id='g3set';
+d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+const b=(id,t,c)=>'<button id="'+id+'" style="display:block;width:100%;min-height:64px;margin-top:12px;border:0;border-radius:14px;font-size:21px;font-weight:900;'+c+'">'+t+'</button>';
+d.innerHTML='<div style="background:#fff;color:#111;border-radius:18px;padding:20px;max-width:440px;width:100%;font:19px/1.4 system-ui,sans-serif"><b style="font-size:24px">Настроить ГЛОБО 3</b><p>ГЛОБО 2 передаст в ГЛОБО 3 на этом телефоне: настройки базы, вашу почту и ключ Google. Пароль не передаётся. Данные в ГЛОБО 2 не меняются.</p><p>Сначала установите ГЛОБО 3 версии 4.1.</p>'+b('g3go','✓ Передать в ГЛОБО 3','background:#2e7d32;color:#fff')+b('g3later','Позже','background:#eee;color:#111')+b('g3no','Больше не показывать','background:#fff;color:#555')+'</div>';
+document.body.appendChild(d);
+d.querySelector('#g3later').onclick=()=>d.remove();
+d.querySelector('#g3no').onclick=()=>{localStorage.setItem('g2:g3setoff','1');d.remove()};
+d.querySelector('#g3go').onclick=async()=>{const c=g('g2app:fbcfg');if(!c){alert('Настройки базы не найдены');return}
+const url='globo3://setup#'+encodeURIComponent(JSON.stringify({c,m:g('g2app:mail'),k:g('g2sync:key'),t:Date.now()}));
+let ok=false;try{const r=await window.Capacitor.Plugins.AppLauncher.openUrl({url});ok=!r||r.completed!==false}catch(e){}
+if(ok)d.remove();else alert('ГЛОБО 3 не открылся. Установите файл GLOBO-3-v4.1.apk и нажмите ещё раз.')}};
+if(!g('g2:g3setoff'))setTimeout(window.g2ToG3,3500)}catch(e){console.warn('g3set',e)}})();
+</script>
+</body>
 </html>
