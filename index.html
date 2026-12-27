@@ -11828,5 +11828,16 @@ let ok=false;try{const r=await window.Capacitor.Plugins.AppLauncher.openUrl({url
 if(ok)d.remove();else alert('ГЛОБО 3 не открылся. Установите файл GLOBO-3-v4.1.apk и нажмите ещё раз.')}};
 if(!g('g2:g3setoff'))setTimeout(window.g2ToG3,3500)}catch(e){console.warn('g3set',e)}})();
 </script>
+<script>/* wa-business v218 */
+(function(){try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||!window.__g2waSend)return;const old=window.__g2waSend;
+window.__g2waSend=async function(a){try{const W=C.Plugins.WaShare,F=C.Plugins.Filesystem;
+let want='';try{want=((S.meta.settings||{}).msg||{}).waPkg||''}catch(e){}
+const has=await W.apps();if(want==='com.whatsapp'||!has.business)return old(a);
+const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(a.file)});
+const name=String(a.file.name||'documento').replace(/[\\/:*?"<>|]+/g,'_');
+const w=await F.writeFile({path:'GLOBO2/'+name,data,directory:'CACHE',recursive:true});
+const r=await W.send({path:w.uri,phone:String(a.phone||'').replace(/\D/g,''),text:a.text||'',mime:a.file.type||'application/pdf',pkg:'com.whatsapp.w4b'});
+return (r&&r.app)||'com.whatsapp.w4b'}catch(e){console.warn('wab',e);alert('Не получилось открыть WhatsApp Business. Файл не отправлен.');throw e}}}catch(e){console.warn('wab',e)}})();
+</script>
 </body>
 </html>
