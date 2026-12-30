@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1e88d0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi alquiler">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mi alquiler</title>
+<style>
+html,body{margin:0;height:100%;font-family:Roboto,Arial,sans-serif;background:#fafafa;color:#222}
+body{display:flex;flex-direction:column;height:100dvh}
+#bar{display:none;gap:8px;padding:8px;background:#1e88d0;align-items:center}
+#bar button{flex:1;font-size:21px;font-weight:700;padding:14px;border:0;border-radius:10px;background:#fff;color:#0f4f7d}
+#bar #x{flex:0 0 56px}
+#f{flex:1;width:100%;border:0;display:none}
+#empty{display:none;padding:24px;font-size:21px;line-height:1.45;max-width:480px;margin:0 auto}
+#empty input{width:100%;box-sizing:border-box;font-size:19px;padding:14px;margin:10px 0;border:2px solid #999;border-radius:10px}
+#empty button{width:100%;font-size:22px;font-weight:700;padding:16px;border:0;border-radius:10px;background:#1e88d0;color:#fff}
+#err{color:#c62828;font-weight:700}
+#ios{display:none;font-size:19px;padding:10px 14px;background:#fff3cd}
+</style>
+</head>
+<body>
+<div id="bar"><button id="inst">📲 Instalar la aplicación</button><button id="x" aria-label="Cerrar">✕</button></div>
+<div id="ios"></div>
+<div id="empty">
+  <p><b>Pegue aquí el enlace que le envió su arrendador</b><br><small>Paste the link you received</small></p>
+  <input id="lnk" inputmode="url" autocomplete="off" placeholder="https://script.google.com/…">
+  <button id="go">Abrir</button>
+  <p id="err"></p>
+</div>
+<iframe id="f" title="Mi alquiler" allow="clipboard-write; camera; web-share"></iframe>
+<script src="app.js"></script>
+</body>
+</html>
